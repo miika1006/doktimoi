@@ -1,5 +1,5 @@
 diff --git a/plugin/skills/doktimoi/scripts/extraction.mjs b/plugin/skills/doktimoi/scripts/extraction.mjs
-index 1a56857..97910c2 100644
+index 1a56857..2799e49 100644
 --- a/plugin/skills/doktimoi/scripts/extraction.mjs
 +++ b/plugin/skills/doktimoi/scripts/extraction.mjs
 @@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -11,12 +11,18 @@ index 1a56857..97910c2 100644
  
  const run = promisify(execFile);
  export const MISSING_CONVERTER = 'DOKTIMOI_MISSING_CONVERTER';
-@@ -169,11 +169,12 @@ export function createExtraction(assetDir, ocrCache, start) {
+@@ -169,11 +169,18 @@ export function createExtraction(assetDir, ocrCache, start) {
      try {
        for (let number = 1; number <= doc.numPages; number++) {
          const page = await doc.getPage(number);
 -        const content = await page.getTextContent();
 +        const content = await page.getTextContent({ includeMarkedContent: true });
++        // What people fill in is not part of the page's text: pdf.js gives it with the form's fields.
++        for (const { subtype, hidden, rect, fieldValue: value, checkBox, radioButton, exportValue, buttonValue } of await page.getAnnotations()) {
++          if (subtype !== 'Widget' || hidden) continue;
++          const str = checkBox || radioButton ? (value && value !== 'Off' && value === (exportValue ?? buttonValue) ? '[x]' : '[ ]') : [value].flat().filter(part => typeof part === 'string').join(', ');
++          if (str.trim()) content.items.push({ str, dir: 'ltr', transform: [10, 0, 0, 10, rect[0] + 2, rect[1] + 4], width: Math.min(rect[2] - rect[0], str.length * 5), height: 10, fontName: '', hasEOL: false, field: true });
++        }
          // Fonts reach commonObjs with the operator list; their names tell bold faces apart.
          const operations = await page.getOperatorList();
          const ofFont = test => fontName => { try { return test(page.commonObjs.get(fontName)); } catch { return false; } };
@@ -27,7 +33,7 @@ index 1a56857..97910c2 100644
          const entry = { number, lines };
          pages.push(entry);
 diff --git a/plugin/skills/doktimoi/scripts/pdftext.mjs b/plugin/skills/doktimoi/scripts/pdftext.mjs
-index 863f6a7..71f6709 100644
+index 863f6a7..caaca0a 100644
 --- a/plugin/skills/doktimoi/scripts/pdftext.mjs
 +++ b/plugin/skills/doktimoi/scripts/pdftext.mjs
 @@ -43,10 +43,10 @@ export function pageLines(items, isBold = () => false, isFixed = () => false) {
@@ -88,7 +94,7 @@ index 863f6a7..71f6709 100644
          const soft = block.lines[k].endsWith('­');
          const hyphenated = !soft && words.has(`${left}-${next[1]}`.toLowerCase()) && !words.has(`${left}${next[1]}`.toLowerCase());
          block.lines[k] = block.lines[k].slice(0, -1) + (hyphenated ? '-' : '') + next[1] + next[2];
-@@ -328,3 +335,66 @@ export function documentText(pages) {
+@@ -328,3 +335,82 @@ export function documentText(pages) {
    return blocks.map(page => page.filter(block => block.lines.length)
      .map(block => block.code ? codeBlock(block.lines.join('\n')).trim() : block.heading ? `${'#'.repeat(block.level)} ${block.lines.join(' ')}` : block.lines.join('\n')).join('\n\n'));
  }
@@ -108,18 +114,34 @@ index 863f6a7..71f6709 100644
 +  const itemsOf = node => node.type === 'content' ? parts.get(node.id) ?? [] : (node.children ?? []).flatMap(itemsOf);
 +  const gone = new Map();
 +  for (const table of tree ? all(tree, 'Table') : []) {
-+    const rows = all(table, 'TR').map(row => row.children.filter(cell => /^T[HD]$/.test(cell.role)).map(cell => ({ head: cell.role === 'TH', items: itemsOf(cell) })));
++    const reach = [];
++    const rows = all(table, 'TR').map(row => {
++      const cells = [];
++      // A merged cell leaves an empty one at every further place that it covers.
++      const covered = () => { while (reach[cells.length] > 0) { reach[cells.length]--; cells.push({ head: false, items: [] }); } };
++      for (const cell of row.children.filter(child => /^T[HD]$/.test(child.role))) {
++        covered();
++        for (let k = 0; k < (cell.colSpan ?? 1); k++) { reach[cells.length] = (cell.rowSpan ?? 1) - 1; cells.push({ head: cell.role === 'TH', items: k ? [] : itemsOf(cell) }); }
++      }
++      covered();
++      return cells;
++    });
 +    for (const row of rows) for (const cell of row) cell.text = cell.items.map(item => item.str + (item.hasEOL ? '\v' : '')).join('').replace(/[^\S\v]+/g, ' ').replace(/ ?\v[\v ]*/g, '\v').trim().replaceAll('|', '\\|');
 +    // A single row or column needs no table, and a cell with a whole table's text in it is a fault of the program that wrote the tags.
 +    if (rows.length < 2 || Math.max(...rows.map(row => row.length)) < 2 || rows.some(row => row.some(cell => cell.text.length > 500))) continue;
++    // The fields of a form have no place in the tags, so a table with some in it stays as lines, where each stands beside its words.
++    const corner = (pick, at) => rows.flat().flatMap(cell => cell.items).reduce((best, item) => pick(best, item.transform[at]), pick(...[]));
++    const [left, low, right, high] = [corner(Math.min, 4), corner(Math.min, 5), corner(Math.max, 4), corner(Math.max, 5)];
++    if (plain.some(({ field, transform: [, , , , x, y] = [] }) => field && x > left - 20 && x < right + 20 && y > low - 20 && y < high + 20)) continue;
 +    for (const [k, row] of rows.entries()) {
 +      const own = row.flatMap(cell => cell.items).filter(item => item.str.trim());
 +      if (!own.length) continue;
-+      const left = Math.min(...own.map(item => item.transform[4])), right = Math.max(...own.map(item => item.transform[4] + item.width)), top = own.reduce((a, b) => b.transform[5] > a.transform[5] ? b : a);
-+      const head = k === 0 && row.every(cell => cell.head || !cell.text);
++      const from = Math.min(...own.map(item => item.transform[4])), to = Math.max(...own.map(item => item.transform[4] + item.width)), top = own.reduce((a, b) => b.transform[5] > a.transform[5] ? b : a);
++      // Rows of another width than the headings would stand under the wrong ones.
++      const head = k === 0 && row.every(cell => cell.head || !cell.text) && rows.every(other => other.length === row.length);
 +      const str = `| ${row.map(cell => cell.text).join(' | ')} |${head ? `\n|${' --- |'.repeat(row.length)}` : ''}`;
 +      for (const item of own) gone.set(item, null);
-+      gone.set(own[0], { str, transform: [...top.transform.slice(0, 4), left, top.transform[5]], width: right - left, fontName: own[0].fontName, table });
++      gone.set(own[0], { str, transform: [...top.transform.slice(0, 4), from, top.transform[5]], width: to - from, fontName: own[0].fontName, table });
 +    }
 +  }
 +  return plain.flatMap(item => gone.has(item) ? gone.get(item) ?? [] : item);

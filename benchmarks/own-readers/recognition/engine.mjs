@@ -148,7 +148,11 @@ export class Model {
     let nodes = [];
     for (const n of g.nodes) {
       n.in = n.in.map(real);
+      const [fixed, shape] = n.in.map(i => g.init.get(i));
       if (n.op === 'Identity') alias.set(n.out[0], n.in[0]);
+      // A stored number in another shape is a stored number; the models for other scripts give the bias of a convolution so.
+      else if (n.op === 'Reshape' && fixed && shape)
+        g.init.set(n.out[0], { ...fixed, dims: shape.data.map(d => (d < 0 ? fixed.data.length / -count(shape.data) : d)) });
       else nodes.push(n);
     }
     this.output = real(g.outputs[0]);
@@ -502,7 +506,8 @@ export class Model {
           o = { ints: [...a.dims], dims: [a.dims.length] };
           break;
         case 'Slice': {
-          const [st, en, ax] = [I[1].ints[0], I[2].ints[0], I[3]?.ints[0] ?? 0];
+          // Older models give the limits as attributes.
+          const [[st], [en], [ax]] = [n.at.starts ?? I[1].ints, n.at.ends ?? I[2].ints, n.at.axes ?? I[3]?.ints ?? [0]];
           if (a.ints) {
             o = { ints: a.ints.slice(st, en), dims: [] };
             break;
@@ -528,6 +533,11 @@ export class Model {
           break;
         }
         case 'Reshape': {
+          // Sizes are reshaped too, from a list of one to a number; their shape does not matter here.
+          if (a.ints) {
+            o = a;
+            break;
+          }
           const s = [...I[1].ints];
           s.forEach((x, i) => {
             if (x === 0) s[i] = a.dims[i];

@@ -4,7 +4,7 @@
  */
 import { PRODUCT, library, models, product, workIn } from '../paths.mjs';
 import fs from 'node:fs';
-import { areas, places, rowsOfShapes, textBoxes } from './places.mjs';
+import { areas, nonsense, places, rowsOfShapes, textBoxes } from './places.mjs';
 workIn('pdf');
 const R = PRODUCT;
 const pdfjs = await product('node_modules/pdfjs-dist/legacy/build/pdf.mjs');
@@ -35,7 +35,9 @@ for (const [f, n] of list.filter((_, i) => i % pn === pi)) {
   const pg = await j.getPage(n + 1),
     vp = pg.getViewport({ scale: 2.5 }),
     c = createCanvas(Math.ceil(vp.width), Math.ceil(vp.height));
-  const { items } = await pg.getTextContent();
+  const { items: all } = await pg.getTextContent(),
+    bad = nonsense(all),
+    items = all.filter(item => !bad.has(item.fontName));
   const native = pageLines(
     items,
     () => false,
@@ -47,7 +49,22 @@ for (const [f, n] of list.filter((_, i) => i % pn === pi)) {
   await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
   row.drawMs = performance.now() - t;
   // A page without text of its own is read whole, like a scan.
-  const list = native.trim() ? areas([...pictures, ...rowsOfShapes(shapes)], textBoxes(items, vp), c.width, c.height, 2.5) : [[0, 0, c.width, c.height]];
+  const list = native.trim()
+    ? areas(
+        [
+          ...pictures,
+          ...rowsOfShapes(shapes),
+          ...textBoxes(
+            all.filter(item => bad.has(item.fontName)),
+            vp,
+          ),
+        ],
+        textBoxes(items, vp),
+        c.width,
+        c.height,
+        2.5,
+      )
+    : [[0, 0, c.width, c.height]];
   t = performance.now();
   const own = [];
   row.ownMP = 0;

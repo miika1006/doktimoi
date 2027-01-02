@@ -20,6 +20,13 @@ export function rowsOfShapes(shapes, least = 5) {
 const touch = (p, q, gap = 0) => p[0] <= q[2] + gap && p[2] >= q[0] - gap && p[1] <= q[3] + gap && p[3] >= q[1] - gap;
 const join = (p, q) => [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[2], q[2]), Math.max(p[3], q[3])];
 
+/**
+ * The fonts whose text is nonsense, such as "6HSWHPEHU" for "September": they have no Unicode table, so their text is the numbers of their
+ * letters, while the page looks right. Their spaces and digits come out as control characters, which no other text has.
+ * shortcut: text without any space or digit in its font is not noticed, compare the codes of composite fonts when a file shows the need
+ */
+export const nonsense = items => new Set(items.filter(item => /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(item.str ?? '')).map(item => item.fontName));
+
 /** Boxes of the page's own text, in pixels of the drawn page. */
 export const textBoxes = (items, { transform }) =>
   items

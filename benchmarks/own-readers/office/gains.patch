@@ -1,0 +1,354 @@
+diff --git a/plugin/skills/doktimoi/scripts/email.mjs b/plugin/skills/doktimoi/scripts/email.mjs
+index a65600b..7a2c76d 100644
+--- a/plugin/skills/doktimoi/scripts/email.mjs
++++ b/plugin/skills/doktimoi/scripts/email.mjs
+@@ -207,6 +207,7 @@ function renderMessage(message, state, depth = 0) {
+     const id = header(part, 'content-id')?.replace(/^\s*<|>\s*$/g, '');
+     attachments.push(`- ${name ?? id ?? '(unnamed)'} (${type.value || 'application/octet-stream'}, ${size(bytes.length)}${inline ? ', inline' : ''})`);
+     if (inline) state.inline++;
++    else if (state.reads(name ?? '')) state.files.push({ number: attachments.length, name, bytes });
+     else state.attachments++;
+   }
+   walk(message);
+@@ -216,14 +217,14 @@ function renderMessage(message, state, depth = 0) {
+ }
+ 
+ function messageWarnings(state, label) {
+-  return [`${label}: headers and text bodies are indexed; attachments are listed by name, type and size but not extracted, and citations use extracted lines.`,
++  return [`${label}: headers and text bodies are indexed; attachments are listed by name, type and size${state.files.length ? '' : ' but not extracted'}, and citations use extracted lines.`,
+     ...(state.attachments ? [`${label}: ${state.attachments} attachment${state.attachments > 1 ? 's' : ''} not extracted; open the original for ${state.attachments > 1 ? 'their' : 'its'} content.`] : []),
+     ...(state.inline ? [`${label}: ${state.inline} inline image${state.inline > 1 ? 's' : ''} not extracted.`] : []),
+     ...(state.html ? [`${label}: HTML bodies are indexed as converted text.`] : []),
+     ...[...state.notes].map(note => `${label}: ${note}.`)];
+ }
+ 
+-const newState = () => ({ notes: new Set(), attachments: 0, inline: 0, html: false, unextracted: false });
++const newState = (reads = () => false) => ({ reads, files: [], notes: new Set(), attachments: 0, inline: 0, html: false, unextracted: false });
+ const subject = (message, notes) => decodeWords(header(message, 'subject') ?? '', notes);
+ 
+ /** Parses one RFC 5322 message, or null when its first lines are not message headers. */
+@@ -237,13 +238,16 @@ function messageChunks(source, text, location, heading) {
+   return chunkBlocks(text, source, scanBlocks(text.split('\n')), { location, heading, split: true });
+ }
+ 
+-/** Converts an .eml message to chunks located by `extracted-lines:a-b` of its rendering. */
+-export function email(source, buffer) {
++/**
++ * Converts an .eml message to chunks located by `extracted-lines:a-b` of its rendering.
++ * @param reads tells by its name whether the caller reads an attachment; those come back as `files`
++ */
++export function email(source, buffer, reads) {
+   const message = parseMessage(latin1(buffer));
+   if (!message) throw new Error('Invalid email: the file does not start with message headers');
+-  const state = newState();
++  const state = newState(reads);
+   const text = renderMessage(message, state);
+-  return { chunks: messageChunks(source, text, 'extracted-lines', subject(message, state.notes)), warnings: messageWarnings(state, 'Email'),
++  return { files: state.files, chunks: messageChunks(source, text, 'extracted-lines', subject(message, state.notes)), warnings: messageWarnings(state, 'Email'),
+     ...((state.attachments || state.unextracted) && { unextracted: true }) };
+ }
+ 
+diff --git a/plugin/skills/doktimoi/scripts/epub.mjs b/plugin/skills/doktimoi/scripts/epub.mjs
+index fec4c0e..98afef0 100644
+--- a/plugin/skills/doktimoi/scripts/epub.mjs
++++ b/plugin/skills/doktimoi/scripts/epub.mjs
+@@ -46,7 +46,7 @@ async function contents(pkg, items, spine) {
+  * heading. Locations are `chapter:N:extracted-lines:a-b`, N being the 1-based spine position.
+  * A chapter that is encrypted, missing or not XHTML is reported and skipped.
+  */
+-export async function epub(source, buffer) {
++export async function epub(source, buffer, extraction) {
+   const pkg = await openZip(buffer, 'EPUB');
+   if (!pkg.has('META-INF/container.xml')) throw new Error('Invalid EPUB: META-INF/container.xml is missing');
+   const container = parseXml((await pkg.read('META-INF/container.xml')).toString('utf8'));
+@@ -67,7 +67,7 @@ export async function epub(source, buffer) {
+     }
+   }
+   const labels = await contents(pkg, items, spine);
+-  const chunks = [], skipped = [];
++  const chunks = [], skipped = [], seen = new Set();
+   for (const [index, ref] of elements(spine, 'itemref').entries()) {
+     const number = index + 1, item = items.get(ref.getAttribute('idref'));
+     const name = item?.path ?? ref.getAttribute('idref');
+@@ -84,6 +84,15 @@ export async function epub(source, buffer) {
+     }
+     const label = labels.get(item.path);
+     chunks.push(...chunkMarkdown(markdown, source, `chapter:${number}:extracted-lines`, label ? [label] : []));
++    for (const [n, img] of elements(parseXml(utf8Of(await pkg.read(item.path)).toString('utf8').replace(/<!DOCTYPE[^>]*>/i, '').replace(/&nbsp;/g, ' ')), 'img').entries()) {
++      const at = resolvePart(item.path, img.getAttribute('src'));
++      if (!at || !pkg.has(at) || seen.has(at)) continue;
++      seen.add(at);
++      try {
++        const { text: words, confidence } = await extraction.ocr(await pkg.read(at));
++        if (words) chunks.push({ source, location: `chapter:${number}:image:${n + 1}:ocr-lines:1-${words.split('\n').length}`, heading: `${label ? label + ' > ' : ''}image ${n + 1} OCR (confidence ${Math.round(confidence ?? 0)})`, text: words });
++      } catch (error) { if (error.code !== 'DOKTIMOI_UNREADABLE_IMAGE') throw error; }
++    }
+   }
+   if (!chunks.length && skipped.length) throw new Error(`Invalid EPUB: no readable chapter (chapter ${skipped[0].number} ${skipped[0].reason})`);
+   const title = text(elements(doc, 'title').find(node => node.namespaceURI === 'http://purl.org/dc/elements/1.1/'));
+diff --git a/plugin/skills/doktimoi/scripts/html.mjs b/plugin/skills/doktimoi/scripts/html.mjs
+index 6d73047..f814299 100644
+--- a/plugin/skills/doktimoi/scripts/html.mjs
++++ b/plugin/skills/doktimoi/scripts/html.mjs
+@@ -88,6 +88,15 @@ export function html(buffer, { title = true } = {}) {
+   converter.addRule('row', { filter: 'tr', replacement: content => `\nrow:${content}\n` });
+   converter.addRule('table-section', { filter: ['thead', 'tbody', 'tfoot'], replacement: content => content });
+   converter.addRule('table', { filter: 'table', replacement: content => `\n\n${content.trim().replace(/\n+/g, '\n')}\n\n` });
++  // A table whose first row names its columns becomes a pipe table, as in Word files: a row found in the middle is
++  // then shown under those names. Tables with merged cells keep the form above, which tells where they reach.
++  const named = node => {
++    for (; node && node.nodeName !== 'TABLE'; node = node.parentNode);
++    const first = node?.querySelector('tr');
++    return first && !node.querySelector('table, [rowspan], [colspan], pre') && first.children.length > 1 && Array.from(first.children).every(cell => cell.nodeName === 'TH') ? first : null;
++  };
++  converter.addRule('named-cell', { filter: node => /^T[DH]$/.test(node.nodeName) && named(node), replacement: content => ` ${content.trim().replace(/\s*\n+\s*/g, ' ').replace(/\|/g, '\\|')} |` });
++  converter.addRule('named-row', { filter: node => node.nodeName === 'TR' && named(node), replacement: (content, node) => `\n|${content}${named(node) === node ? `\n|${' --- |'.repeat(node.children.length)}` : ''}\n` });
+   // Highlighters set line numbers beside the code in a table of its own; the numbers are not text.
+   converter.addRule('numbered-code', {
+     filter: node => node.nodeName === 'TABLE' && !node.querySelector('table') && numberedCode(node) !== null,
+diff --git a/plugin/skills/doktimoi/scripts/office.mjs b/plugin/skills/doktimoi/scripts/office.mjs
+index e5f12c1..b13d9fc 100644
+--- a/plugin/skills/doktimoi/scripts/office.mjs
++++ b/plugin/skills/doktimoi/scripts/office.mjs
+@@ -159,6 +159,12 @@ export async function powerpoint(buffer, extraction) {
+     const text = content(slideDoc);
+     if (text) segments.push({ text, location: `${location}:extracted-lines`, heading: `Slide ${index + 1}${hidden}` });
+     segments.push(...await images(pkg, slideDoc, rel.path, location, extraction, report, hidden));
++    for (const [id, part] of await pkg.relationships(rel.path)) {
++      if (part.external || !/\/(?:diagramData|comments)$/.test(part.type) || !pkg.has(part.path)) continue;
++      const smart = part.type.endsWith('/diagramData'), list = elements(await pkg.document(part.path), smart ? 'pt' : 'cm');
++      const lines = list.map(node => elements(node, 'text')[0]?.textContent ?? elements(node, 'p').map(paragraph).join(' ')).filter(line => line.trim());
++      if (lines.length) segments.push({ text: lines.map(line => `- ${line}`).join('\n'), location: `${location}:${smart ? 'diagram' : 'comments'}:${id}:extracted-lines`, heading: `Slide ${index + 1} ${smart ? 'SmartArt' : 'comments'}${hidden}` });
++    }
+     for (const note of (await pkg.relationships(rel.path)).values()) {
+       if (note.type.endsWith('/notesSlide') && !note.external) {
+         const notes = await pkg.document(note.path);
+diff --git a/plugin/skills/doktimoi/scripts/sources.mjs b/plugin/skills/doktimoi/scripts/sources.mjs
+index 31e98f4..7416f67 100644
+--- a/plugin/skills/doktimoi/scripts/sources.mjs
++++ b/plugin/skills/doktimoi/scripts/sources.mjs
+@@ -304,11 +304,25 @@ function wordTables(converter) {
+       : tableCell(content.trim().replace(/\s*\n+\s*/g, ' '));
+   };
+   const width = row => Array.from(row.children ?? row.childNodes).filter(cell => /^T[DH]$/.test(cell.nodeName))
+-    .reduce((sum, cell) => sum + Math.max(1, Number(cell.getAttribute?.('colspan')) || 1), 0);
++    .reduce((sum, cell) => sum + (cell.taken ?? 0) + Math.max(1, Number(cell.getAttribute?.('colspan')) || 1), 0);
+   const tableOf = node => { for (let p = node.parentNode; p; p = p.parentNode) if (p.nodeName === 'TABLE') return p; };
++  // Places that a cell from a row above reaches into, for each cell of the table.
++  const before = node => {
++    const table = tableOf(node), open = [];
++    for (const row of Array.from(table.getElementsByTagName('tr')).filter(row => tableOf(row) === table)) {
++      let column = 0;
++      const next = () => { let taken = 0; while (open[column] > 0) { open[column++]--; taken++; } return taken; };
++      for (const cell of Array.from(row.childNodes).filter(cell => /^T[DH]$/.test(cell.nodeName))) {
++        cell.taken = next();
++        for (let k = Number(cell.getAttribute('colspan')) || 1; k > 0; k--) open[column++] = (Number(cell.getAttribute('rowspan')) || 1) - 1;
++      }
++      while (column < open.length) open[column++]--;
++    }
++  };
+   converter.addRule('word-cell', { filter: ['th', 'td'], replacement: (content, node) => {
+     const span = Math.max(1, Number(node.getAttribute('colspan')) || 1);
+-    return ` ${cellText(content, node)} |${' |'.repeat(span - 1)}`;
++    if (node.taken === undefined) before(node);
++    return `${' |'.repeat(node.taken)} ${cellText(content, node)} |${' |'.repeat(span - 1)}`;
+   } });
+   converter.addRule('word-row', { filter: 'tr', replacement: (content, node) => {
+     const table = tableOf(node);
+@@ -324,6 +338,21 @@ function wordTables(converter) {
+       .map(child => child.nodeName === 'PRE' ? codeBlock(child.textContent) : `\n\n${child.textContent.trim()}\n\n`).join('') });
+ }
+ 
++/**
++ * Headings in a template's own styles: Word lists a paragraph in its outline when its style, or one that it is based on,
++ * has an outline level. Mammoth knows only the built-in heading styles.
++ */
++async function outlineStyles(buffer) {
++  const [{ openZip }, { elements, xml }] = await Promise.all([import('./archive.mjs'), import('./office.mjs')]);
++  const zip = await openZip(buffer, 'Word');
++  if (!zip.has('word/styles.xml')) return [];
++  const value = (node, name) => { const child = node && elements(node, name)[0]; return child?.getAttribute('w:val'); };
++  const styles = new Map(elements(xml((await zip.read('word/styles.xml')).toString('utf8')), 'style').filter(style => style.getAttribute('w:type') === 'paragraph').map(style => [style.getAttribute('w:styleId'), style]));
++  const level = (id, depth = 0) => { const style = styles.get(id); return !style || depth > 20 ? undefined : value(style, 'outlineLvl') ?? level(value(style, 'basedOn'), depth + 1); };
++  return [...styles].map(([id, style]) => [value(style, 'name'), Number(level(id) ?? 9)])
++    .filter(([name, at]) => name && at < 6 && !/^(?:heading \d|title|subtitle)$/i.test(name));
++}
++
+ // Images that could not be read lead the warnings, since a search result shows only their start,
+ // and leave the source unextracted, so coverage notes and build --strict report the gap.
+ const withSkippedImages = (skippedImages = [], warnings) => ({ warnings: [...skippedImages, ...warnings], ...(skippedImages.length > 0 && { unextracted: true }) });
+@@ -334,6 +363,19 @@ const segmentChunks = (source, segments) => segments.flatMap(segment => chunkMar
+   .map(chunk => ({ ...chunk, heading: segment.headings && chunk.heading ? `${segment.heading} > ${chunk.heading}` : segment.heading, visual: segment.visual, regions: segment.regions,
+     ...(Number.isFinite(segment.confidence) && { confidence: Math.round(segment.confidence) }) })));
+ 
++/**
++ * The index of a sheet's row of column headings: the first row of text cells that is about as wide as the rows after
++ * it, among the first 20. Sheets often start with a title or a few lines about the report. 0 when none stands out.
++ */
++export function headingRow(rows) {
++  const filled = cells => cells.filter(cell => String(cell.raw ?? '').trim());
++  const at = rows.slice(0, 20).findIndex((cells, i) => {
++    const after = rows.slice(i + 1, i + 31).map(row => filled(row).length).sort((a, b) => a - b), own = filled(cells);
++    return after.length && own.length > 1 && own.length >= after[after.length >> 1] * 0.6 && own.every(cell => typeof cell.raw === 'string' && !cell.formula);
++  });
++  return Math.max(0, at);
++}
++
+ export async function convert(source, buffer, extraction) {
+   if (!extraction) {
+     const context = createExtraction();
+@@ -376,11 +418,21 @@ async function convertFile(source, buffer, extraction) {
+     return { chunks: chunkMarkdown(result.text, source, 'extracted-lines'), warnings: result.warnings };
+   }
+   if (extension === '.ipynb') return (await import('./notebook.mjs')).notebook(source, buffer);
+-  if (extension === '.epub') return (await import('./epub.mjs')).epub(source, buffer);
++  if (extension === '.epub') return (await import('./epub.mjs')).epub(source, buffer, extraction);
+   if (extension === '.vtt' || extension === '.srt') return (await import('./subtitles.mjs')).subtitles(source, buffer, extension.slice(1));
+   if (extension === '.eml' || extension === '.mbox') {
+     const mail = await import('./email.mjs');
+-    return extension === '.eml' ? mail.email(source, buffer) : mail.mbox(source, buffer);
++    if (extension === '.mbox') return mail.mbox(source, buffer);
++    const { files, ...message } = mail.email(source, buffer, name => supported.has(formatOf(name)) && !/\.(?:eml|mbox)$/i.test(name));
++    for (const { number, name, bytes } of files) {
++      try {
++        const inside = await convertFile(name, bytes, extraction), at = location => `attachment:${number}:${location}`;
++        for (const chunk of inside.chunks) message.chunks.push({ ...chunk, source, location: at(chunk.location), heading: [name, chunk.heading].filter(Boolean).join(' > ') });
++        message.warnings.push(...inside.warnings.map(warning => `${name}: ${warning}`));
++        if (inside.unextracted) message.unextracted = true;
++      } catch (error) { message.unextracted = true; message.warnings.push(`${name}: not extracted; ${error.message}`); }
++    }
++    return message;
+   }
+   if (extension === '.csv' || extension === '.tsv') return (await import('./structured.mjs')).csv(source, buffer);
+   if (['.json', '.yaml', '.yml'].includes(extension)) return (await import('./structured.mjs')).structured(source, buffer, extension === '.json');
+@@ -427,13 +479,16 @@ async function convertFile(source, buffer, extraction) {
+     ]);
+     const images = [], skippedImages = [];
+     let imageError;
++    const outline = new Map(await outlineStyles(buffer)), words = node => node.value ?? (node.children ?? []).map(words).join('');
++    // Some templates use a heading style for whole paragraphs.
++    const plainWhenLong = paragraph => outline.has(paragraph.styleName) && words(paragraph).length > 200 ? { ...paragraph, styleId: null, styleName: null } : paragraph;
+     const result = await mammoth.convertToHtml({ buffer }, {
+       externalFileAccess: false,
+       includeEmbeddedStyleMap: false,
+       // Word's built-in title styles are headings; comments are kept after the text, each marked
+       // where it is anchored, since reviewers' remarks can qualify a passage.
+-      transformDocument: codeParagraphs,
+-      styleMap: ["p[style-name='doktimoi code'] => pre:separator('\n')", "p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh", 'p.Title => h1:fresh', 'p.Subtitle => h2:fresh', 'comment-reference => sup'],
++      transformDocument: document => codeParagraphs(mammoth.transforms.paragraph(plainWhenLong)(document)),
++      styleMap: [...outline].map(([name, at]) => `p[style-name='${name.replace(/[\\']/g, '\\$&')}'] => h${at + 1}:fresh`).concat("p[style-name='doktimoi code'] => pre:separator('\n')", "p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh", 'p.Title => h1:fresh', 'p.Subtitle => h2:fresh', 'comment-reference => sup'),
+       convertImage: mammoth.images.imgElement(async image => {
+         const entry = { number: images.length + 1 };
+         images.push(entry);
+@@ -460,6 +515,7 @@ async function convertFile(source, buffer, extraction) {
+     converter.keep(['sup', 'sub']);
+     converter.addRule('image-reference', { filter: 'img', replacement: (_, node) => `[${node.getAttribute('alt')}]` });
+     wordTables(converter);
++    converter.addRule('checkbox', { filter: node => node.nodeName === 'INPUT' && node.type === 'checkbox', replacement: (_, node) => node.hasAttribute('checked') ? '[x] ' : '[ ] ' });
+     converter.addRule('code', { filter: 'pre', replacement: (_, node) => codeBlock(node.textContent) });
+     // Comment and note marks: the label stays ([RV1]), the back links (↑) to the mark go.
+     converter.addRule('note-mark', { filter: node => node.nodeName === 'SUP' && /^#(?:comment|footnote|endnote)-/.test(node.querySelector?.('a')?.getAttribute('href') ?? ''),
+@@ -492,7 +548,7 @@ async function convertFile(source, buffer, extraction) {
+     const log = console.error;
+     let workbook;
+     console.error = (...args) => { if (!/^ODS number format may be incorrect/.test(args[0])) log(...args); };
+-    try { workbook = XLSX.read(buffer, { type: 'buffer', cellFormula: true, sheetStubs: true, cellNF: true, cellDates: false, bookVBA: false, bookFiles: extension === '.xlsb' }); }
++    try { workbook = XLSX.read(buffer, { type: 'buffer', cellFormula: true, sheetStubs: true, cellNF: true, cellDates: false, dateNF: 'yyyy-mm-dd', bookVBA: false, bookFiles: extension === '.xlsb' }); }
+     finally { console.error = log; }
+     const { spreadsheetImages, legacyHasDrawings } = await import('./office.mjs');
+     // Binary workbooks keep pictures in XML drawing parts that only LibreOffice maps to their sheets.
+@@ -511,22 +567,24 @@ async function convertFile(source, buffer, extraction) {
+         const raw = missingCache ? null : cell.v ?? null;
+         const display = raw == null ? null : cell.w ?? String(raw);
+         const value = cell.f ? `formula=${cell.f}; cached=${JSON.stringify(raw)}` : cell.v;
+-        if (value === undefined) continue;
++        const notes = (cell.c ?? []).map(({ a, t }) => a && !t.startsWith(a) ? `${a}: ${t}` : t).filter(note => note?.trim());
++        if (value === undefined && !notes.length) continue;
+         const cells = rows.get(row) ?? [];
+         cells.push({ coordinate: address, column: XLSX.utils.decode_cell(address).c, raw, value: display,
+-          ...(cell.f && { formula: cell.f, cached: raw }), text: `${address}=${JSON.stringify(typeof value === 'string' ? spaced(value) : value)}${cell.z && cell.z !== 'General' ? ` [${cell.z}]` : ''}${display !== null && display !== String(raw) ? ` display=${JSON.stringify(display)}` : ''}` });
++          ...(cell.f && { formula: cell.f, cached: raw }), text: `${address}=${JSON.stringify(typeof value === 'string' ? spaced(value) : value ?? '')}${cell.z && cell.z !== 'General' ? ` [${cell.z}]` : ''}${display !== null && display !== String(raw) ? ` display=${JSON.stringify(display)}` : ''}${notes.map(note => ` comment=${JSON.stringify(spaced(note))}`).join('')}` });
+         rows.set(row, cells);
+       }
+       const entries = [...rows].sort(([a], [b]) => a - b);
+       for (const [, cells] of entries) cells.sort((a, b) => a.column - b.column);
+       const renderCells = cells => cells.map(cell => cell.text).join(' | ');
+-      const header = entries[0] ? renderCells(entries[0][1]) : '';
++      const heads = headingRow(entries.map(([, cells]) => cells)), headed = entries[heads]?.[0];
++      const header = entries.length ? renderCells(entries[heads][1]) : '';
+       const sheetRows = [];
+       let group = [], length = 0;
+       const flush = () => {
+         if (!group.length) return;
+         chunks.push({ source, location: `${name}!rows:${group[0][0]}-${group.at(-1)[0]}`, heading: `${name}${workbook.Workbook?.Sheets?.find(s => s.name === name)?.Hidden ? ' (hidden)' : ''}`,
+-          text: `${group[0][0] === entries[0][0] ? '' : `context: ${header}\n`}${group.map(([, line]) => line).join('\n')}` });
++          text: `${group[0][0] <= headed ? '' : `context: ${header}\n`}${group.map(([, line]) => line).join('\n')}` });
+         for (const [row] of group) sheetRows.push({ row, location: chunks.at(-1).location, cells: rows.get(row).map(({ text, ...cell }) => cell) });
+         group = []; length = 0;
+       };
+@@ -536,7 +594,9 @@ async function convertFile(source, buffer, extraction) {
+         group.push([row, line]); length += line.length;
+       }
+       flush();
+-      records.push(...tableRecords(name, sheetRows, sheet['!merges']));
++      // What stands above the headings has no name; the headings belong to the rows below them.
++      records.push(...sheetRows.slice(0, heads).map(({ row, location, cells }) => ({ sheet: name, row, location, fields: cells.map(cell => ({ ...cell, label: '' })) })),
++        ...tableRecords(name, sheetRows.slice(heads), sheet['!merges']));
+     }
+     const scans = segmentChunks(source, images.segments);
+     chunks.push(...scans);
+diff --git a/plugin/skills/doktimoi/scripts/structured.mjs b/plugin/skills/doktimoi/scripts/structured.mjs
+index b041f75..e739e50 100644
+--- a/plugin/skills/doktimoi/scripts/structured.mjs
++++ b/plugin/skills/doktimoi/scripts/structured.mjs
+@@ -15,18 +15,24 @@ export function csv(source, buffer) {
+   // Probe complete records with a real CSV parser so quoted separators/newlines do not count.
+   let delimiter = tsv ? '\t' : directive?.[1];
+   if (!delimiter) {
+-    const candidates = [',', ';', '\t', '|'].map(value => {
+-      try {
+-        const rows = parse(text, { delimiter: value, bom: true, relax_quotes: true, to: 1, skip_empty_lines: true });
+-        return { value, width: rows[0]?.length ?? 0 };
+-      } catch { return { value, width: 0 }; }
++    // A title line above the table says nothing about the separator: the one that cuts most rows into the same number of columns wins.
++    const candidates = [';', '\t', '|', ','].map(value => {
++      const width = to => {
++        const widths = new Map();
++        for (const row of parse(text, { delimiter: value, bom: true, relax_quotes: true, to, skip_empty_lines: true, relax_column_count: true })) if (row.length > 1) widths.set(row.length, (widths.get(row.length) ?? 0) + 1);
++        return Math.max(0, ...widths.values());
++      };
++      // An open quote among these rows fails the probe: the first row decides, and the whole file is then refused with its line.
++      try { return { value, width: width(50) }; } catch { try { return { value, width: width(1) }; } catch { return { value, width: 0 }; } }
+     });
+     delimiter = candidates.sort((a, b) => b.width - a.width)[0].value;
+   }
+-  const records = parse(text, { delimiter, quote: tsv ? false : '"', bom: true, relax_quotes: true, info: true, skip_empty_lines: true, cast: false });
++  const records = parse(text, { delimiter, quote: tsv ? false : '"', bom: true, relax_quotes: true, info: true, skip_empty_lines: true, cast: false, relax_column_count: true });
+   const chunks = [], rows = [];
+   let headerLocation;
+-  const header = records[0] ? fields(records[0].record) : '';
++  // A title line has one value; the first row with more names the columns.
++  const heads = Math.max(0, records.findIndex(({ record }) => record.length > 1)), names = records[heads]?.record ?? [];
++  const header = fields(names), uneven = records.find(({ record }, index) => index > heads && record.length !== names.length);
+   let group = [], first = 1 + offset, previous = offset, size = 0;
+   function flush(last) {
+     if (!group.length) return;
+@@ -43,14 +49,14 @@ export function csv(source, buffer) {
+     const line = `row ${index + 1}: ${fields(record)}`;
+     if (size + line.length > 1600) flush(previous);
+     if (!group.length) first = previous + 1;
+-    const entry = { row: index + 1, fields: record.map((value, column) => ({ label: records[0].record[column],
+-      value, raw: value, coordinate: `R${index + 1}C${column + 1}`, header: `R1C${column + 1}` })), text: line };
++    const entry = { row: index + 1, fields: record.map((value, column) => ({ label: names[column] ?? '',
++      value, raw: value, coordinate: `R${index + 1}C${column + 1}`, header: `R${heads + 1}C${column + 1}` })), text: line };
+     group.push(entry); size += line.length;
+-    if (index) rows.push(entry);
++    if (index > heads) rows.push(entry);
+     previous = info.lines + offset;
+   }
+   flush(previous);
+-  return { chunks, records: rows.map(({ text, ...row }) => row), warnings: [] };
++  return { chunks, records: rows.map(({ text, ...row }) => row), warnings: uneven ? [`CSV: rows of uneven length, the first ends at line ${uneven.info.lines + offset}; values beyond the columns have no name.`] : [] };
+ }
+ 
+ // YAML's parsed Number has already lost lexical leading zeros and may have

@@ -13,7 +13,7 @@ same machine, so compare them only within a row.
 |---|---|---|---|---|
 | `text/markdown.mjs` | mdast-util-from-markdown | 1,206 Markdown files, 129,750 blocks | 1,198 files the same, 8 blocks differ; 637 of 652 CommonMark examples | 7.2 → 0.2 s |
 | `text/html.mjs` | turndown, domino | 38 HTML files of the tests | the same headings in 37, the same words in 22; 148 words only today, 37 only here | 304 → 52 ms |
-| `text/xml.mjs`, `zip.mjs` | xmldom, jszip | 3,052 XML parts of Office files | 3,010 the same; 42 of two files are refused today and read here | 6.3 → 1.4 s |
+| `text/xml.mjs`, `zip.mjs` | xmldom, jszip | 3,052 XML parts of Office files | 3,010 the same; the 42 others begin with a byte order mark, which the product removes first. On damaged files ours is the stricter one, see below | 6.3 → 1.4 s |
 | `text/yaml.mjs` | yaml | 1,655 YAML and JSON texts; the YAML test suite | 1,641 the same, all 19,543 values of real files at the same lines; 344 of 373 cases, the library 364 | |
 | `text/csv.mjs` | csv-parse | files and 20,000 random texts | the same records; rows of uneven length are read instead of refused | 421 → 63 ms |
 | `text/ignore.mjs` | ignore | 11,088 random rules and paths | the same as Git and the library | |
@@ -36,7 +36,7 @@ same machine, so compare them only within a row.
 | `pictures/pictures.mjs`, `fax.mjs` | canvas, pdfjs-dist | 51 generated and 143 real pictures, 24 fax pages | all but one of each the same; fax pages bit for bit | 0.3 → 1.4 s |
 | `pictures/webp` (the decoder of libwebp 1.5.0, compiled by `build-wasm.mjs` to 103 kB) | canvas | 14 generated pictures, and 177 made from those in the Office test documents | all the same | 0.3 → 0.5 s |
 | `pictures/jbig2.mjs` | pdfjs-dist | the 120 test files of SerenityOS | 119 give the picture they should, and the last one, which holds another picture, is right as well | |
-| `recognition/engine.mjs` | onnxruntime-node | 14 scanned pages, 639 lines | 13 pages the same, 4 lines differ | 27.4 → 92.3 s with two threads |
+| `recognition/engine.mjs` | onnxruntime-node | 14 scanned pages, 639 lines; a page in each of the seven scripts that have a model of their own | 13 pages the same, 4 lines differ; the seven scripts the same | 27.4 → 92.3 s with two threads |
 
 Measurements that the plan rests on and that replace nothing:
 
@@ -58,13 +58,35 @@ Measurements that the plan rests on and that replace nothing:
 - `pdf/compare-tags.mjs`: today's pdf.js knows the tags too. It gives 1,005 of the 1,007 tagged rows with two or more filled cells exactly as our reader does, so whole table rows need no new reader, only the code that uses the tags.
 - **Today's index loses minus signs.** Some programs write every hyphen and minus sign as a soft hyphen, and pdf.js leaves those out of its text. In 6 of the 70 Finnish PDFs of `ely-pdf` all 855 minus signs are gone ("-772" reads "772"), as are ranges ("60-64"
   reads "6064") and hyphens ("ELYkeskuksen"). The glyphs of the page's operator list, which the product fetches anyway, still have them.
-- `pdf/gains.patch` puts both right with today's pdf.js, in some 75 lines of `pdftext.mjs`, and `pdf/compare-gains.mjs` tries it on all 136 PDFs. Signed numbers: 1,217 before, 2,072 after, and in the 9 files with such hyphens exactly those of our own reader. Tables: in 20 files
-  993 rows with two or more filled cells come out as one line each, and words cut in two inside a cell are whole ("keskimää-", "räinen"). 30 files change, 106 do not. The product's tests that touch PDFs pass with the patch. Two words come out worse, because the document does not
-  write them elsewhere: "man-in-themiddle" and "opscanprecinct".
-- Two more gains need only an option of today's libraries. With `dateNF: 'yyyy-mm-dd'` SheetJS shows 5,692 of the 5,835 dates of the test workbooks that now read like `1/31/24` as `2024-01-31` and changes no other cell of 362,021. With
-  `relax_column_count` csv-parse reads rows of uneven length and names them.
+- `pdf/gains.patch` puts both right with today's pdf.js, in 99 lines of `pdftext.mjs` and `extraction.mjs`, and `pdf/compare-gains.mjs` tries it on all 136 PDFs. Signed numbers: 1,217 before, 2,072 after, and in the 9 files with such hyphens exactly those of our own reader. Tables: in
+  20 files 993 rows with two or more filled cells come out as one line each, and words cut in two inside a cell are whole ("keskimää-", "räinen"). Merged cells keep the other cells of their rows in place, and the values of form fields stand where the page shows them, which two small
+  handmade files prove, because no test document has either. 30 files change, 106 do not, and it takes no longer. Two words come out worse, because the document does not write them elsewhere: "man-in-themiddle" and "opscanprecinct".
+- `office/gains.patch` does the same for the other formats, in 123 lines. Each rule was found by an agent that reviewed the plan, and checked on all test documents:
+  - Excel: the headings of a sheet are looked for below a title, dates read `2024-01-31` and not `1/31/24`, and comments stand with their cell. Of 280,980 cells in 92 workbooks none is lost, 5,692 dates change their form, and nothing else does. Values without a name in the index: 15,377 → 4,130.
+  - Word: ticked boxes (86 in 4 of 113 files), cells merged over rows (36 rows in 6 files), and headings in a template's own styles: in 11 files 509 of 515 passages now name their chapter, before 71 of 400. No word is lost but 161 wrong "1." in front of headings.
+  - CSV rows of uneven length and a title above the table; HTML tables as pipe tables (5 in the test documents); attachments of e-mails; comments and SmartArt of PowerPoint; pictures in EPUB. These rest mostly on small handmade files, because the test documents have next to none.
+  - The 243 values that are gone from the Excel records are the headings themselves, now names of columns. The records code of today finds headings in another way, after rows with merged cells; of 4,175 passages 4,148 get the same headings from it, and the others are sometimes better and sometimes worse.
+- With both patches together all tests of the product pass but three, which describe the old form of an e-mail, of an unreadable attachment and of an HTML table.
+- **The search finds as much as before with both patches.** `compare-search.mjs` repeats the first calls of recorded runs, each nine times with its questions in another order or only some of them, because in a single replay any changed text moves a place or two by chance. Needed places shown, today → with both patches:
+
+  | Documents | In calls with many questions | By question, with the 95% interval | Each question alone |
+  |---|---:|---:|---:|
+  | `word-fi` | 32.7 → 32.0% | −0.8 (−2.2 to +0.2) | 70.6 → 70.6% |
+  | `business-office` | 52.5 → 52.3% | −0.5 (−2.5 to +1.0) | 80.6 → 83.3% |
+  | `pdf-office` | 54.2 → 53.9% | −0.2 (−0.5 to +0.1) | 52.9 → 52.9% |
+  | `ely-pdf` | 27.8 → 28.0% | +0.2 (0.0 to +0.7) | 65.7 → 65.7% |
+  | `open-records`, two keys cut | 87.4 → 87.4% | 0.0 | 25.9 → 25.9% |
+  | `go-docs` | 56.4 → 56.4% | 0.0 | not measured |
+
+  Three questions lose 7 to 17 points because another passage takes the shared room; asked alone they lose nothing. With one rule off at a time, the headings of Word templates account for the whole loss in `word-fi`, and the headings of Excel sheets for that in `business-office`. A gain cannot show here, because the keys were
+  written from today's text. Two keys of `open-records` hold dates in the old form (`display="3/18/17"`); uncut they make it 81.5%. Four of these folders carry the mark `sealed`. Their agent runs are finished, and they were measured on a copy without the mark, so they no longer count as unseen.
 - Two expected gains turned out to be none. The 341 descriptions of pictures in 24 PDFs are mostly file names, logos, empty or written by a program; only two files have useful ones. Of 544 headings that tags name in 33 PDFs, today's line code already
   marks 296, and many of the others are no headings: whole paragraphs, page headers, links.
+- **Text in a font without a Unicode table is nonsense, and today only the reading of the whole page puts it right.** `bod-20-01.pdf` stores the date on its first page as "6HSWHPEHU". Such text has control characters in place of its spaces and digits. That sign finds this page and no other of the 1,307, and `places.mjs` then
+  reads the date in 0.4 s, where the whole page takes 4.2.
+- pdf.js's own compiled decoders can be called without pdf.js, in some 15 lines. They give the same pixels as ours on all 172 pictures: fax 47, JBIG2 17 (2.1 → 0.3 s), JPEG 2000 108 (5.0 → 2.6 s). So `fax.mjs`, `jbig2.mjs` and `jpeg2000.c` are not needed.
+- Where the trial readers are behind today's libraries, found with small handmade files: XML with a raw `&`, with crossed end tags or with text after its end; archives in the 64-bit form or with bytes in front; files named `.doc` that hold RTF, HTML, a newer Word file or plain text; and the lock, which stays behind
+  after Ctrl+C. The plan names each as work of its branch.
 - `pdf/tag-cover.mjs` shows that tags reach all text on only 157 of 656 pages of tagged documents, so text may never depend on them.
 
 ## The same on every system
@@ -115,6 +137,8 @@ once. They write only to `work/`, which Git ignores. A few need input first:
 | `pictures/compare-fax.py` | `pictures/extract-fax.mjs` |
 | `pictures/compare-pictures.mjs` | `pictures/make-pictures.py` |
 | `recognition/compare.mjs` | `recognition/make-pages.mjs`; then `recognition/diff.mjs` compares two outputs |
+| `recognition/compare-scripts.mjs` | nothing; it fetches the seven models of the other scripts, 82 MB, into `DOKTIMOI_OCR_CACHE` |
+| `compare-search.mjs` | a second checkout with the change: `git worktree add --detach <folder>`, there `git apply` with both `gains.patch` files and a link to `node_modules`; of the four sealed folders it says nothing until the mark is gone |
 
 LibreOffice gives the reference for Word files and the old formats. In `work/office`:
 
@@ -137,4 +161,8 @@ the three `.wasm` files are byte for byte what the sources give.
 - `text/named-characters.json` lists the named characters of the HTML Standard.
 - `text/make-token-table.mjs` packs the o200k_base vocabulary from tiktoken (MIT). The table is not kept here.
 - `office/xls-formula.mjs` takes the function names from SheetJS (Apache-2.0) when it runs.
+- What the plan would take into the plugin besides these, each with its licence in `NOTICE.md`:
+  - the decoder of libwebp 1.5.0 (BSD-3-Clause);
+  - pdf.js 6.5.438 (Apache-2.0) with OpenJPEG (BSD-2-Clause), the JBIG2 and fax decoder of PDFium (BSD-3-Clause), QCMS (MIT), Adobe's character maps (BSD-3-Clause) and the Foxit fonts (BSD-3-Clause). Its four Liberation fonts are version 1, under the GNU GPL 2. They stay out, and `letters.bin` takes their place;
+  - packed into one file each: SheetJS (Apache-2.0), turndown (MIT) with domino (BSD-2-Clause and MIT), yaml (ISC), mdast-util-from-markdown with micromark (MIT), csv-parse (MIT), ignore (MIT), and proper-lockfile (MIT) with retry (MIT), graceful-fs (Blue Oak 1.0.0) and signal-exit (ISC).
 - The codings of pictures, fonts and files follow their published specifications. No code was copied from the libraries that are compared.

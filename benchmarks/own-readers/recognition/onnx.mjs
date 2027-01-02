@@ -115,8 +115,10 @@ export function load(file) {
   for (const [f, v] of reader(fs.readFileSync(file)).fields())
     if (f === 7)
       for (const [h, w] of reader(v).fields()) {
-        if (h === 1) g.nodes.push(node(w));
-        else if (h === 5) {
+        if (h === 1) {
+          const n = node(w);
+          n.op === 'Constant' ? g.init.set(n.out[0], n.at.value) : g.nodes.push(n);
+        } else if (h === 5) {
           const t = tensor(w);
           g.init.set(t.name, t);
         } else if (h === 11 || h === 12) for (const [k, x] of reader(w).fields()) if (k === 1) (h === 11 ? g.inputs : g.outputs).push(x.toString());

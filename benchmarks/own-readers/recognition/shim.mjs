@@ -1,8 +1,10 @@
 /** The engine behind the part of ONNX Runtime's interface that the product uses. */
 import { Engine, Model } from './engine.mjs';
+import { PRODUCT } from '../paths.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 let engine;
 export const shim = (threads, opts = {}) => ({
   Tensor: class {
@@ -25,3 +27,21 @@ export const shim = (threads, opts = {}) => ({
     },
   },
 });
+/** The product's reader, in a copy in the current folder whose runtime can be given from outside. */
+export async function productReader() {
+  const url = file => pathToFileURL(path.join(PRODUCT, file)).href;
+  let code = fs.readFileSync(path.join(PRODUCT, 'scripts/ocr-reader.mjs'), 'utf8');
+  for (const [from, to] of [
+    ["'./dependencies.mjs'", JSON.stringify(url('scripts/dependencies.mjs'))],
+    ['path.dirname(path.dirname(fileURLToPath(import.meta.url)))', JSON.stringify(path.normalize(PRODUCT))],
+    ["import('@napi-rs/canvas')", `import(${JSON.stringify(url('node_modules/@napi-rs/canvas/index.js'))})`],
+    ["import('yaml')", `import(${JSON.stringify(url('node_modules/yaml/dist/index.js'))})`],
+    ['const reasons = [];', "if (wanted?.ort) return { name: 'own', ort: wanted.ort };\n  const reasons = [];"],
+  ]) {
+    if (!code.includes(from)) throw new Error(`ocr-reader.mjs has changed: ${from}`);
+    code = code.replace(from, to);
+  }
+  const copy = path.resolve('reader.mjs');
+  fs.writeFileSync(copy, code);
+  return import(pathToFileURL(copy).href);
+}
