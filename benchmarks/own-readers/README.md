@@ -138,6 +138,8 @@ once. They write only to `work/`, which Git ignores. A few need input first:
 | `pictures/compare-pictures.mjs` | `pictures/make-pictures.py` |
 | `recognition/compare.mjs` | `recognition/make-pages.mjs`; then `recognition/diff.mjs` compares two outputs |
 | `recognition/compare-scripts.mjs` | nothing; it fetches the seven models of the other scripts, 82 MB, into `DOKTIMOI_OCR_CACHE` |
+| `compare-versions.mjs` | two checkouts of the product, today's and the changed one: lists every word, number, mark, heading and place that the change takes away or adds in all test documents. `expected-differences.json` explains what is meant |
+| `ask-questions.mjs` | a checkout: asks the 40 questions of [reader-formats](../corpora/reader-formats/README.md) and counts those whose answer comes with the row and column it belongs to. The ten of [public-pdf](../corpora/public-pdf/README.md) are sealed until PDF text or page drawing of our own is ready |
 | `compare-search.mjs` | a second checkout with the change: `git worktree add --detach <folder>`, there `git apply` with both `gains.patch` files and a link to `node_modules`; of the four sealed folders it says nothing until the mark is gone |
 
 LibreOffice gives the reference for Word files and the old formats. In `work/office`:
