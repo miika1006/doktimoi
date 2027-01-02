@@ -48,7 +48,12 @@ Measurements that the plan rests on and that replace nothing:
 - The same pages with `drawPage(…, { text: false })`, so without the page's own letters: of 1,539 recognized words 1,215 are no longer read, and 1,173 of these stand in the page's own text. But on 2 of the 40 pages the text inside the
   PDF comes from an earlier recognition with mistakes ("OHS" for "DHS", "0MB No" for "OMB No."), and only the drawn letters correct it. So the outlines of letters have to be drawn.
 - **The native canvas can go without a PDF reader of our own.** `pdf/canvas.mjs` answers what pdf.js asks of a canvas. With the parts of `draw.mjs`, `page.mjs` and `letters.mjs` that it uses it is some 800 lines, where our own page drawing and PDF reader take about 4,700 with their decoders. pdf.js then needs no
-  npm either: `pdf.min.mjs`, its worker under the name `pdf.worker.mjs`, three WebAssembly files, the character maps and the standard fonts, 4.25 MB together, drew 15 pages from a bare folder without an error. At import it writes a warning that `@napi-rs/canvas` is missing.
+  npm either: `pdf.min.mjs`, its worker under the name `pdf.worker.mjs`, and one archive with three WebAssembly files, the character maps and the standard fonts, read through `BinaryDataFactory`. Together they are 3.2 MB in three files, and drew 15 pages from a bare folder. At import
+  pdf.js writes a warning that `@napi-rs/canvas` is missing.
+- **Four of pdf.js's fonts can stay out of it.** They are Liberation Sans 1, under the GNU GPL 2. Without them our canvas draws their text with the letters of `letters.bin`: 69 of 290 pages change, 275 instead of 286 stay within 0.5% of today's, and the worst is 1.8% away, mostly because bold text looks
+  lighter. The recognizer reads as many words: on 33 pages one of 4,674 less.
+- **The libraries in plain JavaScript work packed into one file each.** `pack.mjs` makes eleven files, 1.48 MB together, which load without npm. With them in place of the packages all tests of the product passed (775 passed, 18 skipped as usual). The files come out the same, byte for byte, when the
+  packages are in another folder.
 - `pdf/compare-tags.mjs`: today's pdf.js knows the tags too. It gives 1,005 of the 1,007 tagged rows with two or more filled cells exactly as our reader does, so whole table rows need no new reader, only the code that uses the tags.
 - **Today's index loses minus signs.** Some programs write every hyphen and minus sign as a soft hyphen, and pdf.js leaves those out of its text. In 6 of the 70 Finnish PDFs of `ely-pdf` all 855 minus signs are gone ("-772" reads "772"), as are ranges ("60-64"
   reads "6064") and hyphens ("ELYkeskuksen"). The glyphs of the page's operator list, which the product fetches anyway, still have them.
