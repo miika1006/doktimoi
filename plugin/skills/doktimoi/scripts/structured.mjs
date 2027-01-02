@@ -52,10 +52,12 @@ export function csv(source, buffer) {
     return record.length >= columns && filled[index] >= (after[after.length >> 1] ?? 0) * 0.6;
   })), names = records[heads]?.record ?? [];
   const header = fields(names), uneven = records.find(({ record }, index) => index > heads && record.length !== names.length);
+  // The title above the table, for every passage.
+  const title = records.slice(0, heads).flatMap(({ record }) => record).find(value => /\p{L}/u.test(value))?.replace(/\s+/g, ' ').trim();
   let group = [], first = 1 + offset, previous = offset, size = 0;
   function flush(last) {
     if (!group.length) return;
-    chunks.push({ source, location: `csv-lines:${first}-${last}`, heading: tsv ? 'TSV' : 'CSV',
+    chunks.push({ source, location: `csv-lines:${first}-${last}`, heading: `${tsv ? 'TSV' : 'CSV'}${title ? ` > ${title.length > 120 ? `${title.slice(0, 120)}…` : title}` : ''}`,
       text: `${group[0].row > heads + 1 ? `columns: ${header}\n` : ''}${group.map(entry => entry.text).join('\n')}` });
     if (group.at(-1).row > heads) headerLocation ??= chunks.at(-1).location;
     for (const entry of group) {

@@ -888,7 +888,7 @@ test('a CSV file with a title and uneven rows is read under its own headings', a
   // A sheet saved as CSV: every row has all separators, also the title, the unit and the empty rows at the end.
   const saved = await convert('b.csv', Buffer.from('Berths by harbour,,,\n,(pieces),,\n,2023,2024,\nNorth,10,12,\nSouth,7,9,\nSource: a,,,\nNote: b,,,\nNote: c,,,\nNote: d,,,\n,,,\n,,,\n'));
   assert.deepEqual(saved.records[0].fields.map(field => `${field.label}=${field.value}`), ['=North', '2023=10', '2024=12', '=']);
-  assert.match(saved.chunks[0].text, /Berths by harbour/);
+  assert.equal(saved.chunks[0].heading, 'CSV > Berths by harbour');
   assert.ok(joined(saved).endsWith('row 9: 1="Note: d" | 2="" | 3="" | 4=""'));
 });
 
