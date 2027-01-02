@@ -25,12 +25,12 @@ check and what happens if it fails. An agent that did not write the plan reviewe
 
 As of 2 January 2027. The owner has allowed the groundwork and group A, with merges into the development branch. Nothing else.
 
-| Branch | Built | Still to do before its merge |
+| Branch | Done | Still to do before its merge |
 | --- | --- | --- |
-| `claude/readers-groundwork` | `compare-versions.mjs`, `ask-questions.mjs`, the folders `reader-formats` and `public-pdf`, the opened folders, the two keys | the 40 + 10 questions: written by one agent, checked by another; 0.22.1 measured with them |
-| `claude/reader-gains-pdf` | code and tests | gates, review |
-| `claude/reader-gains-office` | code and tests | gates, its two rules on trial, review |
-| `claude/reader-places` (on top of `reader-gains-pdf`) | code and tests | gates, review |
+| `claude/readers-groundwork` | `compare-versions.mjs`, `ask-questions.mjs`, the folders `reader-formats` and `public-pdf` with their 40 + 10 questions, written by one agent and checked by another; the opened folders, the two keys | 0.22.1 measured with the 40 questions, all tests |
+| `claude/reader-gains-pdf` | code and tests; reviewed, its 7 findings corrected; every signed number and range as our own PDF reader finds it, in all files that lost them | words and numbers again after the corrections, search, questions, time, all tests |
+| `claude/reader-gains-office` | code and tests; reviewed, its 12 findings corrected; words and numbers: 239 of 5,300 files change, nothing real is lost, and 12 CSV files that failed are read | search, questions (they decide on its two rules on trial), time, all tests |
+| `claude/reader-places` (on top of `reader-gains-pdf`) | code and tests; reviewed, its 5 findings corrected | words and numbers, recognition, questions, time, all tests |
 
 They are merged in this order. Each raises `converterVersion` once.
 
