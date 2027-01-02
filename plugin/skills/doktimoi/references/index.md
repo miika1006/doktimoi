@@ -126,7 +126,7 @@ exports that carry their draw.io diagram, or an SVG its SequenceDiagram.org sour
 that. Code inside documents is indexed with its lines and indentation, in Word, OpenDocument and
 PDF where a fixed-width font or a style marks it; source files (`.py`, `.sh`) are not. Attachments of an
 `.eml` message are read when their format is in this list (`mail.eml:attachment:2:…`). Text files are read as UTF-8, or as UTF-16 with a byte order mark (Windows
-PowerShell 5.1 writes it for `>`); in another encoding they fail until saved as UTF-8.
+PowerShell 5.1 writes it for `>`); in another encoding they fail until saved as UTF-8. Only CSV, which Excel saves so, is then read as Windows-1252.
 Symlinks, hidden paths, dependency/build directories and ignored files are skipped; in Git
 repositories only tracked or non-ignored files are used. A
 `.doktimoiignore` file in the indexed folder (gitignore syntax, paths relative to that

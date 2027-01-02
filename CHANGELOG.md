@@ -10,7 +10,8 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   depends on the computer's language show the year first (`2025-12-31`, not `12/31/25`).
 - Word: ticked and empty boxes show as `[x]` and `[ ]`, a cell merged over rows keeps the columns below it in place, and
   headings in a template's own style are headings.
-- CSV files with a title line, rows of uneven length or a decimal comma beside semicolons are read. Uneven rows used to fail the file.
+- CSV files with a title line, rows of uneven length, a decimal comma beside semicolons or the Windows encoding of Excel are read.
+  Uneven rows and that encoding used to fail the file. A title row no longer names the columns.
 - HTML tables whose first row names the columns are shown like Word tables.
 - E-mail attachments of a supported format are read, from `.eml` files. So are the pictures in EPUB books and the SmartArt
   and comments of PowerPoint slides.

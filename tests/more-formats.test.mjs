@@ -879,6 +879,12 @@ test('a CSV file with a title and uneven rows is read under its own headings', a
   assert.deepEqual(await first('Sales, 2024\nRegion,Jan,Feb\nNorth,1,2\nSouth,3,4\n'), ['Region=North', 'Jan=1', 'Feb=2']);
   assert.deepEqual(await first('Country,Capitals;notes,Pop\nFI,Helsinki;x,5\n'), ['Country=FI', 'Capitals;notes=Helsinki;x', 'Pop=5']);
   assert.deepEqual(await first('a,b,c\n1,2,3,\n4,5,6,\n'), ['a=1', 'b=2', 'c=3', '=']);
+  const old = await convert('c.csv', Buffer.from('Päivä;Määrä\n1.2.2026;5\n', 'latin1'));
+  assert.deepEqual([old.records[0].fields.map(field => field.label), old.warnings.length], [['Päivä', 'Määrä'], 1]);
+  // A sheet saved as CSV: every row has all separators, also the title, the unit and the empty rows at the end.
+  const saved = await convert('b.csv', Buffer.from('Berths by harbour,,,\n,(pieces),,\n,2023,2024,\nNorth,10,12,\nSouth,7,9,\nSource: a,,,\nNote: b,,,\nNote: c,,,\nNote: d,,,\n,,,\n,,,\n'));
+  assert.deepEqual(saved.records[0].fields.map(field => `${field.label}=${field.value}`), ['=North', '2023=10', '2024=12', '=']);
+  assert.ok(joined(saved).endsWith('row 9: 1="Note: d" | 2="" | 3="" | 4=""'));
 });
 
 test('an HTML table whose first row names its columns is a pipe table', async () => {

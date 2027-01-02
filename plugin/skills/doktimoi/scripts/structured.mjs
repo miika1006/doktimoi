@@ -16,7 +16,13 @@ function usualWidth(rows) {
 
 export function csv(source, buffer) {
   const tsv = source.toLowerCase().endsWith('.tsv');
-  let text = decode(buffer), offset = 0;
+  let text, offset = 0;
+  const warnings = [];
+  // shortcut: Excel's plain "CSV" is in the system's own encoding, taken here for the Western European one; other systems need a file saved as UTF-8.
+  try { text = decode(buffer); } catch {
+    text = decode(Buffer.from(new TextDecoder('windows-1252').decode(buffer)));
+    warnings.push('CSV: not UTF-8; read as Windows-1252, so letters outside Western European languages may be wrong.');
+  }
   const directive = !tsv && text.match(/^sep=([,;\t|])\r?\n/i);
   if (directive) { text = text.slice(directive[0].length); offset = 1; }
   // Probe complete records with a real CSV parser so quoted separators/newlines do not count.
@@ -34,25 +40,33 @@ export function csv(source, buffer) {
   const records = parse(text, { delimiter, quote: tsv ? false : '"', bom: true, relax_quotes: true, info: true, skip_empty_lines: true, cast: false, relax_column_count: true });
   const chunks = [], rows = [];
   let headerLocation;
-  // A title line has fewer values than most rows; the first row with as many names the columns. A separator at the end of every row makes no column.
+  // A title line has fewer values than most rows, or the same number with nearly all of them empty. The first row as wide as most, and filled
+  // about as much as the rows after it, names the columns. A separator at the end of every row makes no column.
   let [columns] = usualWidth(records.map(({ record }) => record));
   const usual = records.filter(({ record }) => record.length === columns);
   while (columns > 2 && usual.every(({ record }) => !record[columns - 1].trim())) columns--;
-  const heads = Math.max(0, records.findIndex(({ record }) => record.length >= columns)), names = records[heads]?.record ?? [];
+  const filled = records.map(({ record }) => record.filter(value => value.trim()).length);
+  const heads = Math.max(0, records.findIndex(({ record }, index) => {
+    // Notes and subheadings fill one value.
+    const after = filled.slice(index + 1, index + 31).filter(count => count > 1).sort((a, b) => a - b);
+    return record.length >= columns && filled[index] >= (after[after.length >> 1] ?? 0) * 0.6;
+  })), names = records[heads]?.record ?? [];
   const header = fields(names), uneven = records.find(({ record }, index) => index > heads && record.length !== names.length);
   let group = [], first = 1 + offset, previous = offset, size = 0;
   function flush(last) {
     if (!group.length) return;
     chunks.push({ source, location: `csv-lines:${first}-${last}`, heading: tsv ? 'TSV' : 'CSV',
-      text: `${first === 1 + offset ? '' : `columns: ${header}\n`}${group.map(entry => entry.text).join('\n')}` });
-    headerLocation ??= chunks.at(-1).location;
+      text: `${group[0].row > heads + 1 ? `columns: ${header}\n` : ''}${group.map(entry => entry.text).join('\n')}` });
+    if (group.at(-1).row > heads) headerLocation ??= chunks.at(-1).location;
     for (const entry of group) {
       entry.location = chunks.at(-1).location;
-      if (entry.location !== headerLocation) for (const field of entry.fields) field.headerLocation = headerLocation;
+      if (headerLocation && entry.location !== headerLocation) for (const field of entry.fields) field.headerLocation = headerLocation;
     }
     group = []; size = 0;
   }
   for (const [index, { record, info }] of records.entries()) {
+    // A spreadsheet saved as CSV ends in rows of separators only.
+    if (!filled[index]) continue;
     const line = `row ${index + 1}: ${fields(record)}`;
     if (size + line.length > 1600) flush(previous);
     if (!group.length) first = previous + 1;
@@ -63,7 +77,8 @@ export function csv(source, buffer) {
     previous = info.lines + offset;
   }
   flush(previous);
-  return { chunks, records: rows.map(({ text, ...row }) => row), warnings: uneven ? [`CSV: rows of uneven length, the first ends at line ${uneven.info.lines + offset}; values beyond the columns have no name.`] : [] };
+  if (uneven) warnings.push(`CSV: rows of uneven length, the first ends at line ${uneven.info.lines + offset}; values beyond the columns have no name.`);
+  return { chunks, records: rows.map(({ text, ...row }) => row), warnings };
 }
 
 // YAML's parsed Number has already lost lexical leading zeros and may have
