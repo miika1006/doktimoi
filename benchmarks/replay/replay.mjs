@@ -129,7 +129,8 @@ export async function openCorpus(corpus, { cli, work, vectors }) {
   }
   const [{ execute, openProject }, { proseRequest }] = await Promise.all([cli, path.join(path.dirname(cli), 'requests.mjs')].map(file => import(pathToFileURL(file).href)));
   const project = await openProject(root);
-  await project.sync({ verify: true, explicit: true });
+  // A version that cannot read one file answers from the others, as it does for a user.
+  await project.sync({ verify: true, explicit: true }).catch(error => { if (!/healthy sources published/.test(error.message)) throw error; });
   if (vectors) await project.embed();
   return {
     root, project, close: () => project.close(),

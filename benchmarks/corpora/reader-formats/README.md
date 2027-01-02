@@ -12,3 +12,4 @@ PowerPoint, CSV, HTML, e-mail, EPUB and the old Office formats. 71 MB.
 - **Questions:** `reading.json`, 40 questions in ten groups. Each is asked alone, and counts as answered when the value stands in a
   passage shown, in its row or under its column: `node benchmarks/own-readers/ask-questions.mjs <checkout>`. One agent wrote them from
   the rendered documents, and another checked them, before the readers were changed.
+  Afterwards only the names of 54 documents changed: they had been saved without `.docx` or `.xlsx`, so no version read them.

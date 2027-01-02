@@ -238,7 +238,7 @@
    "group": "word",
    "ask": "Which fire barrier should be used for a joint size of 5 to 30 inches according to the Materials section of the expansion control specification (interior wall and ceiling cover)?",
    "lang": "en",
-   "source": "docx/8e50e2d2dab04dfb85707e0b5797fb82",
+   "source": "docx/8e50e2d2dab04dfb85707e0b5797fb82.docx",
    "answer": "For joint sizes from 5 to 30 inches the FB-17 Fire barrier is used; 1 to 4 inches takes Reflex and sizes of 30 inches and more take FB-97.",
    "value": [
     "FB-17 Fire barrier"
@@ -275,7 +275,7 @@
    "group": "word",
    "ask": "Monelle ilvekselle Suomen riistakeskus myönsi kannanhoidollisen poikkeusluvan metsästysvuonna 2023-2024? Tieto on maa- ja metsätalousministeriön suden metsästystä koskevan asetusmuistion luvussa Tarkemmat perustelut.",
    "lang": "fi",
-   "source": "docx/cfd78d09-8eba-4fec-21d4-01f49258c053",
+   "source": "docx/cfd78d09-8eba-4fec-21d4-01f49258c053.docx",
    "answer": "Suomen riistakeskus myönsi poikkeusluvan 300 ilvekselle (kiintiö oli 320 ja lupia haettiin 640 ilvekselle); saaliiksi saatiin vain neljä.",
    "value": [
     "300 ilvekselle"
@@ -293,7 +293,7 @@
    "group": "word",
    "ask": "Kuinka usein saapuvat viitemaksut noudetaan Ecom Oy:lle annettavassa Aktia Pankin pankkiyhteysvaltuutuksessa: päivittäin, viikoittain vai kuukausittain?",
    "lang": "fi",
-   "source": "docx/10437159757980",
+   "source": "docx/10437159757980.docx",
    "answer": "Päivittäin: saapuvien viitemaksujen kohdalla on rastitettu pv (vko, 2 x kk ja 1 x kk ovat tyhjiä). Konekielisen tiliotteen samanlaisella rivillä ei ole rasteja.",
    "value": [
     "☒ pv"
@@ -309,7 +309,7 @@
    "group": "word",
    "ask": "How much does IPBES estimate for the technical support unit in year 3 of one of the pending thematic assessments (IPBES/6/8)?",
    "lang": "en",
-   "source": "docx/13347",
+   "source": "docx/13347.docx",
    "answer": "187 500 US dollars in year 3, because it includes 3 months after the launch of the report at the Plenary; years 1 and 2 cost 150 000 each.",
    "value": [
     "187 500"
@@ -465,7 +465,7 @@
    "group": "word-numbers",
    "ask": "Which clause of the Sandwell mobility scooter policy says how long the council may take to answer a permission request, and how long is that?",
    "lang": "en",
-   "source": "docx/mobility-scooter-policy-june-2024",
+   "source": "docx/mobility-scooter-policy-june-2024.docx",
    "answer": "Clause 6.5: the council will respond to requests within 28 days of receipt.",
    "value": [
     "28 days"
@@ -483,7 +483,7 @@
    "group": "word-numbers",
    "ask": "How long a warranty does item F under Quality Assurance require in the architectural louver specification for model 2282?",
    "lang": "en",
-   "source": "docx/ef6f8f0622744919ba27ccdfa16343dc",
+   "source": "docx/ef6f8f0622744919ba27ccdfa16343dc.docx",
    "answer": "One year from the date of installation, for defective materials or workmanship. The ten and twenty year warranties elsewhere in the specification concern only the finish.",
    "value": [
     "one year"
@@ -501,7 +501,7 @@
    "group": "word-numbers",
    "ask": "Kuinka suuria supermarketteja ja elintarvikekauppoja Katalonian esteettömyyssäännöstön kohdan 116.4 pistekirjoitusvaatimukset koskevat?",
    "lang": "fi",
-   "source": "docx/FI",
+   "source": "docx/FI.docx",
    "answer": "Kohta 116.4 koskee kauppoja, joissa on yli 250 neliömetriä yleiseen käyttöön tarkoitettuja tiloja. Verkkokauppoja koskevassa kohdassa 126.5 raja on 500 neliömetriä.",
    "value": [
     "250 neliömetrin"
@@ -519,7 +519,7 @@
    "group": "word-numbers",
    "ask": "Kuinka usein taloyhtiössä on vähintään varmistettava, että varavirtajärjestelmä jaksaa syöttää poistumisreittivalaisimia riittävän kauan (luettelon kohta 4)?",
    "lang": "fi",
-   "source": "docx/af35c85a-8608-fab0-47a2-80ab1653c457",
+   "source": "docx/af35c85a-8608-fab0-47a2-80ab1653c457.docx",
    "answer": "Kohdan 4 osalta vähintään kerran vuodessa. Kohdat 1-3 on varmistettava vähintään neljästi vuodessa, mielellään kuukausittain.",
    "value": [
     "kerran vuodessa"
@@ -587,7 +587,7 @@
    "group": "word-notes",
    "ask": "Mikä on Pohjois-Savon hyvinvointialueen opiskelijaohjauksen haasteellisia tilanteita koskevan työohjeen version 2 päivämäärä?",
    "lang": "fi",
-   "source": "docx/f084df7c-3678-6b43-fdac-57e1ecd4bd9a",
+   "source": "docx/f084df7c-3678-6b43-fdac-57e1ecd4bd9a.docx",
    "answer": "Version 2 päivämäärä on 7.2.2025. Ohje on hyväksytty 28.1.2025.",
    "value": [
     "7.2.2025"
@@ -621,7 +621,7 @@
    "group": "charts",
    "ask": "What size is the drink table in the Emmaus community meal service manual's seating diagram for Thursday breakfast?",
    "lang": "en",
-   "source": "docx/c8feab0c21e234a6695f6e5f762b7562",
+   "source": "docx/c8feab0c21e234a6695f6e5f762b7562.docx",
    "answer": "The drink table is an 8’ table; the coffee table in the same diagram is a 6’ table.",
    "value": [
     "8’ TABLE"
@@ -639,7 +639,7 @@
    "group": "charts",
    "ask": "What stands in the centre of the example stakeholder map in the TIDE workbook on influencing higher education policy in Myanmar?",
    "lang": "en",
-   "source": "docx/536732620365cc1209a2bca6fd003ffecaeac66f",
+   "source": "docx/536732620365cc1209a2bca6fd003ffecaeac66f.docx",
    "answer": "\"Policy Reform Proposed\" stands in the centre; of the circles around it three are marked Key, Primary and Secondary.",
    "value": [
     "Policy Reform Proposed"

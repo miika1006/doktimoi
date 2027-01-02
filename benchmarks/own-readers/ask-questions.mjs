@@ -5,10 +5,11 @@
 //   on one line    the value and the strings of `line`, such as the name of its row;
 //   in the passage the heading of its column and the strings of `passage`, such as its chapter;
 //   in a table     the value stands in the column of its heading.
+// It counts as readable if any stored passage of its document does so: then the reader did its work, and only the search did not bring it.
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parsePassages } from '../offline-metric.mjs';
 import { openCorpus } from '../replay/replay.mjs';
 import { CORPORA } from './paths.mjs';
@@ -68,6 +69,9 @@ async function main([checkout = '.', ...names]) {
     set: { questions: [] },
   };
   const opened = await openCorpus(corpus, { cli, work });
+  const { openIndex } = await import(pathToFileURL(path.join(path.dirname(cli), 'store.mjs')).href);
+  const index = openIndex(path.join(opened.root, '.doktimoi', 'index.sqlite'), { readOnly: true });
+  const { files } = JSON.parse(index.manifest());
   const groups = new Map();
   for (const question of questions) {
     if (names.length && !names.some(name => `${question.id} ${question.group}`.includes(name))) continue;
@@ -75,13 +79,14 @@ async function main([checkout = '.', ...names]) {
     const found = parsePassages(output, sources).filter(({ source }) => source === question.source);
     const answered = found.some(({ text }) => shows(text, question));
     const group = groups.get(question.group) ?? groups.set(question.group, []).get(question.group);
-    group.push(`${answered ? '+' : found.length ? 'o' : '-'}${question.id}`);
+    const readable = (files[question.source]?.chunks ?? []).some(({ id }) => shows(index.body(id) ?? '', question));
+    group.push(`${answered ? '+' : readable ? 'r' : '-'}${question.id}`);
     if (process.env.DOKTIMOI_QUESTIONS_SHOW)
       console.log(`\n######## ${question.id} ${answered} ${question.ask}\n${found.map(({ text }) => text).join('\n----\n')}`);
   }
   await opened.close();
-  for (const [group, list] of groups) console.log(`${group}: ${list.filter(id => id[0] === '+').length} of ${list.length}  ${list.join(' ')}`);
-  const all = [...groups.values()].flat();
-  console.log(`together ${all.filter(id => id[0] === '+').length} of ${all.length} (+ answered, o only the document found, - not found)`);
+  const count = list => `answered ${list.filter(id => id[0] === '+').length}, readable ${list.filter(id => id[0] !== '-').length} of ${list.length}`;
+  for (const [group, list] of groups) console.log(`${group}: ${count(list)}  ${list.join(' ')}`);
+  console.log(`together ${count([...groups.values()].flat())} (+ answered, r only readable, - neither)`);
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main(process.argv.slice(2));

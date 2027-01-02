@@ -720,7 +720,7 @@
   "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
  },
  {
-  "local": "docs/docx/13347",
+  "local": "docs/docx/13347.docx",
   "url": "https://docxcorp.us/documents/584375b1b50ff26742ea44170a8529314ceed2a467583bc2fd697be91fd7d0f5.docx",
   "sha256": "7a7599ac16c96fe4d15b77399626f88055e9f12ac3a64d1d7283b2f55d21ffdd",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
@@ -756,55 +756,55 @@
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/20940773",
+  "local": "docs/docx/20940773.docx",
   "url": "https://docxcorp.us/documents/4e8a7ae98babe1c25c20e31f4cdb255ab0a48659a75b8395a50dd965645e1fe0.docx",
   "sha256": "6f67b965c28bfc6a559b3e49e4ed10c709d0206180901feb87ac0dae78154b9f",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/2606",
+  "local": "docs/docx/2606.docx",
   "url": "https://docxcorp.us/documents/89822de71891f5e738c2518766c718f62906a07251264ac6acb31365fa33c9dd.docx",
   "sha256": "6e2de661b90eefeaf554a4672faad1925b5f737116e359fa96630fd8eddf3803",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/2701",
+  "local": "docs/docx/2701.docx",
   "url": "https://docxcorp.us/documents/879b5c0e9a7cc123f8e296d71b96cdd639d4103f882957a4212285382a619223.docx",
   "sha256": "e6dc422fb16d8280e5ab026405f1d3c42d9ad395f61f99e507325f9b3d27951a",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/4a9e229e-3712-493b-ac12-533591120467_en",
+  "local": "docs/docx/4a9e229e-3712-493b-ac12-533591120467_en.docx",
   "url": "https://docxcorp.us/documents/d9df1f266a41299c858ae787e5f8db45b43b4b7a67e0e2e663ea94b01241005c.docx",
   "sha256": "666de7cb44061d65e1b8f5eba863852f920ac76fd0703f9baff0dc4f05c317ac",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/536732620365cc1209a2bca6fd003ffecaeac66f",
+  "local": "docs/docx/536732620365cc1209a2bca6fd003ffecaeac66f.docx",
   "url": "https://docxcorp.us/documents/d516642436dc42fe77ab3adf57bb4ca4a2be164159cd4870cc34eb49a8f0261a.docx",
   "sha256": "87297ea142e94c604e8625adde5c5105236b7c397c0e61f54867e93563a9c487",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/638790293353570000",
+  "local": "docs/docx/638790293353570000.docx",
   "url": "https://docxcorp.us/documents/9b0426119fe933f565595ea256cdf4fd335cf9a57b0a7e1646a2838d4cb63b14.docx",
   "sha256": "335984074f0cbe54fb9d2909b0c1ca2deb1409c96907ce2e9b8087a90c09eb29",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/6ef38e38b2eb0285596cfbe7350eb1f3",
+  "local": "docs/docx/6ef38e38b2eb0285596cfbe7350eb1f3.docx",
   "url": "https://docxcorp.us/documents/d503298daf2fe8a7604042b3ccba972420208e68f68fc46597486b7a7ee1dcdf.docx",
   "sha256": "ef6f1006027b2e0a205c8f31ba82d2f8c3f1f7b37b8ef1bb9240d06cf2d06efd",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/8e50e2d2dab04dfb85707e0b5797fb82",
+  "local": "docs/docx/8e50e2d2dab04dfb85707e0b5797fb82.docx",
   "url": "https://docxcorp.us/documents/9a47ac18e6da9c985beded9cbefd761497c8edf3f1de84ce4aae6be137895811.docx",
   "sha256": "18639756aebd20a8a0d569dd8b52f495fbe0f8348f63bf49ce5887d55e662ee2",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/9ffcc3474897c64f23b2e9c4daa9c343",
+  "local": "docs/docx/9ffcc3474897c64f23b2e9c4daa9c343.docx",
   "url": "https://docxcorp.us/documents/a7f0da41f621aaac43ad5972b211612b29f70a88d70ceed834582f59f852bf05.docx",
   "sha256": "8bd02144ad08c115289c4cbc48532f5b0ad16df8470fdb7980968747750b361f",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
@@ -852,7 +852,7 @@
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/M2-Current-Case-Management",
+  "local": "docs/docx/M2-Current-Case-Management.docx",
   "url": "https://docxcorp.us/documents/852cfc66e5b36e6251c713e4ef9e0694b01aaf52965cddd13fc29719510960db.docx",
   "sha256": "d5eb1599241d600a526d41dcf7d8741e924bf3cba8c79deebce130f4e6b64165",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
@@ -870,7 +870,7 @@
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/OXVKWVpnTC9YcXlmSDJtbGtVUWJHdz09",
+  "local": "docs/docx/OXVKWVpnTC9YcXlmSDJtbGtVUWJHdz09.docx",
   "url": "https://docxcorp.us/documents/3adc4844d3f8203193b39c9e9c233414980a5dad2f1c8e058cbbf1e7a529675b.docx",
   "sha256": "2b90b6c306ef13cd303866205e7564e734f03e60bbc456fa05269e22b779a2a2",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
@@ -912,19 +912,19 @@
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/c8feab0c21e234a6695f6e5f762b7562",
+  "local": "docs/docx/c8feab0c21e234a6695f6e5f762b7562.docx",
   "url": "https://docxcorp.us/documents/5b1c4cc991510f9a8f6b3d52f6d4f57f7ef7943997bc95b74013382321864573.docx",
   "sha256": "2660acf469ddaa387764bc0d1efa705fd751de0c0264f7e27d2f149476140c52",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/ef6f8f0622744919ba27ccdfa16343dc",
+  "local": "docs/docx/ef6f8f0622744919ba27ccdfa16343dc.docx",
   "url": "https://docxcorp.us/documents/8aad0085dc15c2af037c4203c22adb7d48a28e776ae9cabd5c17b2ac24a2bd76.docx",
   "sha256": "6c0d804ffc153b9de0087657a82ffeb20c0230c630e1a8f3626ab53f499c8081",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/fr",
+  "local": "docs/docx/fr.docx",
   "url": "https://docxcorp.us/documents/80a4158235519c7c57b37dd91b6af5de2a5d88cb266edde642d8f96b2024e4cf.docx",
   "sha256": "808f0a4e13dc16ba43ac99de8ff5ec9c08f6970da91eef0af412504b4384140c",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
@@ -936,19 +936,19 @@
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/hmo-declarations-s254-renewals",
+  "local": "docs/docx/hmo-declarations-s254-renewals.docx",
   "url": "https://docxcorp.us/documents/f8d26c921faf84069666536683c6035e29ebc2faa2e7736e18b49b25996220ca.docx",
   "sha256": "ccfc837d7a33acab93ef9c988717dd392b5b77132babd7d04cad3cd47f6c79c8",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/keystoliteracypdsummary",
+  "local": "docs/docx/keystoliteracypdsummary.docx",
   "url": "https://docxcorp.us/documents/bd3f664577e2a8bcf39d30791168746d685318674cdfa071874f551df9992a17.docx",
   "sha256": "ffd6d0eed99ba4f8a8f6bf3d33c1dfc43056b761679bdc17a665ebc89acc0ad2",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/mobility-scooter-policy-june-2024",
+  "local": "docs/docx/mobility-scooter-policy-june-2024.docx",
   "url": "https://docxcorp.us/documents/c940e5b74a79e3d99defca445e43f1f794c0267d04c6ceefa48c0fb9d7bbbea8.docx",
   "sha256": "dc254adc2c2ad70dd7f938f4168a741babc3fc51d1b24367071058e12dc8143e",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
@@ -978,115 +978,115 @@
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/00f63969-2c5e-f31a-e068-f50c2c5d2a1d",
+  "local": "docs/docx/00f63969-2c5e-f31a-e068-f50c2c5d2a1d.docx",
   "url": "https://docxcorp.us/documents/3a63d7481a677ea8840d03497c9cbd6e9cd6757edf188e57024656142c9cd8ad.docx",
   "sha256": "1543b59029435d4d6c897b811a9cc5a5beae75ab64d165c548b7d9b80ffbee8d",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/0774f2a9-26c2-4f19-4b78-d8ab2a788911",
+  "local": "docs/docx/0774f2a9-26c2-4f19-4b78-d8ab2a788911.docx",
   "url": "https://docxcorp.us/documents/48cff683e8a9aa8483c8b5208eca5daae36fa373cf35f47cc63069d4f4cce778.docx",
   "sha256": "f99e29a726bfde9993ddc13562a3b16239150ac14e832cbbdeeafdf5437bd70f",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/10437159757980",
+  "local": "docs/docx/10437159757980.docx",
   "url": "https://docxcorp.us/documents/3aecdf8d631965b97c7318dd3e872bcca593dade1f9262bcdbf18b4cff6a242c.docx",
   "sha256": "0b725238fd05e946df6e78a6c5812e0dbf6088dbaef3ad198fab3823e32db49d",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/198",
+  "local": "docs/docx/198.docx",
   "url": "https://docxcorp.us/documents/c4ec019e8c01383a9a5186fae00d5ef85e9bb35aa432ca388b2652cd8a3a279d.docx",
   "sha256": "518e43cca41b4551ee9b2836fae01644ef78afc3374eaa33b7ddde00126c7324",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/1cda71c4-5b18-641b-f740-02025c8f5d02",
+  "local": "docs/docx/1cda71c4-5b18-641b-f740-02025c8f5d02.docx",
   "url": "https://docxcorp.us/documents/11a3e0434ffb863f366d8abbf02ec49d932adc89ab5ba387f80ec9dd6256e205.docx",
   "sha256": "d9eddbf418718812dfb1af3969e3443ae6bacf3de17f076408b0d160bbe0395a",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/255",
+  "local": "docs/docx/255.docx",
   "url": "https://docxcorp.us/documents/ffca57dd15da41124ab83dcda45213feb3affe300f67af9d46f207b6bf181093.docx",
   "sha256": "65a3e94bd36f68d1fd6a124e6c62c4f7e8b9da1acce09b841de176ef95175486",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/283",
+  "local": "docs/docx/283.docx",
   "url": "https://docxcorp.us/documents/e8cb20c83afba02fbb57bb66b31cce43b6b1414a232c43209ccbc729bf3686e0.docx",
   "sha256": "0ebae80b4e215e26f7850d2a7cecb4f6156d7ac2695fe561b8f97d46f922c167",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/2d3a8619-29e4-2af5-9ee7-413b32bf519c",
+  "local": "docs/docx/2d3a8619-29e4-2af5-9ee7-413b32bf519c.docx",
   "url": "https://docxcorp.us/documents/3b3e2cef980788abdd22b7ab47a5645ca0ba99f950a60cc8c244e2251abc9219.docx",
   "sha256": "848d1be7a2b4be76d94791b01f430497f05678a8cb39bbc4acdf961d115fc0cf",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/361adeeb-42e1-a4d4-a453-7b423f54ae31",
+  "local": "docs/docx/361adeeb-42e1-a4d4-a453-7b423f54ae31.docx",
   "url": "https://docxcorp.us/documents/c5953dac1cdc55c14e44e573ce0457970b394a78f96998d58fa2d6f1510b9cbf.docx",
   "sha256": "7437a25451147208186964304f386c82fa6161eabe0a71733ef33b2645c27e9c",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/365c0b13-d70a-6728-049d-c5b30437debf",
+  "local": "docs/docx/365c0b13-d70a-6728-049d-c5b30437debf.docx",
   "url": "https://docxcorp.us/documents/570f00ea5ddb50f69205c887c571fa75388e001c49bed3ec755567e0345c0989.docx",
   "sha256": "c1b392fb6c542be75258b748b1e2628513e0c705e0d6e68d0fbc340b18e8b9f3",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/4a6b05c5-36ac-7882-15b9-cb9b63d6a325",
+  "local": "docs/docx/4a6b05c5-36ac-7882-15b9-cb9b63d6a325.docx",
   "url": "https://docxcorp.us/documents/bb9ca80a6511d873b6b7ca81b561285443597faa9d24f2f00487d10d43942af8.docx",
   "sha256": "f997bab314ebebdf8f8b35f5be9c15b1a6ff22b618b554e2072190fbc20ca762",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/57610f0e-c1ab-bdbc-1c1e-5efcedb54a5b",
+  "local": "docs/docx/57610f0e-c1ab-bdbc-1c1e-5efcedb54a5b.docx",
   "url": "https://docxcorp.us/documents/a06805789fbee0aea9d42bf4a28bbfd989e0fa12ef7d2d5491570a0c5c25b8c5.docx",
   "sha256": "9648f198419b6143cff0e5749430755232b3cbff3a1b68605bf6692a14d0f523",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/62bcd8de-29a5-09d6-f00f-856f122449bf",
+  "local": "docs/docx/62bcd8de-29a5-09d6-f00f-856f122449bf.docx",
   "url": "https://docxcorp.us/documents/f792156350d2568bf2f744e3974b23a2b3535a0bff8641ad8df68cf1fcd9aefd.docx",
   "sha256": "cc2e5efdce8a77e53ad3b35632ea77eec87939dc108cb7354762c4fb21287981",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/747d276b-d270-026c-7b12-a1ab0dc3cd7e",
+  "local": "docs/docx/747d276b-d270-026c-7b12-a1ab0dc3cd7e.docx",
   "url": "https://docxcorp.us/documents/819af01d97301c8a9ea043b5a22806ab6eb993e07a49de4c18891e2dcb4a2935.docx",
   "sha256": "f3589ee5227e642eca118737228a0ca9db9ca435c5b52bb5e83a020417949f76",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/85094a72-9d93-1430-64b6-08f5bba40217",
+  "local": "docs/docx/85094a72-9d93-1430-64b6-08f5bba40217.docx",
   "url": "https://docxcorp.us/documents/13675b819a79c94d55470a4b9611e6f3ffaa8d709e573abde76374ae19b9785d.docx",
   "sha256": "8e0308df05c9904f53268e98c2cf3bca5c95f93cca9f24346c71b8cd3dd1f137",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/8714cd2f-77ea-5a15-bb87-25b692b0b80f",
+  "local": "docs/docx/8714cd2f-77ea-5a15-bb87-25b692b0b80f.docx",
   "url": "https://docxcorp.us/documents/4217f22e4317e9f1761b7ba79855a9510df2aa08aa60c60c6ab42b4b9be57c30.docx",
   "sha256": "619769643f80f7028367f52d026cf593825ddc6d955901e561e1b9650c1f5121",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/93c2857b-6761-c167-95cc-9446323ee093",
+  "local": "docs/docx/93c2857b-6761-c167-95cc-9446323ee093.docx",
   "url": "https://docxcorp.us/documents/0e7ec4968ddaa0f4502cca68c4fb15ed7fb16cea7a922485de9a9a8b45764d2e.docx",
   "sha256": "ba25efe726265d6ef32bf56da0326e07e1e94ef58f93ebad3fe8068146956c37",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/94ab9dc6-6edd-fb5b-0f07-24702af35cea",
+  "local": "docs/docx/94ab9dc6-6edd-fb5b-0f07-24702af35cea.docx",
   "url": "https://docxcorp.us/documents/2d19084607c38062cde5c0381f0226fd8486875065dd7a56ad6cabee260e4262.docx",
   "sha256": "413d66d6827411a00175d5a7722af067577718e238298a1c7e116ccc989fc219",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/FI",
+  "local": "docs/docx/FI.docx",
   "url": "https://docxcorp.us/documents/44f912a3c732efc8bb3271d8839ce18b6149f18eb2649cab5635a56a39ea3a7c.docx",
   "sha256": "3e660151fd7e97e2d35756814526594c038df66160bd86b5db5eeaee65c48d6f",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
@@ -1116,85 +1116,85 @@
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/af35c85a-8608-fab0-47a2-80ab1653c457",
+  "local": "docs/docx/af35c85a-8608-fab0-47a2-80ab1653c457.docx",
   "url": "https://docxcorp.us/documents/f5736c80e65186e5a7125ff06622ea958a78540a630b65fdf3359553fcbaad33.docx",
   "sha256": "5e38c0a137bf7f56a224e125ca8355652a7b232e7b854b208783bfb4ff9a34a8",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/b1ce294f-b00e-19b8-a432-b48858d25de1",
+  "local": "docs/docx/b1ce294f-b00e-19b8-a432-b48858d25de1.docx",
   "url": "https://docxcorp.us/documents/045bbfa56d3f4c95bd942e9300c25d2c54c62d2a0751db9d4da37d6a8d730f78.docx",
   "sha256": "71a2aeee108762989f1f1ccb189dabbb037c79924b527009352a44b12694d29e",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/cfd78d09-8eba-4fec-21d4-01f49258c053",
+  "local": "docs/docx/cfd78d09-8eba-4fec-21d4-01f49258c053.docx",
   "url": "https://docxcorp.us/documents/6bc9796d4d3b11dbadb9607bb9a0c1ca8892e180653ee461442ad97922b8a669.docx",
   "sha256": "cd9a02c48ef999f5f2d4e2d222c6ff80ab05c5fffcc312fbf86bacf6378449d7",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/d007d91f-ccc8-cedd-6bfa-b7f7c2be8ab8",
+  "local": "docs/docx/d007d91f-ccc8-cedd-6bfa-b7f7c2be8ab8.docx",
   "url": "https://docxcorp.us/documents/62c1368ad55d4659d7744578af6ca31cc4ca7b5cc76ba9db7cff92ea760f5650.docx",
   "sha256": "1d65694e9abde8663c08bdf5f46446fae2c65dd225e8de29788f018ccceabda6",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/d91d5dd7-4cf9-7b7e-8cce-f315ac732677",
+  "local": "docs/docx/d91d5dd7-4cf9-7b7e-8cce-f315ac732677.docx",
   "url": "https://docxcorp.us/documents/e9c3bf7f9095eda2703e108c7bb84fe03f6475a7637daf61fd94e5b1d34b54b7.docx",
   "sha256": "205deace84f8348e24fd7c4ea5514215f740bf7c5b5cd721a5dfe1674c56ebab",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/daa132a3-806c-0934-da8d-2f1f71282659",
+  "local": "docs/docx/daa132a3-806c-0934-da8d-2f1f71282659.docx",
   "url": "https://docxcorp.us/documents/c3b9db5b6d85c9d5867e4cdf4ceb5343d73050202b3df2814e2b3222ad4df4fc.docx",
   "sha256": "4428e7ba4753dd9e79877084f636e47d9044bda5367f794291b765fbd9bd751e",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/e60b1cd4-d802-44d5-9cac-ddd3c943a5ef_fi",
+  "local": "docs/docx/e60b1cd4-d802-44d5-9cac-ddd3c943a5ef_fi.docx",
   "url": "https://docxcorp.us/documents/77fbc53a461d568760370f92d5e7abb8faaffb70ce91090ebaf45ae1cdda0533.docx",
   "sha256": "99fcbf991596bb1b66d9c4924c475736f566c7a97545c26113cd97b098c3b4d3",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/e6772faf-d3cd-584b-adcc-c3b9afd6a7f5",
+  "local": "docs/docx/e6772faf-d3cd-584b-adcc-c3b9afd6a7f5.docx",
   "url": "https://docxcorp.us/documents/076f91fb50f1f2d8c3713e8e60bbdcf7465b0d2219021b7a0bd21d5f035464c6.docx",
   "sha256": "98dfc6d280c523007b08540d66123bfbf1073d3a24515443b4de3d5f7a4dfa37",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/e97a4c13-4d71-9a66-8be9-4f62423ad164",
+  "local": "docs/docx/e97a4c13-4d71-9a66-8be9-4f62423ad164.docx",
   "url": "https://docxcorp.us/documents/2993fcd1456096a6ebe8a85fe09ebb2fddfb8711e60fdd5116e8553a3ffe0362.docx",
   "sha256": "0f73ce95da92cb8a5ec708bec5adc050a654d56b24e3e1f1961312b711bfcdd6",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/esityslista-21012025-docx",
+  "local": "docs/docx/esityslista-21012025-docx.docx",
   "url": "https://docxcorp.us/documents/82b1d6942f7b2bb28335774c8de641f1e57a41bcb5d86b66b3005db591510314.docx",
   "sha256": "802c170117a0baa2ee720b29cec2171255e74b19bf828c44e7ff045b249ef51d",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/f084df7c-3678-6b43-fdac-57e1ecd4bd9a",
+  "local": "docs/docx/f084df7c-3678-6b43-fdac-57e1ecd4bd9a.docx",
   "url": "https://docxcorp.us/documents/c25d7d7c2543f0f576c34f77a80b647f3e715042b210de60dc1cdbc1e1514277.docx",
   "sha256": "032be47e663339615ca3117af887027f4ba29b49e203a9c8130eb42ff9a046a5",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/fb6c0a1e-bd5a-4336-5f6f-7b460c783c46",
+  "local": "docs/docx/fb6c0a1e-bd5a-4336-5f6f-7b460c783c46.docx",
   "url": "https://docxcorp.us/documents/d7ac3785e14978fecc8a7deddece43ea5ce94d25308ae71f0468197fc29b5e0f.docx",
   "sha256": "2d1e0d75444723071edadf72c64e936ddfad1d891f12b5f0cdf24a21118ca992",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/katselmustaulukko-kirkon-ymparistodiplomi-1812-2024-korjattu-docx",
+  "local": "docs/docx/katselmustaulukko-kirkon-ymparistodiplomi-1812-2024-korjattu-docx.docx",
   "url": "https://docxcorp.us/documents/8d74415626a42bfe19712b059895ce2f777dae0937510cba50e2d87c5b15e59f.docx",
   "sha256": "fa395718376386cfa8d26ebd81507d4f484b5aa6423b9071a784dff438c1d345",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/lomake-676-maatalouden-neuvonta-docx",
+  "local": "docs/docx/lomake-676-maatalouden-neuvonta-docx.docx",
   "url": "https://docxcorp.us/documents/1c69ab42fb2c7946c12d537aeac47d54a8c50494c16b07984a5717f841601504.docx",
   "sha256": "88892d26cb6cb3c5cd1401942fa2750608f954dd6ada515b81ca7141d3b10b87",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
@@ -1212,19 +1212,19 @@
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/oikaisuvaatimusohjeet-ja-valitusosoitus-jtk-1-25-docx",
+  "local": "docs/docx/oikaisuvaatimusohjeet-ja-valitusosoitus-jtk-1-25-docx.docx",
   "url": "https://docxcorp.us/documents/29434de6b502008503437da102f160b83ca282d1bfc954ccf656fba03d58984b.docx",
   "sha256": "4b1d17779de569cfe980e27f4e2358e9cda646c2cbae6b20a448cec32b47a529",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/pk-21012025-docx",
+  "local": "docs/docx/pk-21012025-docx.docx",
   "url": "https://docxcorp.us/documents/66652798a43aa9416a2e265c8e08038706097168b49d18f58bf024cda528ec20.docx",
   "sha256": "43303eddd8992bd4edfb99d32eecb7fed06c700ac280bac1d0cf593d5f2f9226",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
  },
  {
-  "local": "docs/docx/poytakirja3-elokuu-2024",
+  "local": "docs/docx/poytakirja3-elokuu-2024.docx",
   "url": "https://docxcorp.us/documents/b3267e9a9dd84ae120cf24d354a43c96a1555d9cd4d63d5105774bbad236e087.docx",
   "sha256": "f9b753d56f467d2bfefa0e81e1c914d2013d6a71fa5a0c37aab6d60121cd9fa2",
   "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"

@@ -34,6 +34,12 @@ As of 2 January 2027. The owner has allowed the groundwork and group A, with mer
 
 They are merged in this order. Each raises `converterVersion` once.
 
+**The 40 questions, 0.22.1:** 5 answered, 13 readable. *Answered* is the measure of the gate. *Readable* was added after the first measurement: some stored passage of the document shows the answer with what it belongs to, so the reader did its work, whether or not the search
+brought that passage. Most questions are missed by the search, which takes the title of a large table before its rows, and these branches do not change the search.
+
+**What the first measurement changed:** it showed faults that were then corrected in the branches: a title row with empty cells named the columns of a CSV file, CSV files in the Windows encoding of Excel failed, the title of a sheet or CSV file was missing beside its later rows, and a PDF
+table with wrong tags moved values under other headings. So the 40 questions show what the branches do, but are no independent proof of it. The ten questions of `public-pdf` are still sealed.
+
 ## The branches
 
 Built in this order, one at a time. "Lines" are those of the trial code, without tests. MB and packages are what leaves a user's computer (Linux x64, 164.7 MB in 91 packages today). In D it is what leaves the plugin.
