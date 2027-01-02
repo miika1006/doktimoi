@@ -119,6 +119,10 @@ test('a row of a tagged PDF table is one line under its headings, with empty cel
     ['TD', 2, 1, 'not known', [2, 2]], ['TD', 2, 3, '31'],
     ['TD', 3, 0, 'South) Tj 0 -9 Td (linja-) Tj 0 -9 Td (auto'], ['TD', 3, 3, '32']];
   assert.equal(await pdfText(taggedTable(cells)), ['| Region | Men | Women | All |', '| --- | --- | --- | --- |', '| North | 10 | 20 | 2015 Year |', '|  | not known |  | 31 |', '| South linja-auto |  |  | 32 |'].join('\n'));
+  // A size on the wrong cell makes its row wider than the others: no value may move under another heading.
+  const wrong = [...['Region', 'Men', 'All'].map((text, n) => ['TH', 0, n, text]), ['TD', 1, 0, 'North', [1, 3]], ['TD', 1, 1, '10'], ['TD', 1, 2, '30'],
+    ['TD', 2, 0, 'South'], ['TD', 2, 1, '11'], ['TD', 2, 2, '31']];
+  assert.doesNotMatch(await pdfText(taggedTable(wrong)), /\|/);
 });
 
 test('what was filled into a PDF form is read where it stands', async () => {
