@@ -4,7 +4,7 @@ Trial code for [the plan to replace the libraries](../../docs/own-readers-plan.m
 the comparisons that measure them against today's libraries. None of it is part of the plugin, and nothing in the plugin loads it. It shows
 what is possible and where the limits are. The plan says how each part becomes product code.
 
-Measured on 1 January 2027 on Linux x64, Node 22, four processors, against Doktimoi 0.22.1 with its packages. Times are of the same run and the
+Measured on 1 and 2 January 2027 on Linux x64, Node 22, four processors, against Doktimoi 0.22.1 with its packages. Times are of the same run and the
 same machine, so compare them only within a row.
 
 ## Results
@@ -25,6 +25,7 @@ same machine, so compare them only within a row.
 | `office/doc.mjs` (Word 2 to 2003) | LibreOffice | 145 files, all that LibreOffice reads | 110 with the same words; of 203,581 words 1,323 only there, 2,161 only here | 0.1 s here |
 | `office/ppt.mjs` | LibreOffice | 117 files that LibreOffice reads | 115 read, the others are of PowerPoint 95 and 4; 90 with the same words; of 49,947 words 799 only there, 223 only here | 0.1 s here |
 | `office/rtf.mjs` | LibreOffice | 145 files | 127 with the same words; of 202,911 words 392 only there, 114 only here | 1.4 s here |
+| `office/metafile.mjs` (EMF, WMF) | nothing today | 41 drawings: 17 in the test documents, 24 of Apache POI | 23 with text; of the 1,137 words on LibreOffice's pages 39 only there, mostly split otherwise, and 465 only here | 0.1 s here |
 | `pdf/pdf.mjs` | pdfjs-dist | 135 PDFs, 1,305 pages, 296,195 words | 1,103 pages the same; 21 words only today, 11 only here, 870 joined or split otherwise | 42.2 → 8.4 s |
 | `pdf/tables.mjs` | nothing today | 143 tagged tables, 1,198 rows | every row whole; today 519 of the 1,002 rows with two or more filled cells are one whole line | |
 | `pdf/page.mjs` and the files it uses | canvas | 290 whole pages in colour | 277 the same; 12 differ in the look of letters whose font is not in the file; on one today's drawing leaves out a white box | 33.4 → 48.9 s |
@@ -60,6 +61,7 @@ folder changes ([workflow](../../.github/workflows/own-readers.yml)). On 2 Janua
 On an Intel Mac today's library has no native version and runs as WebAssembly as well. In the first run three of the eight processes gave up on Windows x64: the
 lock counted every earlier wait as a refusal. The corrected lock held in all 12 rounds on the two Windows systems.
 
+On Linux x64, Node 22.16 and 26.0 gave the same as 24. Run the check once at a time in a checkout, because its processes count in one file.
 After a wanted change of a reader, `node check-systems.mjs --write` renews `systems.json`.
 
 ## Run a comparison
@@ -81,6 +83,7 @@ once. They write only to `work/`, which Git ignores. A few need input first:
 | `text/compare-tokens.mjs` | `node text/make-token-table.mjs` |
 | `office/compare-old-excel.mjs` | `git clone --depth 1 https://github.com/apache/poi work/office/poi` (only `test-data` is used) |
 | `office/compare-old-office.mjs`, `compare-rtf.mjs` | the same, then `node office/prepare-old-office.mjs` and LibreOffice, see below |
+| `office/compare-drawings.mjs` | LibreOffice; Apache POI's drawings as arguments: `work/office/poi/test-data/*/*.emf work/office/poi/test-data/*/*.wmf` |
 | `office/compare-word.py` | `node office/compare-word.mjs`, then LibreOffice, see below |
 | `pdf/sum-text.mjs`, `pick-pages.mjs` | `pdf/compare-text.mjs`; `pick-pages.mjs` then makes the list for `pdf/compare-pictures.mjs` |
 | `pictures/compare-jbig2.mjs` | the sparse clone named in its first lines |

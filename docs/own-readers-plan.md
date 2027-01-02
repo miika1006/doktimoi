@@ -9,10 +9,10 @@ that is not built yet, the text names the check and what happens if it fails.
 ## In short
 
 - **Every library can go.** The trial readers read the test documents as well as today's libraries, and in many places better. They give the same results on Linux, Windows and macOS.
-- **Size on a user's computer: 168 MB → 2.5 MB**, and the recognition models 23 → 11 MB. No npm and no setup step: the skill works as soon as the plugin is installed.
-- **More accurate:** whole table rows in PDFs, Finnish words divided at a line end, numbering, headers and comments in Word, charts, uneven CSV files, and old Word, PowerPoint and RTF files without LibreOffice.
-- **One thing gets slower:** reading a whole scanned page takes about 2.7 times as long on a Windows PC, 1.8 times on a Mac with an Apple processor and up to 4.6 times on a Linux server. It happens once, in the background. PDFs with pictures among their text get faster, because
-  only the pictures are read.
+- **Size on a user's computer: 168 MB on Linux, 192 MB on Windows and 205 MB on a Mac → 2.5 MB everywhere**, and the recognition models 23 → 11 MB. No npm and no setup step: the skill works as soon as the plugin is installed.
+- **More accurate:** whole table rows in PDFs, Finnish words divided at a line end, numbering, headers and comments in Word, charts and drawings, uneven CSV files, and old Word, PowerPoint and RTF files without LibreOffice.
+- **One thing gets slower:** reading a whole scanned page. In the trials it took 2.6 to 2.7 times as long on Windows x64, 1.8 times on a Mac with an Apple processor and 4.2 to 4.6 times on Linux x64 servers. It happens once, in the background. PDFs with pictures among their text
+  get faster, because only the pictures are read.
 - **The price is code:** some 12,000 to 16,000 short lines, about 0.5 MB, beside the 0.8 MB we maintain today.
 - Six steps. Each ends in a working version and can be the last one.
 
@@ -22,7 +22,7 @@ that is not built yet, the text names the check and what happens if it fails.
 | --- | --- | --- | --- |
 | npm packages | 91, of which 15 are named in `package.json` | 0 | `package.json` names none |
 | Other programs | LibreOffice for `.doc`, `.ppt`, `.rtf` and pictures of `.xls` and `.xlsb`; Git | Git | the tests pass without LibreOffice |
-| On disk | 165 MB of packages, 3.5 MB plugin, 22.7 MB models | 2.5 MB plugin, 11.4 MB models | `tests/plugin-size.test.mjs` |
+| On disk | 165 to 201 MB of packages, 3.5 MB plugin, 22.7 MB models | 2.5 MB plugin, 11.4 MB models | `tests/plugin-size.test.mjs` |
 | Setup | `doktimoi install`, with npm and a network | none; the models are fetched at the first picture, as today | the tests run without `npm ci` |
 | Systems | native libraries for each system and processor | the same files on all | the tests on Linux, macOS and Windows |
 | Accuracy | the left column of the next table | the right column, and nothing lost | the [gates](#gates-of-every-step) and the [40 questions](#the-40-questions) |
@@ -36,6 +36,7 @@ Counted on the test documents. "Step" is the step that brings it.
 | Word, list and heading numbers | 1,389 of 1,609 numbered lines have the right number, 24 of 113 files lose some. "Section 4.2" does not lead to the right chapter | all 1,609 | 1 |
 | Word, headers and footers | not read; in 11 files the headers and in 5 the footers hold text found nowhere else | read once per document | 1 |
 | Word, Excel, PowerPoint: charts and SmartArt | not read | titles, labels and values as rows | 1 |
+| Word, Excel, PowerPoint: drawings in EMF and WMF | not read; they are 23 of the 372 pictures in the test documents | their text is read exactly: two tables and three diagrams with 373 words in two Finnish documents | 1 |
 | Word, comments | at the end of the document, far from their place | right after their paragraph | 1 |
 | Excel, dates | 5,774 cells read like `1/31/24`, whatever the workbook's language | `2024-01-31` | 1 |
 | Excel, comments on cells | not read | in the row of their cell | 1 |
@@ -60,6 +61,8 @@ Better conversion helps a search only if the question touches such a place. So t
 | Recognition: onnxruntime-node | 49.4 | 17 | 5 |
 | **Together** (Linux x64, after `doktimoi install` has removed the files of other systems) | **164.8** | **91** | |
 
+On Windows x64 the packages take 188 MB and on a Mac with an Apple processor 201 MB, because the native files are larger there.
+
 | After step | npm packages, MB | Plugin, MB | Limit of the size test, MB |
 | --- | ---: | ---: | ---: |
 | today | 164.8 | 3.5 | |
@@ -83,7 +86,7 @@ Of the 2.5 MB, 0.79 are the vocabulary of the token counter, 0.03 letters for PD
 ### The same on every system
 
 [`check-systems.mjs`](../benchmarks/own-readers/check-systems.mjs) ran the trial readers on GitHub's computers on 2 January 2027 and compared 400 results with those made on Linux x64: text, tables, token counts and whole drawn pages. All are the same, the pages pixel by pixel. Then eight
-processes shared the lock 480 times, and both recognition engines read 8 pages with 218 lines, with the same text everywhere.
+processes shared the lock 480 times, and both recognition engines read 8 pages with 218 lines, with the same text everywhere. Node was 24.24 there; on Linux x64, Node 22.16 and 26.0 gave the same.
 
 | System | The 400 results | Lock | Reading 8 pages with two threads, today → own | Times as long |
 | --- | --- | --- | ---: | ---: |
@@ -94,7 +97,7 @@ processes shared the lock 480 times, and both recognition engines read 8 pages w
 | macOS, Apple processor | same | holds | 16 → 28 s | 1.8 |
 | macOS, Intel | same | holds | 76 → 53 s | **0.7** |
 
-Where the processor has wide instructions that WebAssembly cannot use, as new servers do, today's library gains most. It has no native version for Intel Macs, so there our engine is faster.
+The ratio depends mostly on today's library: it is fastest on Linux servers, whose processors have wide instructions that WebAssembly cannot use. It has no native version for Intel Macs, so there our engine is the faster one.
 
 The check earned its place at once: on Windows the first version of the trial lock gave up under load, because Windows refuses a name for a moment while its folder is being removed. The table shows the corrected one.
 
@@ -107,7 +110,7 @@ plugin/skills/doktimoi/scripts/
     zip, xml, ole                containers of Office files
     docx, doc, rtf               Word
     xlsx, xls, formula, numbers  Excel; xls also reads .xlsb
-    ppt, charts, art             old PowerPoint; charts and pictures of all Office formats
+    ppt, charts, art, metafile   old PowerPoint; charts, pictures and drawings of all Office formats
     markdown, html, yaml, csv    text formats
     ignore, lock, tokens         ignore rules, file lock, token counter
     pdf/                         objects, fonts, text, tags, page, colour, shapes, outlines, letters
@@ -129,7 +132,7 @@ data/readers/                     scripts that make the .bin files, as data/kotu
 ### How it is built
 
 1. **JavaScript, and a little C compiled to WebAssembly** where JavaScript alone is too slow: JPEG, JPEG 2000, WebP and recognition. One file runs on every system and processor, and there is no native library that macOS or Windows could block or want signed. That is why it is not
-   a program in Rust or C++: that needs a build for each system and processor, signed on two of them.
+   a program in Rust or C++: that needs a build for each system and processor, signed on two of them. A reader is loaded only when a file of its format is converted, as the libraries are now.
 2. **The `.wasm` files are in the repository, and CI builds them again** with clang 18 and compares byte for byte. Nobody else needs a compiler. The trial's three files pass this.
 3. **No switch between old and new.** A replaced library is deleted in the same release, so there are never two behaviours to support. If a format fails its gates, **its library stays and the rest of the step goes on**. This is the fallback wherever no other is named.
 4. **A picture decoder that fails its gate** is replaced by the established open-source decoder in C (libjpeg-turbo, OpenJPEG, libwebp), compiled by our own build script. Still no npm package.
@@ -152,37 +155,40 @@ data/readers/                     scripts that make the .bin files, as data/kotu
    | Hidden text | kept, as `[hidden: …]`; today it stands unmarked. Deleted tracked text stays out, as today |
    | Chart | its title as a line, then a pipe table: categories in the first column, one column a series, values as stored in the file |
    | SmartArt | its texts as a list |
+   | Drawing in EMF or WMF | its text at `image:3:extracted-lines`, each box of a diagram by itself; bitmaps inside it are recognized. Its lines and shapes are not drawn, and the warning says so |
    | Excel date in a format that depends on the computer's language | `2024-01-31`, with the time if it has one |
-   | Excel comment | `comment="…"` in the cell's row |
-   | Excel error | `#N/A` and so on, as the cell shows it |
+   | Excel comment | `comment="Name: …"` after the value of its cell |
+   | Excel error | `#N/A` and so on, as the cell shows it, without its internal number |
    | Description of a PDF picture | `[picture: …]` at its place |
    | Filled form field of a PDF | `[field Name: value]` at its place |
 
 10. **PDF text never depends on tags.** In the tagged files of the tests, tags reach all text on only 157 of 656 pages. Every piece of text therefore comes out exactly once: in a row of its tagged table, or in an ordinary line. Tags only add structure. Cells marked as headers are used
     as headers, and none is guessed.
 11. **Tables of PDFs without tags stay lines**, as today. Finding them by their geometry is another project.
-12. **Damaged files are read as far as possible**, with a warning that says what is missing, instead of being refused whole.
+12. **Damaged files are read as far as possible**, with a warning that says what is missing, instead of being refused whole. A picture in a PDF that cannot be decoded gets a warning with its page; pdf.js leaves it out without a word.
 
 ### Pictures and recognition
 
-13. **The stored picture of a page stays what it is:** the whole page in colour in `.doktimoi/visuals/`. Nothing changes for an agent that opens it.
+13. **The stored picture of a page stays what it is:** the whole page in colour, at 180 dpi, in `.doktimoi/visuals/`, for pages on which something is recognized. Nothing changes for an agent that opens it.
 14. **Only places that need it are recognized:** pictures, joined where they touch, and rows of at least five shapes side by side that look like letters. They are cut from the drawn page, so text and lines over a picture are in them. Places under 20 × 8 points are skipped. A page
-    without text of its own is read whole, as today. On 40 random pages this read a third of the pixels and lost nothing: every word that only today's way found was a misreading or stands in the page's own text.
+    without text of its own is read whole, as today, and so is every page with `DOKTIMOI_OCR=always`. The lines of all places of a page come into one passage, in reading order and with their positions, as `page:3:ocr-lines` has them now. On 40 random
+    pages this read a third of the pixels and lost nothing: every word that only today's way found was a misreading or stands in the page's own text.
 15. **Letters for missing fonts.** Many PDFs name Arial or Times without holding them. Their text is not affected, but a page picture needs letters: 931 from Liberation Sans 2.1.5 in 31 kB, moved together or apart to the known width. Its licence asks a changed version to take
     another name, so the file is called `letters.bin`.
-16. **Our own engine runs the two models that are used now.** It knows the operators of these models and no others, and says so if a model needs more.
+16. **Our own engine runs the two models that are used now.** It knows the operators of these models and no others, and says so if a model needs more. It works in a process of its own, as today, so a fault costs one picture and the memory is given back at the end.
 17. **Models are kept as 16-bit numbers,** which halves them. They come from the same pinned place, are checked against the same SHA-256 and then converted. If a page set reads worse than with full numbers, the full ones stay (22.7 MB).
 18. **Threads:** half of the processors, at most eight instead of four.
-19. **Texts read earlier stay valid** in step 5. Only new or changed pictures go to the new engine.
-20. **AVIF and HEIC pictures, and the drawing formats EMF and WMF, are not read,** as today, and the warning stays.
+19. **Pictures are read once more in step 4, and not in step 5.** A stored picture is named by the hash of its PNG file, which our own writer makes differently, and its text is stored under that name. In step 5 the names stay, so only new or changed pictures go to the new engine.
+20. **Picture formats.** All that are read today stay, with one exception: AVIF inside Office files, which today's canvas happens to decode. None of the 372 pictures in the 314 Office documents of the tests is one. It gets a warning, and if a user needs it, the decoder dav1d is
+    added as in decision 4. TIFF inside Office files, refused today, becomes readable, and an SVG there is read as text by `svg.mjs`. HEIC is not read, as today.
 
 ### Around it
 
 21. **LibreOffice is not used any more,** not even if it is there. Two ways to read one file would give two different results on two computers.
 22. **Old package folders are removed only when the user says so.** A new command, `doktimoi clean`, lists the folders of earlier versions and the recognition files of Tesseract with their sizes, and deletes them with `--yes`. It is never automatic, because Claude Code and Codex can
-    hold different versions that share the folder, and the hook never approves it.
-23. **`doktimoi install` stays** for search by meaning. Without that it answers that nothing needs to be installed. Steps 1, 3 and 4 change the lockfile, so after these updates users run it once, as they have done until now. From step 5 on nobody has to.
-24. **One index rebuild for each release** that changes a format (`converterVersion`). In step 4 the pictures of PDFs are read once more, because they are cut differently.
+    hold different versions that share the folder, and the hook never approves it. It says that a host with an older version then needs `doktimoi install` again.
+23. **`doktimoi install semantic` stays** for search by meaning. After step 5 plain `doktimoi install` answers that nothing needs to be installed. Steps 1, 3 and 4 change the lockfile, so after these updates users run it once, as they have done until now. From step 5 on nobody has to.
+24. **One index rebuild for each release** that changes a format (`converterVersion`).
 25. **Each step is a minor version of its own,** from 0.23.0 on, built in the development branch. What goes to `main`, and when, is the owner's word each time, and so are agent runs. Changes to the search itself are kept out of these releases, so that an effect has one cause.
 
 ## Steps
@@ -211,6 +217,7 @@ Out: jszip, @xmldom/xmldom, mammoth, xlsx and `vendor/`.
 - **Excel** (`.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.xlsb`, `.xls`). The trial lacks comments, charts, page headers and the test file `Simple.xlsb`.
 - **OpenDocument:** `.ods` moves from SheetJS to `opendocument.mjs`, which already reads `.odt` and `.odp`. Formulas are shown as now (`SUM(A1:A3)`). *Gate:* the `.xlsx` workbooks of the tests, saved as `.ods` by LibreOffice, give the same values and formulas.
 - **PowerPoint** (`.pptx` and its relatives) keeps its code on the new XML, and gains charts and SmartArt.
+- **Drawings** in EMF and WMF, for all three. Word draws some pairs of letters as shapes, such as "tt" in Calibri, and these stay missing: "mu a" for "mutta". *Gate:* the words that LibreOffice finds in the drawings of the tests and of Apache POI, apart from its own misreadings.
 
 *Extra gates:* all values, formulas and formats of the 500 test workbooks equal today's, except where `expected-differences.json` says why. All 1,609 Word numbers are right, compared with LibreOffice's text.
 
@@ -220,7 +227,7 @@ Out: jszip, @xmldom/xmldom, mammoth, xlsx and `vendor/`.
 - **`.ppt`.** To add: texts of footers, and the two files that the trial cannot read, one of PowerPoint 95 and one of PowerPoint 4. Both keep their text in simple records with the length in front, which the trial has located. If less than 99% of their words come out, these two versions are
   reported as not readable, with the advice to save the file as `.pptx`.
 - **`.rtf`.** Almost complete in the trial.
-- **Pictures** in `.doc`, `.ppt`, `.rtf`, `.xls` and `.xlsb`: one reader for the picture store that these formats share (`art.mjs`). *Gate:* as many pictures go to recognition as through LibreOffice.
+- **Pictures** in `.doc`, `.ppt`, `.rtf`, `.xls` and `.xlsb`: one reader for the picture store that these formats share (`art.mjs`), and the drawings of step 1. *Gate:* as many pictures go to recognition as through LibreOffice.
 - Remove `legacyOffice`, `findSoffice`, `officeCandidates`, `legacyHasDrawings` and `MISSING_CONVERTER`, the LibreOffice lines in the guides, and its installation in `.github/workflows/test.yml`. That also ends the hanging `apt-get` listed in [`todo.md`](todo.md).
 
 *Extra gate:* of the words that LibreOffice finds, at least 99% are there in each format, and every missing one is explained. In the trials it was 99.4% (`.doc`), 98.4% (`.ppt`, where mostly footers are missing) and 99.8% (`.rtf`).
@@ -267,14 +274,14 @@ Out: onnxruntime-node, and with it npm.
 - **To add to the trial engine:** the pooling operator as a kernel, threads that prepare only their own rows, and the finder in two overlapping halves when memory is short.
 - **Then:** empty the dependencies, delete `package-lock.json`, and take package handling out of `doktimoi.mjs` (`install`, `cliHint`, `textRecognitionLoads`, `dropOtherPlatforms`), `ocr-reader.mjs`, `extraction.mjs`, `plugin/hooks/common.mjs` and `sync.mjs` (`hasDependencies`) and
   `pretooluse.mjs` (its message). `dependencies.mjs` stays for `semantic/`. CI no longer runs `npm ci` and `npm audit` for the skill, and Dependabot watches `semantic/` instead.
-- **Guides:** README, `references/index.md` and `AGENTS.md` describe a skill that needs no installation.
+- **Guides:** README, `references/index.md`, `plugin/commands/build.md` and `AGENTS.md` describe a skill that needs no installation.
 
 | Extra gate | Limit |
 | --- | --- |
 | Text on the page sets of `benchmarks/ocr/` | no set more than 0.2 points below 0.22.1, and every known fact found |
 | A whole scanned page | not slower than the trial engine on the same computer |
 | The 40 mixed pages of the trial, drawing and reading | not slower than 0.22.1. Calculated from the trial: 137 s against 178 s |
-| Memory while reading an ordinary scan | at most 1 GB, the limit that today's recognition was accepted with. In the check today's took 0.4 to 1.03 GB and the trial 0.6 to 1.06 GB, both most on the Mac with an Apple processor |
+| Memory while reading an ordinary scan | at most 1 GB, the limit that today's recognition was accepted with, or no more than 0.22.1 on the same computer. In the check today's took 0.4 to 1.03 GB and the trial 0.6 to 1.06 GB, both most on the Mac with an Apple processor |
 
 *If it fails:* onnxruntime-node stays as the only package, 49.5 MB, and everything else of the plan stands.
 
@@ -307,7 +314,7 @@ They show whether better conversion reaches the answer. They are written in step
 | --- | ---: | ---: |
 | Word: list and heading numbers | 6 | 1 |
 | Word: comments; headers and footers | 4 + 4 | 1 |
-| Charts in Word, Excel and PowerPoint | 4 | 1 |
+| Charts and drawings in Word, Excel and PowerPoint | 4 | 1 |
 | Excel: dates and comments | 3 | 1 |
 | `.doc`, `.ppt`, `.rtf` | 4 | 2 |
 | CSV with uneven rows | 4 | 3 |
@@ -371,8 +378,7 @@ Documents come from anywhere, so a reader must survive every file. JavaScript an
 
 ## Not part of this plan
 
-Search by meaning ([its own plan](hybrid-plan.md)), Git, the search algorithm, tables in PDFs without tags, calculating formulas, and reading AVIF, HEIC, EMF or WMF. Following references such as "see section 4.2" becomes possible in Word and PDF once the numbers are in the text, and is then a
-task of its own.
+Search by meaning ([its own plan](hybrid-plan.md)), Git, the search algorithm, tables in PDFs without tags, calculating formulas, drawing the shapes of EMF and WMF, and new file formats. Two things become easy afterwards and are then tasks of their own. Outlook's `.msg` files are stored like old Office files. Following references such as "see section 4.2" becomes possible in Word once the numbers are in the text.
 
 ## Start here
 
