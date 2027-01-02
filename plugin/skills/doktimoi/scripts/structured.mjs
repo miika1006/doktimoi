@@ -7,50 +7,80 @@ const decode = buffer => utf8(buffer).replace(/\r\n/g, '\n');
 
 const fields = record => record.map((value, i) => `${i + 1}=${JSON.stringify(value)}`).join(' | ');
 
+/** The most common number of values in a row, for rows with more than one, and how many rows have it. */
+function usualWidth(rows) {
+  const widths = new Map();
+  for (const row of rows) if (row.length > 1) widths.set(row.length, (widths.get(row.length) ?? 0) + 1);
+  return [...widths].sort((a, b) => b[1] - a[1])[0] ?? [1, 0];
+}
+
 export function csv(source, buffer) {
   const tsv = source.toLowerCase().endsWith('.tsv');
-  let text = decode(buffer), offset = 0;
+  let text, offset = 0;
+  const warnings = [];
+  // shortcut: Excel's plain "CSV" is in the system's own encoding, taken here for the Western European one; other systems need a file saved as UTF-8.
+  try { text = decode(buffer); } catch {
+    text = decode(Buffer.from(new TextDecoder('windows-1252').decode(buffer)));
+    warnings.push('CSV: not UTF-8; read as Windows-1252, so letters outside Western European languages may be wrong.');
+  }
   const directive = !tsv && text.match(/^sep=([,;\t|])\r?\n/i);
   if (directive) { text = text.slice(directive[0].length); offset = 1; }
   // Probe complete records with a real CSV parser so quoted separators/newlines do not count.
   let delimiter = tsv ? '\t' : directive?.[1];
   if (!delimiter) {
-    const candidates = [',', ';', '\t', '|'].map(value => {
-      try {
-        const rows = parse(text, { delimiter: value, bom: true, relax_quotes: true, to: 1, skip_empty_lines: true });
-        return { value, width: rows[0]?.length ?? 0 };
-      } catch { return { value, width: 0 }; }
+    // A title line above the table says nothing about the separator: the one that cuts most rows into the same number of values wins,
+    // on a tie the one with more values, and then the comma loses, because it is also a decimal sign.
+    const candidates = [';', '\t', '|', ','].map(value => {
+      const usual = to => usualWidth(parse(text, { delimiter: value, bom: true, relax_quotes: true, to, skip_empty_lines: true, relax_column_count: true }));
+      // An open quote among these rows fails the probe: the first row decides, and the whole file is then refused with its line.
+      try { return { value, usual: usual(50) }; } catch { try { return { value, usual: usual(1) }; } catch { return { value, usual: [1, 0] }; } }
     });
-    delimiter = candidates.sort((a, b) => b.width - a.width)[0].value;
+    delimiter = candidates.sort((a, b) => b.usual[1] - a.usual[1] || b.usual[0] - a.usual[0])[0].value;
   }
-  const records = parse(text, { delimiter, quote: tsv ? false : '"', bom: true, relax_quotes: true, info: true, skip_empty_lines: true, cast: false });
+  const records = parse(text, { delimiter, quote: tsv ? false : '"', bom: true, relax_quotes: true, info: true, skip_empty_lines: true, cast: false, relax_column_count: true });
   const chunks = [], rows = [];
   let headerLocation;
-  const header = records[0] ? fields(records[0].record) : '';
+  // A title line has fewer values than most rows, or the same number with nearly all of them empty. The first row as wide as most, and filled
+  // about as much as the rows after it, names the columns. A separator at the end of every row makes no column.
+  let [columns] = usualWidth(records.map(({ record }) => record));
+  const usual = records.filter(({ record }) => record.length === columns);
+  while (columns > 2 && usual.every(({ record }) => !record[columns - 1].trim())) columns--;
+  const filled = records.map(({ record }) => record.filter(value => value.trim()).length);
+  const heads = Math.max(0, records.findIndex(({ record }, index) => {
+    // Notes and subheadings fill one value.
+    const after = filled.slice(index + 1, index + 31).filter(count => count > 1).sort((a, b) => a - b);
+    return record.length >= columns && filled[index] >= (after[after.length >> 1] ?? 0) * 0.6;
+  })), names = records[heads]?.record ?? [];
+  const header = fields(names), uneven = records.find(({ record }, index) => index > heads && record.length !== names.length);
+  // The title above the table, for every passage.
+  const title = records.slice(0, heads).flatMap(({ record }) => record).find(value => /\p{L}/u.test(value))?.replace(/\s+/g, ' ').trim();
   let group = [], first = 1 + offset, previous = offset, size = 0;
   function flush(last) {
     if (!group.length) return;
-    chunks.push({ source, location: `csv-lines:${first}-${last}`, heading: tsv ? 'TSV' : 'CSV',
-      text: `${first === 1 + offset ? '' : `columns: ${header}\n`}${group.map(entry => entry.text).join('\n')}` });
-    headerLocation ??= chunks.at(-1).location;
+    chunks.push({ source, location: `csv-lines:${first}-${last}`, heading: `${tsv ? 'TSV' : 'CSV'}${title ? ` > ${title.length > 120 ? `${title.slice(0, 120)}…` : title}` : ''}`,
+      text: `${group[0].row > heads + 1 ? `columns: ${header}\n` : ''}${group.map(entry => entry.text).join('\n')}` });
+    if (group.at(-1).row > heads) headerLocation ??= chunks.at(-1).location;
     for (const entry of group) {
       entry.location = chunks.at(-1).location;
-      if (entry.location !== headerLocation) for (const field of entry.fields) field.headerLocation = headerLocation;
+      if (headerLocation && entry.location !== headerLocation) for (const field of entry.fields) field.headerLocation = headerLocation;
     }
     group = []; size = 0;
   }
   for (const [index, { record, info }] of records.entries()) {
+    // A spreadsheet saved as CSV ends in rows of separators only.
+    if (!filled[index]) continue;
     const line = `row ${index + 1}: ${fields(record)}`;
     if (size + line.length > 1600) flush(previous);
     if (!group.length) first = previous + 1;
-    const entry = { row: index + 1, fields: record.map((value, column) => ({ label: records[0].record[column],
-      value, raw: value, coordinate: `R${index + 1}C${column + 1}`, header: `R1C${column + 1}` })), text: line };
+    const entry = { row: index + 1, fields: record.map((value, column) => ({ label: names[column] ?? '',
+      value, raw: value, coordinate: `R${index + 1}C${column + 1}`, header: `R${heads + 1}C${column + 1}` })), text: line };
     group.push(entry); size += line.length;
-    if (index) rows.push(entry);
+    if (index > heads) rows.push(entry);
     previous = info.lines + offset;
   }
   flush(previous);
-  return { chunks, records: rows.map(({ text, ...row }) => row), warnings: [] };
+  if (uneven) warnings.push(`CSV: rows of uneven length, the first ends at line ${uneven.info.lines + offset}; values beyond the columns have no name.`);
+  return { chunks, records: rows.map(({ text, ...row }) => row), warnings };
 }
 
 // YAML's parsed Number has already lost lexical leading zeros and may have

@@ -10,6 +10,16 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - **Filled PDF forms:** what was typed or ticked in a form is read where it stands on the page.
 - **Text recognition on PDF pages that also have text** reads only their pictures, words that are drawn as shapes, and text in a font
   without readable letters, instead of the whole page. That takes less time and gives fewer misread copies of the page's own text. Words that are only drawn were not read before.
+- Excel: a sheet with a title above its table shows the table's headings beside the rows found, and lookups know its
+  columns by name. They used to take the title for the headings. Comments are read with their cells, and dates whose form
+  depends on the computer's language show the year first (`2025-12-31`, not `12/31/25`).
+- Word: ticked and empty boxes show as `[x]` and `[ ]`, a cell merged over rows keeps the columns below it in place, and
+  headings in a template's own style are headings.
+- CSV files with a title line, rows of uneven length, a decimal comma beside semicolons or the Windows encoding of Excel are read.
+  Uneven rows and that encoding used to fail the file. A title row no longer names the columns.
+- HTML tables whose first row names the columns are shown like Word tables.
+- E-mail attachments of a supported format are read, from `.eml` files. So are the pictures in EPUB books and the SmartArt
+  and comments of PowerPoint slides.
 
 ## 0.22.1
 

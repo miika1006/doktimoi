@@ -1,5 +1,5 @@
-import { chunkMarkdown } from './sources.mjs';
-import { elements } from './office.mjs';
+import { chunkMarkdown, segmentChunks } from './sources.mjs';
+import { elements, picture } from './office.mjs';
 import { html } from './html.mjs';
 import { openZip, parseXml, resolvePart } from './archive.mjs';
 
@@ -46,7 +46,7 @@ async function contents(pkg, items, spine) {
  * heading. Locations are `chapter:N:extracted-lines:a-b`, N being the 1-based spine position.
  * A chapter that is encrypted, missing or not XHTML is reported and skipped.
  */
-export async function epub(source, buffer) {
+export async function epub(source, buffer, extraction) {
   const pkg = await openZip(buffer, 'EPUB');
   if (!pkg.has('META-INF/container.xml')) throw new Error('Invalid EPUB: META-INF/container.xml is missing');
   const container = parseXml((await pkg.read('META-INF/container.xml')).toString('utf8'));
@@ -67,7 +67,7 @@ export async function epub(source, buffer) {
     }
   }
   const labels = await contents(pkg, items, spine);
-  const chunks = [], skipped = [];
+  const chunks = [], skipped = [], seen = new Set(), report = { warnings: [], skippedImages: [] };
   for (const [index, ref] of elements(spine, 'itemref').entries()) {
     const number = index + 1, item = items.get(ref.getAttribute('idref'));
     const name = item?.path ?? ref.getAttribute('idref');
@@ -76,18 +76,25 @@ export async function epub(source, buffer) {
     else if (encrypted.has(item.path)) reason = 'encrypted (DRM)';
     else if (!XHTML.has(item.type)) reason = `${item.type || 'unknown type'} is not XHTML`;
     if (reason) { skipped.push({ number, name, reason }); continue; }
-    let markdown;
-    try { markdown = html(utf8Of(await pkg.read(item.path)), { title: false }).text; } catch (error) {
+    let page;
+    try { page = html(utf8Of(await pkg.read(item.path)), { title: false }); } catch (error) {
       if (error.code !== 'ERR_ENCODING_INVALID_ENCODED_DATA') throw error;
       skipped.push({ number, name, reason: 'not valid UTF-8 or UTF-16' });
       continue;
     }
     const label = labels.get(item.path);
-    chunks.push(...chunkMarkdown(markdown, source, `chapter:${number}:extracted-lines`, label ? [label] : []));
+    chunks.push(...chunkMarkdown(page.text, source, `chapter:${number}:extracted-lines`, label ? [label] : []));
+    for (const [n, src] of page.images.entries()) {
+      const part = resolvePart(item.path, src);
+      // A picture that comes again, such as an ornament, is read once.
+      if (!part || seen.has(part)) continue;
+      seen.add(part);
+      chunks.push(...segmentChunks(source, await picture(pkg, part, { location: `chapter:${number}`, number: n + 1 }, extraction, report, label && ` in ${label}`)));
+    }
   }
   if (!chunks.length && skipped.length) throw new Error(`Invalid EPUB: no readable chapter (chapter ${skipped[0].number} ${skipped[0].reason})`);
   const title = text(elements(doc, 'title').find(node => node.namespaceURI === 'http://purl.org/dc/elements/1.1/'));
-  return { chunks, ...(skipped.length && { unextracted: true }), warnings: [
-    `EPUB${title ? ` "${title.slice(0, 80)}"` : ''}: chapters are indexed in reading order from their XHTML; images, styles and scripts are not extracted, and citations use extracted lines.`,
-    ...skipped.map(({ number, name, reason }) => `EPUB chapter ${number} (${name.slice(0, 120)}): ${reason}; not indexed.`)] };
+  return { chunks, ...(skipped.length + report.skippedImages.length > 0 && { unextracted: true }), warnings: [
+    `EPUB${title ? ` "${title.slice(0, 80)}"` : ''}: chapters are indexed in reading order from their XHTML; styles and scripts are not extracted, and citations use extracted lines.`,
+    ...skipped.map(({ number, name, reason }) => `EPUB chapter ${number} (${name.slice(0, 120)}): ${reason}; not indexed.`), ...report.skippedImages, ...new Set(report.warnings)] };
 }

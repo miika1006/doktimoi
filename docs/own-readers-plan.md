@@ -29,8 +29,8 @@ As of 2 January 2027. The owner has allowed the groundwork and group A, with mer
 | --- | --- | --- |
 | groundwork | merged on 2 January (`d4e2b4f`): `compare-versions.mjs`, `ask-questions.mjs`, the folders `reader-formats` and `public-pdf` with their 40 + 10 questions, the opened folders, the two keys | – |
 | `claude/reader-gains-pdf` | merged on 2 January (`fb645cd`): signed numbers, hyphens, tagged tables and form fields; questions: 5 answered as before, 16 readable instead of 13, none lost; search: no folder lost more than 0.1 points; time with recognition within the limit, without it 8.6% more (0.02 s a file) | – |
-| `claude/reader-gains-office` | code, tests and review; words, numbers and time hold (Word 3% slower). Of the two rules on trial, Word headings in a template's own style stay. Repeating a sheet's title or several rows of headings with every passage went: each cost 1.4 to 1.7 points in `pdf-office`, and one question is not readable without them | questions and search once more with the final code, merge |
-| `claude/reader-places` (on top of `reader-gains-pdf`) | code, tests and review | words and numbers, recognition, questions, search, time |
+| `claude/reader-gains-office` | merged on 2 January (`8c3fd96`): names of Excel columns, ticked boxes, merged Word cells, CSV files that failed, HTML tables, attachments; questions: 7 answered instead of 5, 25 readable instead of 16, none lost; search: mean −0.25 points, most in `word-fi` (−0.8) and `business-office` (−0.7), nothing lost alone; time within the limit. Of the two rules on trial, Word headings in a template's own style stay. Repeating a sheet's title or several rows of headings with every passage went: each cost 1.4 to 1.7 points in `pdf-office`, and one question is not readable without them | – |
+| `claude/reader-places` (on top of `reader-gains-pdf`) | code, tests and review; words and numbers: every difference explained, one blurred picture is read worse; questions: none lost, one more answered and readable; recognition and time hold | search, merge |
 
 They are merged in this order. Each raises `converterVersion` once.
 
@@ -168,7 +168,7 @@ Built in `pdftext.mjs` and `extraction.mjs`; [`pdf/gains.patch`](../benchmarks/o
 
 ### 2. The other formats with today's libraries
 
-Ready as [`office/gains.patch`](../benchmarks/own-readers/office/gains.patch). Each rule is small and stands alone, so one that fails stays out without the others.
+Built; [`office/gains.patch`](../benchmarks/own-readers/office/gains.patch) is the trial it began with. Each rule is small and stands alone, so one that failed stayed out without the others.
 
 - **Excel:** the headings of a sheet are the first of its first 20 rows that holds only text, in at least two cells and in at least 60% as many as the rows below it. If there is none, the first row stays. What stands above them has no name. `dateNF: 'yyyy-mm-dd'` changes only the dates whose form
   depends on the computer's language. A comment follows its cell: `comment="Name: …"`.
@@ -184,7 +184,7 @@ places than these old ones lose.
 
 ### 3. Recognition only where a page needs it
 
-[`pdf/places.mjs`](../benchmarks/own-readers/pdf/places.mjs) finds the places with today's pdf.js, before the page is drawn.
+Built in `scripts/pdfplaces.mjs`; [`pdf/places.mjs`](../benchmarks/own-readers/pdf/places.mjs) is the trial it began with. It finds the places with today's pdf.js, before the page is drawn.
 
 - **Places** are pictures, joined where they touch; rows of at least five shapes side by side that look like letters; and text in a font without a Unicode table. Such text is nonsense ("6HSWHPEHU" for "September") and has control characters in place of its spaces and digits. Once recognition has read
   the place, the nonsense is left out.
@@ -196,6 +196,8 @@ places than these old ones lose.
 
 *Gate:* of the 40 mixed pages every word and number that only the whole page gives is a misreading or stands in the page's own text, as in the trial, and reading them takes at most half as long as today (44 s instead of 209 in the trial). `bod-20-01.pdf` still shows "September 2, 2020", and page 112 of
 `Tilinpäätös 2020.pdf` the regions beside its chart. No page set of [`benchmarks/ocr/`](../benchmarks/ocr/2026-12-24/README.md) is more than 0.2 points below 0.22.1.
+
+*One exception:* page 9 of `KS YRITYSRAHOITUKSEN SUUNTAAMINEN 2021 ja 2022_ (1).pdf` has a small blurred picture with spaced letters, and two of its words ("Lähitaloudesta", "vuorovaikutus") are read wrong when the picture is read alone.
 
 ### 4. ZIP and XML
 
