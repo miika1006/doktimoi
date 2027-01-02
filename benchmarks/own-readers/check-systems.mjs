@@ -23,10 +23,10 @@ import { count } from './text/tokens.mjs';
 import { core, parseAll, toJS } from './text/yaml.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)),
   KNOWN = path.join(HERE, 'systems.json');
-const tracked = spawnSync('git', ['-C', ROOT, 'ls-files', '-z', 'benchmarks/corpora', 'examples/kubernetes/docs'], {
-  encoding: 'utf8',
-  maxBuffer: 1 << 26,
-}).stdout.split('\0');
+const tracked = spawnSync('git', ['-C', ROOT, 'ls-files', '-z', 'benchmarks/corpora', 'examples/kubernetes/docs'], { encoding: 'utf8', maxBuffer: 1 << 26 })
+  // The documents stay as they are; descriptions and questions beside them change.
+  .stdout.split('\0')
+  .filter(f => /\/docs\/|sources\.json$/.test(f));
 const some = (ending, most) => {
   const all = tracked.filter(f => ending.test(f)).sort();
   return all.filter((_, i) => i % Math.ceil(all.length / most) === 0);

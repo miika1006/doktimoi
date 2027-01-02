@@ -123,15 +123,21 @@ async function convertAll(checkouts, files) {
 
 /** How often each thing occurs. Lines that only repeat a heading in front of a later passage are not counted. */
 function counted({ chunks, records, warnings }) {
-  const text = chunks.map(chunk => chunk.text.replace(/^context: .*$/gm, '')).join('\n');
+  const isRecognized = chunk => /\bocr-/.test(chunk.location);
+  const textOf = list => list.map(chunk => chunk.text.replace(/^context: .*$/gm, '')).join('\n');
+  const wordsOf = list => (textOf(list).match(/[\p{L}\p{N}]+/gu) ?? []).map(word => word.toLowerCase());
+  const text = textOf(chunks);
   const found = pattern => text.match(pattern) ?? [];
   return {
-    words: found(/[\p{L}\p{N}]+/gu).map(word => word.toLowerCase()),
+    words: wordsOf(chunks.filter(chunk => !isRecognized(chunk))),
+    // Recognition repeats text that the page also has as text, so only words that stand nowhere else count, and each once.
+    recognized: [...new Set(wordsOf(chunks.filter(isRecognized)))],
     signed: found(/(?<![\p{L}\p{N}])[-−–]\d[\d.,]*/gu),
     marks: found(/[☐☒☑]|\[[ xX]\](?!\()|~~|<\/?(?:sup|sub|del|u)>|```|\[\^?\d+\]/g),
     addresses: found(/\b(?:https?|mailto):[^\s)>\]"|]+/g),
     headings: [...new Set(chunks.map(chunk => chunk.heading).filter(Boolean))],
-    places: chunks.map(chunk => chunk.location),
+    // A passage whose text did not change keeps its reference, apart from line numbers below a changed place.
+    places: chunks.map(chunk => `${chunk.location.replace(/\d+-\d+$/, '')} ${chunk.text.slice(0, 200)}`),
     records: records.flatMap(record => record.fields.map(field => `${field.label}=${field.value}`)),
     warnings,
   };
@@ -165,7 +171,10 @@ function report(files, results) {
       lost = {},
       added = {};
     for (const kind of Object.keys(before)) {
-      const gone = less(before[kind], after[kind]),
+      const gone = less(before[kind], after[kind]).filter(
+          item =>
+            (kind !== 'recognized' || !after.words.includes(item)) && (kind !== 'places' || b.chunks.some(chunk => item.endsWith(chunk.text.slice(0, 200)))),
+        ),
         extra = less(after[kind], before[kind]);
       const open = gone.filter(
         item => !expected.some(entry => entry.kind === kind && new RegExp(entry.files, 'i').test(name) && new RegExp(entry.what, 'iu').test(item)),

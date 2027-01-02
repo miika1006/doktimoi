@@ -3,7 +3,7 @@
 Asked for by the owner on 1 January 2027: take the libraries out and replace them with code that is made for this skill and serves it better. It has to work on Linux, macOS and Windows, take fewer megabytes, and make the results more accurate. On 2 January the owner added:
 each replaced library, or several that fit together, gets a branch of its own; accuracy must not get worse; the readers may be made for this skill alone; and the work follows the rules of [Ponytail](https://github.com/DietrichGebert/ponytail).
 
-**Nothing here is built yet. Building needs the owner's word.**
+**The groundwork and group A are being built, see [Status](#status). Everything after them needs the owner's word.**
 
 The plan has no open questions. What nobody could know was tried first: working trial code for every library, with its figures, is in [`benchmarks/own-readers/`](../benchmarks/own-readers/README.md). Where a decision rests on something that is not built yet, the text names the
 check and what happens if it fails. An agent that did not write the plan reviewed it by the rules of Ponytail; its 31 findings are worked in.
