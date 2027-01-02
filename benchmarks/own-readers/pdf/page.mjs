@@ -5,7 +5,7 @@ import { colourSpace, pdfFunction } from './colour.mjs';
 import { image } from './images.mjs';
 import { letter } from './letters.mjs';
 
-const BLEND = {
+export const BLEND = {
   Multiply: (a, b) => (a * b) / 255,
   Screen: (a, b) => a + b - (a * b) / 255,
   Darken: Math.min,
@@ -16,7 +16,7 @@ const BLEND = {
 };
 
 /** A sheet of pixels. `d` holds red, green, blue and cover; a page starts white, a group empty. */
-class Sheet {
+export class Sheet {
   constructor(w, h, white) {
     this.w = w;
     this.h = h;
@@ -142,11 +142,11 @@ class Sheet {
   }
 }
 
-const inverse = m => {
+export const inverse = m => {
   const d = m[0] * m[3] - m[1] * m[2];
   return d ? [m[3] / d, -m[1] / d, -m[2] / d, m[0] / d, (m[2] * m[5] - m[3] * m[4]) / d, (m[1] * m[4] - m[0] * m[5]) / d] : null;
 };
-const corners = (b, m) =>
+export const corners = (b, m) =>
   [
     [b[0], b[1]],
     [b[2], b[1]],
@@ -188,7 +188,7 @@ function shrink(q, across, down) {
 }
 
 /** A function of the place on the sheet that reads a picture standing in the unit square of `m`. */
-function sampler(q, m) {
+export function sampler(q, m) {
   const back = inverse(m);
   if (!back) return null;
   const s = shrink(q, q.w / Math.hypot(m[0], m[1]), q.h / Math.hypot(m[2], m[3]));
@@ -974,7 +974,7 @@ function thick(b) {
 }
 
 /** Cuts lines into dashes. */
-function dashed(polys, dash) {
+export function dashed(polys, dash) {
   const total = dash.reduce((s, x) => s + x, 0);
   if (total < 1) return polys;
   const out = [];

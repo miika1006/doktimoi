@@ -1,12 +1,14 @@
 /**
  * Our drawing of pages in colour against pdf.js with canvas. Arguments: part/parts, and a folder for pairs of pictures (optional).
  * Writes page<part>.json: for each page the share of pixels that clearly differ after both are blurred a little.
+ * With OWN_CANVAS=1 pdf.js draws both, once with its canvas and once with ours (canvas.mjs).
  */
 import { CORPORA, PRODUCT, library, product, workIn } from '../paths.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Doc } from './pdf.mjs';
 import { drawPage } from './page.mjs';
+import { drawWithPdfjs } from './canvas.mjs';
 workIn('pdf');
 const [pi, pn] = (process.argv[2] ?? '0/1').split('/').map(Number),
   out = process.argv[3],
@@ -42,7 +44,7 @@ for (let round = 0; performance.now() - t0 < seconds * 1000 && round < 3; round+
     }
     if (pages.length <= round) continue;
     const n = (f.length * 7 + round * 11) % pages.length;
-    const task = pdfjs.getDocument({
+    const options = () => ({
       data: new Uint8Array(buffer),
       isEvalSupported: false,
       cMapUrl: base + 'cmaps/',
@@ -52,6 +54,7 @@ for (let round = 0; performance.now() - t0 < seconds * 1000 && round < 3; round+
       wasmUrl: base + 'wasm/',
       verbosity: 0,
     });
+    const task = pdfjs.getDocument(options());
     const pdf = await task.promise,
       page = await pdf.getPage(n + 1),
       view = page.getViewport({ scale: 2 });
@@ -63,14 +66,14 @@ for (let round = 0; performance.now() - t0 < seconds * 1000 && round < 3; round+
     t = performance.now();
     let r;
     try {
-      r = drawPage(doc, pages[n], 2);
+      r = process.env.OWN_CANVAS ? await drawWithPdfjs(pdfjs, options(), n + 1, 2) : drawPage(doc, pages[n], 2);
     } catch (e) {
       rows.push({ f, n: n + 1, error: e.stack.split('\n').slice(0, 3).join(' ') });
       await task.destroy();
       continue;
     }
     const own = performance.now() - t,
-      row = { f, n: n + 1, today: Math.round(today), own: Math.round(own), w: r.w, h: r.h, ...r.stats, placed: r.stats.placed.length };
+      row = { f, n: n + 1, today: Math.round(today), own: Math.round(own), w: r.w, h: r.h, ...r.stats, placed: r.stats?.placed.length };
     if (Math.abs(r.w - c.width) > 1 || Math.abs(r.h - c.height) > 1) row.size = [c.width, c.height];
     else {
       const a = coarse(r.d, r.w, r.h),

@@ -1,9 +1,13 @@
-/** Does the recognizer read as much from our drawing of a page as from today's? Argument: part/parts; writes do<part>.json for sum-drawing.py. */
+/**
+ * Does the recognizer read as much from our drawing of a page as from today's? Argument: part/parts; writes do<part>.json for sum-drawing.py.
+ * With OWN_CANVAS=1 pdf.js draws our page too, on the canvas of canvas.mjs.
+ */
 import { CORPORA, PRODUCT, library, models, product, workIn } from '../paths.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Doc, readPage } from './pdf.mjs';
 import { drawPage } from './page.mjs';
+import { drawWithPdfjs } from './canvas.mjs';
 import { png } from './draw-page.mjs';
 workIn('pdf');
 const R = PRODUCT;
@@ -57,18 +61,7 @@ for (const f of files.filter((_, i) => i % pn === pi)) {
   );
   if (ref.length < 60 || ref.length > 700) continue;
   let t = performance.now();
-  const d = drawPage(doc, pages[n], 2.5);
-  const own = performance.now() - t;
-  if (d.stats.glyphs + d.stats.replaced < 200) {
-    rows.push({ skip: 1 });
-    continue;
-  }
-  for (const x of p.fonts)
-    kinds[x.sub + (x.desc ? [...x.desc.keys()].filter(k => /File/.test(k)).join() : '')] =
-      (kinds[x.sub + (x.desc ? [...x.desc.keys()].filter(k => /File/.test(k)).join() : '')] ?? 0) + 1;
-  const a = await reader.read(png(d));
-  t = performance.now();
-  const j = await pdfjs.getDocument({
+  const options = () => ({
     data: new Uint8Array(buf),
     isEvalSupported: false,
     verbosity: 0,
@@ -77,9 +70,21 @@ for (const f of files.filter((_, i) => i % pn === pi)) {
     standardFontDataUrl: base + 'standard_fonts/',
     useSystemFonts: false,
     wasmUrl: base + 'wasm/',
-  }).promise;
+  });
+  const d = process.env.OWN_CANVAS ? await drawWithPdfjs(pdfjs, options(), n + 1, 2.5) : drawPage(doc, pages[n], 2.5);
+  const own = performance.now() - t;
+  if (d.stats && d.stats.glyphs + d.stats.replaced < 200) {
+    rows.push({ skip: 1 });
+    continue;
+  }
+  for (const x of p.fonts)
+    kinds[x.sub + (x.desc ? [...x.desc.keys()].filter(k => /File/.test(k)).join() : '')] =
+      (kinds[x.sub + (x.desc ? [...x.desc.keys()].filter(k => /File/.test(k)).join() : '')] ?? 0) + 1;
+  const a = await reader.read(png(d));
+  t = performance.now();
+  const j = await pdfjs.getDocument(options()).promise;
   const pg = await j.getPage(n + 1),
-    vp = pg.getViewport({ scale: 2.5, rotation: 0 }),
+    vp = pg.getViewport({ scale: 2.5 }),
     c = createCanvas(Math.ceil(vp.width), Math.ceil(vp.height));
   await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
   const js = performance.now() - t;

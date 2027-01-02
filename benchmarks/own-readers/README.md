@@ -30,6 +30,7 @@ same machine, so compare them only within a row.
 | `pdf/tables.mjs` | nothing today | 143 tagged tables, 1,198 rows | every row whole; today 519 of the 1,002 rows with two or more filled cells are one whole line | |
 | `pdf/page.mjs` and the files it uses | canvas | 290 whole pages in colour | 277 the same; 12 differ in the look of letters whose font is not in the file; on one today's drawing leaves out a white box | 33.4 → 48.9 s |
 | the same, read by the recognizer | canvas | 36 pages, 5,406 words | 5,206 read from our drawing, 5,209 from today's | |
+| `pdf/canvas.mjs`, with pdf.js as it is (`OWN_CANVAS=1`) | canvas only | 290 whole pages in colour; 36 pages read by the recognizer | 286 the same, 4 differ in the look of letters whose font is not in the file; 5,206 of 5,406 words read, 5,209 from today's | 28.5 → 71.9 s; the 36 pages 3.9 → 12.1 s |
 | `pictures/jpeg` | canvas | 428 pictures | on average 0.03 to 0.12 grey levels apart | 2.5 → 7.0 s |
 | `pictures/jpeg2000` | pdfjs-dist | 120 pictures | never more than one level from OpenJPEG | 2.8 (OpenJPEG) → 5.8 s |
 | `pictures/pictures.mjs`, `fax.mjs` | canvas, pdfjs-dist | 51 generated and 143 real pictures, 24 fax pages | all but one of each the same; fax pages bit for bit | 0.3 → 1.4 s |
@@ -45,6 +46,8 @@ Measurements that the plan rests on and that replace nothing:
   page's own text. In a quarter of all pages, 32 of 327 had letters drawn as shapes, such as logos, and 15 of these had no picture, so that today nobody reads them.
 - The same pages with `drawPage(…, { text: false })`, so without the page's own letters: of 1,539 recognized words 1,215 are no longer read, and 1,173 of these stand in the page's own text. But on 2 of the 40 pages the text inside the
   PDF comes from an earlier recognition with mistakes ("OHS" for "DHS", "0MB No" for "OMB No."), and only the drawn letters correct it. So the outlines of letters have to be drawn.
+- **The native canvas can go without a PDF reader of our own.** `pdf/canvas.mjs` answers what pdf.js asks of a canvas. With the parts of `draw.mjs`, `page.mjs` and `letters.mjs` that it uses it is some 800 lines, where our own page drawing and PDF reader take about 4,700 with their decoders. pdf.js then needs no
+  npm either: `pdf.min.mjs`, its worker under the name `pdf.worker.mjs`, three WebAssembly files, the character maps and the standard fonts, 4.25 MB together, drew 15 pages from a bare folder without an error. At import it writes a warning that `@napi-rs/canvas` is missing.
 - `pdf/compare-tags.mjs`: today's pdf.js knows the tags too. It gives 1,005 of the 1,007 tagged rows with two or more filled cells exactly as our reader does, so whole table rows need no new reader, only the code that uses the tags.
 - **Today's index loses minus signs.** Some programs write every hyphen and minus sign as a soft hyphen, and pdf.js leaves those out of its text. In 6 of the 70 Finnish PDFs of `ely-pdf` all 855 minus signs are gone ("-772" reads "772"), as are ranges ("60-64"
   reads "6064") and hyphens ("ELYkeskuksen"). The glyphs of the page's operator list, which the product fetches anyway, still have them.
