@@ -298,13 +298,15 @@ const spaced = value => value.replace(/(?<![\n \t\u00a0])[ \t\u00a0]{2,}/g, ' ')
  * Word tables have neither header markup nor single-paragraph cells.
  */
 function wordTables(converter) {
+  // A damaged file can claim a cell over millions of columns; HTML allows at most 1000 as well.
+  const span = (cell, name) => Math.min(1000, Math.max(1, Number(cell.getAttribute?.(name)) || 1));
   const cellText = (content, node) => {
     const code = Array.from(node.childNodes).filter(child => child.textContent.trim());
     return code.length && code.every(child => child.nodeName === 'PRE') ? tableCell(code.map(child => child.textContent.trimEnd()).join('\n').replace(/\n/g, '<br>'))
       : tableCell(content.trim().replace(/\s*\n+\s*/g, ' '));
   };
   const width = row => Array.from(row.children ?? row.childNodes).filter(cell => /^T[DH]$/.test(cell.nodeName))
-    .reduce((sum, cell) => sum + (cell.taken ?? 0) + Math.max(1, Number(cell.getAttribute?.('colspan')) || 1), 0);
+    .reduce((sum, cell) => sum + (cell.taken ?? 0) + span(cell, 'colspan'), 0);
   const tableOf = node => { for (let p = node.parentNode; p; p = p.parentNode) if (p.nodeName === 'TABLE') return p; };
   // Places that a cell from a row above reaches into, for each cell of the table.
   const before = node => {
@@ -314,15 +316,14 @@ function wordTables(converter) {
       const next = () => { let taken = 0; while (open[column] > 0) { open[column++]--; taken++; } return taken; };
       for (const cell of Array.from(row.childNodes).filter(cell => /^T[DH]$/.test(cell.nodeName))) {
         cell.taken = next();
-        for (let k = Number(cell.getAttribute('colspan')) || 1; k > 0; k--) open[column++] = (Number(cell.getAttribute('rowspan')) || 1) - 1;
+        for (let k = span(cell, 'colspan'); k > 0; k--) open[column++] = (Number(cell.getAttribute('rowspan')) || 1) - 1;
       }
       while (column < open.length) open[column++]--;
     }
   };
   converter.addRule('word-cell', { filter: ['th', 'td'], replacement: (content, node) => {
-    const span = Math.max(1, Number(node.getAttribute('colspan')) || 1);
     if (node.taken === undefined) before(node);
-    return `${' |'.repeat(node.taken)} ${cellText(content, node)} |${' |'.repeat(span - 1)}`;
+    return `${' |'.repeat(node.taken)} ${cellText(content, node)} |${' |'.repeat(span(node, 'colspan') - 1)}`;
   } });
   converter.addRule('word-row', { filter: 'tr', replacement: (content, node) => {
     const table = tableOf(node);
@@ -343,6 +344,11 @@ function wordTables(converter) {
  * has an outline level. Mammoth knows only the built-in heading styles.
  */
 async function outlineStyles(buffer) {
+  // A style sheet that cannot be read costs only these headings: Mammoth reads the text without it.
+  try { return await readOutlineStyles(buffer); } catch { return []; }
+}
+
+async function readOutlineStyles(buffer) {
   const [{ openZip }, { elements, xml }] = await Promise.all([import('./archive.mjs'), import('./office.mjs')]);
   const zip = await openZip(buffer, 'Word');
   if (!zip.has('word/styles.xml')) return [];
@@ -364,16 +370,19 @@ export const segmentChunks = (source, segments) => segments.flatMap(segment => c
     ...(Number.isFinite(segment.confidence) && { confidence: Math.round(segment.confidence) }) })));
 
 /**
- * The index of a sheet's row of column headings: the first row of text cells that is about as wide as the rows after
- * it, among the first 20. Sheets often start with a title or a few lines about the report. 0 when none stands out.
+ * The index of a sheet's row of column headings. Sheets often start with a title or a few lines about the report: the
+ * first row about as wide as the rows after it, among the first 20, names the columns if it holds only text and no row
+ * before it can be one with empty cells. Otherwise 0, the first row.
  */
 export function headingRow(rows) {
   const filled = cells => cells.filter(cell => String(cell.raw ?? '').trim());
-  const at = rows.slice(0, 20).findIndex((cells, i) => {
+  const text = cell => typeof cell.raw === 'string' && !cell.formula;
+  for (const [i, cells] of rows.slice(0, 20).entries()) {
     const after = rows.slice(i + 1, i + 31).map(row => filled(row).length).sort((a, b) => a - b), own = filled(cells);
-    return after.length && own.length > 1 && own.length >= after[after.length >> 1] * 0.6 && own.every(cell => typeof cell.raw === 'string' && !cell.formula);
-  });
-  return Math.max(0, at);
+    if (after.length && own.length > 1 && own.length >= after[after.length >> 1] * 0.6) return own.every(text) ? i : 0;
+    if (own.filter(text).length > 1) return 0;
+  }
+  return 0;
 }
 
 export async function convert(source, buffer, extraction) {
@@ -428,11 +437,15 @@ async function convertFile(source, buffer, extraction) {
     for (const { number, name, bytes } of files) {
       try {
         const inside = await convertFile(name, bytes, extraction), at = item => ({ ...item, location: `attachment:${number}:${item.location}` });
-        message.chunks.push(...inside.chunks.map(chunk => ({ ...at(chunk), source, heading: [name.replace(/\s+/g, ' '), chunk.heading].filter(Boolean).join(' > ') })));
-        message.records.push(...(inside.records ?? inside.chunks.flatMap(textRecords)).map(at));
+        for (const chunk of inside.chunks) message.chunks.push({ ...at(chunk), source, heading: [name.replace(/\s+/g, ' '), chunk.heading].filter(Boolean).join(' > ') });
+        for (const record of inside.records ?? inside.chunks.flatMap(textRecords)) message.records.push(at(record));
         message.warnings.push(...inside.warnings.map(warning => `${name}: ${warning}`));
         if (inside.unextracted) message.unextracted = true;
-      } catch (error) { message.unextracted = true; message.warnings.unshift(`${name}: not extracted; ${error.message}`); }
+      } catch (error) {
+        // A full disk or a missing package is no fault of this file; a missing converter is, until build finds it.
+        if (!documentError(name, error) && error.code !== MISSING_CONVERTER) throw error;
+        message.unextracted = true; message.warnings.unshift(`${name}: not extracted; ${error.message}`);
+      }
     }
     return message;
   }
@@ -572,7 +585,7 @@ async function convertFile(source, buffer, extraction) {
         const notes = (cell.c ?? []).map(({ a, t }) => a && !t.startsWith(a) ? `${a}: ${t}` : t).filter(note => note?.trim());
         if (value === undefined && !notes.length) continue;
         const cells = rows.get(row) ?? [];
-        cells.push({ coordinate: address, column: XLSX.utils.decode_cell(address).c, raw, value: display,
+        cells.push({ coordinate: address, column: XLSX.utils.decode_cell(address).c, raw, value: display, empty: value === undefined,
           ...(cell.f && { formula: cell.f, cached: raw }), text: `${address}=${JSON.stringify(typeof value === 'string' ? spaced(value) : value ?? '')}${cell.z && cell.z !== 'General' ? ` [${cell.z}]` : ''}${display !== null && display !== String(raw) ? ` display=${JSON.stringify(display)}` : ''}${notes.map(note => ` comment=${JSON.stringify(spaced(note))}`).join('')}` });
         rows.set(row, cells);
       }
@@ -587,7 +600,11 @@ async function convertFile(source, buffer, extraction) {
         if (!group.length) return;
         chunks.push({ source, location: `${name}!rows:${group[0][0]}-${group.at(-1)[0]}`, heading: `${name}${workbook.Workbook?.Sheets?.find(s => s.name === name)?.Hidden ? ' (hidden)' : ''}`,
           text: `${group[0][0] <= headed ? '' : `context: ${header}\n`}${group.map(([, line]) => line).join('\n')}` });
-        for (const [row] of group) sheetRows.push({ row, location: chunks.at(-1).location, cells: rows.get(row).map(({ text, ...cell }) => cell) });
+        for (const [row] of group) {
+          // A cell with nothing but a comment is no value.
+          const cells = rows.get(row).filter(cell => !cell.empty).map(({ text, empty, ...cell }) => cell);
+          if (cells.length) sheetRows.push({ row, location: chunks.at(-1).location, cells });
+        }
         group = []; length = 0;
       };
       for (const [row, cells] of entries) {
@@ -597,8 +614,8 @@ async function convertFile(source, buffer, extraction) {
       }
       flush();
       // What stands above the headings has no name; the headings belong to the rows below them.
-      records.push(...sheetRows.slice(0, heads).map(({ row, location, cells }) => ({ sheet: name, row, location, fields: cells.map(cell => ({ ...cell, label: '' })) })),
-        ...tableRecords(name, sheetRows.slice(heads), sheet['!merges']));
+      for (const record of [...sheetRows.slice(0, heads).map(({ row, location, cells }) => ({ sheet: name, row, location, fields: cells.map(cell => ({ ...cell, label: '' })) })),
+        ...tableRecords(name, sheetRows.slice(heads), sheet['!merges'])]) records.push(record);
     }
     const scans = segmentChunks(source, images.segments);
     chunks.push(...scans);

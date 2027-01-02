@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { convert, documentError, inventory } from '../plugin/skills/doktimoi/scripts/sources.mjs';
 import { openProject, reference } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { UNREADABLE_IMAGE, createExtraction, officeCandidates, unreadableImage } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
+import { picture } from '../plugin/skills/doktimoi/scripts/office.mjs';
 import { decide } from '../plugin/hooks/pretooluse.mjs';
 
 /** Creates a temporary folder holding `files` (name → string or Buffer) and opens it as a project. */
@@ -621,6 +622,10 @@ test('OpenDocument passages read back by reference; unreadable pictures and file
   await assert.rejects(project.read('deck.ppt'), /deck\.ppt: skipped: Legacy \.ppt requires LibreOffice/);
   await assert.rejects(project.read('pictures.xlsb'), /pictures\.xlsb: skipped: An \.xlsb with images requires LibreOffice/);
   await assert.rejects(project.sync({ verify: true, strict: true, paths: ['retention.odt'] }), /unextracted retention\.odt/);
+  // An attachment that waits for LibreOffice is tried again by build, like a file of its own.
+  const mail = await folder(t, { 'mail.eml': 'From: a@example.com\nSubject: Rules\nContent-Type: multipart/mixed; boundary="b"\n\n--b\nContent-Type: application/rtf; name="a.rtf"\nContent-Disposition: attachment; filename="a.rtf"\n\n{\\rtf1\\ansi X}\n--b--\n', 'a.md': 'Plain.' });
+  await mail.project.sync();
+  assert.equal((await mail.project.sync({ verify: true })).changed, 1);
 });
 
 test('RTF and legacy PPT convert through LibreOffice', {
@@ -820,6 +825,10 @@ test('the columns of a sheet take their names from the row of headings, not from
   // Without a row of headings the first row stays the context.
   const numbers = await convert('numbers.xlsx', await sheetFile(Array.from({ length: 300 }, (_, n) => [n, n + 1])));
   assert.match(numbers.chunks.at(-1).text, /^context: A1=0 \| B1=1\n/);
+  // Nor is a row of data that holds only text taken for the headings above it, which can hold years or leave cells empty.
+  const labels = async rows => (await convert('years.xlsx', await sheetFile(rows))).records.at(-1).fields.map(field => `${field.label}=${field.value}`);
+  assert.deepEqual(await labels([['Region', 2019, 2020], ['North', 5, 6], ['South', 'n/a', 'n/a'], ['West', 7, 8]]), ['Region=West', '2019=7', '2020=8']);
+  assert.deepEqual(await labels([['Name', 'City', null, null, null], ['Ann', 'Oulu', 'x', 'y', 'z'], ['Bob', 'Turku', 'x', 'y', 'z']]), ['Name=Bob', 'City=Turku', '=x', '=y', '=z']);
 });
 
 test('a comment follows its cell, and a date in the form of the computer shows its year first', async () => {
@@ -832,6 +841,8 @@ test('a comment follows its cell, and a date in the form of the computer shows i
   assert.match(text, /A2=46022 \[m\/d\/yy\] display="2025-12-31"/);
   assert.match(text, /B2=5 comment="Maija: Agreed by phone"/);
   assert.match(text, /C2="" comment="Maija: Still open"/);
+  const { records } = await convert('note.xlsx', await sheetFile([['Name', 'Ann'], ['City', 'Oulu']], sheet => { sheet.C2 = { t: 'z', c: [{ a: 'Z', t: 'ask' }] }; sheet['!ref'] = 'A1:C2'; }));
+  assert.ok(records.every(record => record.fields.length === 2), 'a comment alone is no value');
 });
 
 test('Word: ticked boxes, cells merged over rows and headings in a style of the template', async () => {
@@ -851,6 +862,11 @@ test('Word: ticked boxes, cells merged over rows and headings in a style of the 
   assert.match(text, /^\[x\] +Yes +\[ \] +No$/m);
   assert.match(text, /^\| North \| 2025 \| 10 \|\n\| \| 2026 \| 20 \|$/m);
   assert.match(text, /^Long text/m);
+  // A style sheet that cannot be read costs the headings, not the file; a cell over millions of columns costs no time.
+  const broken = await zipFile({ '[Content_Types].xml': '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+    '_rels/.rels': relations(['rId1', 'officeDocument', 'word/document.xml']), 'word/styles.xml': `<!DOCTYPE x><w:styles ${w}/>`,
+    'word/document.xml': `<w:document ${w}><w:body><w:tbl><w:tr>${cell('Wide', '<w:gridSpan w:val="300000000"/>')}${cell('End')}</w:tr></w:tbl></w:body></w:document>` });
+  assert.match(joined(await convert('broken.docx', broken)), /^\| Wide \|[ |]+\| End \|/);
 });
 
 test('a CSV file with a title and uneven rows is read under its own headings', async () => {
@@ -859,6 +875,10 @@ test('a CSV file with a title and uneven rows is read under its own headings', a
     [['Permit', 'Fishing'], ['Fee', '12,50'], ['Note', '']], [['Permit', 'Hunting'], ['Fee', '40,00'], ['Note', 'from 1,5 km'], ['', 'extra']], [['Permit', 'Boat'], ['Fee', '7']]]);
   assert.match(joined(result), /Fees, draft/);
   assert.deepEqual(result.warnings, ['CSV: rows of uneven length, the first ends at line 5; values beyond the columns have no name.']);
+  const first = async text => (await convert('a.csv', Buffer.from(text))).records[0].fields.map(field => `${field.label}=${field.value}`);
+  assert.deepEqual(await first('Sales, 2024\nRegion,Jan,Feb\nNorth,1,2\nSouth,3,4\n'), ['Region=North', 'Jan=1', 'Feb=2']);
+  assert.deepEqual(await first('Country,Capitals;notes,Pop\nFI,Helsinki;x,5\n'), ['Country=FI', 'Capitals;notes=Helsinki;x', 'Pop=5']);
+  assert.deepEqual(await first('a,b,c\n1,2,3,\n4,5,6,\n'), ['a=1', 'b=2', 'c=3', '=']);
 });
 
 test('an HTML table whose first row names its columns is a pipe table', async () => {
@@ -866,6 +886,9 @@ test('an HTML table whose first row names its columns is a pipe table', async ()
   assert.equal(await table('<tr><th>Permit</th><th>Fee</th></tr><tr><td>Fishing | boat</td><td>12</td></tr><tr><th>Hunting</th><td></td></tr>'),
     '| Permit | Fee |\n| --- | --- |\n| Fishing \\| boat | 12 |\n| Hunting |  |');
   assert.match(await table('<tr><th>Permit</th><th>Fee</th></tr><tr><td colspan="2">None</td></tr>'), /cell\(colspan=2\)="None"/);
+  const start = performance.now();
+  await table('<tr><th>A</th><th>B</th></tr>' + '<tr><td>1</td><td>2</td></tr>'.repeat(3000));
+  assert.ok(performance.now() - start < 10_000, 'the time does not grow with the square of the rows');
 });
 
 test('e-mail attachments of a known kind are read like files, also those of a forwarded message', async () => {
@@ -882,15 +905,30 @@ test('e-mail attachments of a known kind are read like files, also those of a fo
   assert.equal(result.unextracted, true);
 });
 
+test('an attached table keeps its column names, a file shown inline is read, and a fault of the computer is not put on the mail', async () => {
+  const mail = (...parts) => Buffer.from(crlf(`From: a@example.com\nSubject: Fees\nContent-Type: multipart/mixed; boundary="out"\n\n${parts.map(([head, body]) => `--out\n${head}\n\n${body}\n`).join('')}--out--\n`), 'latin1');
+  const result = await convert('mail.eml', mail(['Content-Type: text/csv; charset=iso-8859-1\nContent-Disposition: attachment; filename="fees.csv"', 'Määrä,Fee\nkaksi,12'],
+    ['Content-Type: application/json; name="a.json"\nContent-Disposition: inline; filename="a.json"', '{"limit": 7}']));
+  assert.ok(result.records.some(record => record.location === 'attachment:1:csv-lines:1-2' && record.fields[0].label === 'Määrä'));
+  assert.ok(result.chunks.some(chunk => chunk.location.startsWith('attachment:2:') && chunk.text.includes('"limit"')));
+  const many = await convert('mail.eml', mail(['Content-Type: text/csv\nContent-Disposition: attachment; filename="many.csv"', 'n,m\n' + '1,2\n'.repeat(150_000)]));
+  assert.equal(many.unextracted, undefined);
+  assert.equal(many.records.filter(record => record.location.startsWith('attachment:1:')).length, 150_000);
+  const full = { ...ocrStub, ocr: async () => { throw Object.assign(new Error('no space left on device'), { code: 'ENOSPC' }); } };
+  await assert.rejects(convert('mail.eml', mail(['Content-Type: application/octet-stream\nContent-Disposition: attachment; filename="a.jpg"', 'x']), full), /no space left/);
+});
+
 test('the texts of SmartArt and the comments of a slide follow the slide', async () => {
   const ns = 'xmlns:p="p" xmlns:a="a" xmlns:dgm="d" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"', words = text => `<a:p><a:r><a:t>${text}</a:t></a:r></a:p>`;
   const result = await convert('plan.pptx', await zipFile({
     'ppt/presentation.xml': `<p:presentation ${ns}><p:sldIdLst><p:sldId id="256" r:id="rId1"/></p:sldIdLst></p:presentation>`, 'ppt/_rels/presentation.xml.rels': relations(['rId1', 'slide', 'slides/slide1.xml']),
     'ppt/slides/slide1.xml': `<p:sld ${ns}>${words('The plan')}</p:sld>`,
-    'ppt/slides/_rels/slide1.xml.rels': relations(['rId1', 'diagramData', '../diagrams/data1.xml'], ['rId2', 'comments', '../comments/comment1.xml'], ['rId3', 'comments', '../comments/new.xml']),
+    'ppt/slides/_rels/slide1.xml.rels': relations(['rId1', 'diagramData', '../diagrams/data1.xml'], ['rId2', 'comments', '../comments/comment1.xml'], ['rId3', 'comments', '../comments/new.xml'], ['rId4', 'comments', '../comments/broken.xml']),
     'ppt/diagrams/data1.xml': `<dgm:dataModel ${ns}><dgm:ptLst><dgm:pt>${words('Apply')}</dgm:pt><dgm:pt/><dgm:pt>${words('Pay')}</dgm:pt></dgm:ptLst></dgm:dataModel>`,
-    'ppt/comments/comment1.xml': `<p:cmLst ${ns}><p:cm><p:text>Check the fee</p:text></p:cm></p:cmLst>`, 'ppt/comments/new.xml': `<p:cmLst ${ns}><p:cm><p:txBody>${words('Ask Maija')}</p:txBody></p:cm></p:cmLst>` }));
-  assert.deepEqual(result.chunks.map(chunk => [chunk.heading, chunk.text]), [['Slide 1', 'The plan'], ['Slide 1 SmartArt', '- Apply\n- Pay'], ['Slide 1 comments', '- Check the fee'], ['Slide 1 comments', '- Ask Maija']]);
+    'ppt/comments/comment1.xml': `<p:cmLst ${ns}><p:cm><p:text>Check\n# the fee</p:text></p:cm></p:cmLst>`, 'ppt/comments/broken.xml': '<p:cmLst', 'ppt/comments/new.xml': `<p:cmLst ${ns}><p:cm><p:txBody>${words('Ask Maija')}</p:txBody></p:cm></p:cmLst>` }));
+  assert.deepEqual(result.chunks.map(chunk => [chunk.heading, chunk.text]), [['Slide 1', 'The plan'], ['Slide 1 SmartArt', '- Apply\n- Pay'], ['Slide 1 comments', '- Check # the fee'], ['Slide 1 comments', '- Ask Maija']]);
+  assert.match(result.warnings[0], /^Slide 1 comments not extracted \(ppt\/comments\/broken\.xml\); /);
+  assert.equal(result.unextracted, true);
 });
 
 test('pictures in an EPUB book go to recognition once, and one that is gone is reported', async () => {
@@ -899,5 +937,8 @@ test('pictures in an EPUB book go to recognition once, and one that is gone is r
   const pictures = result.chunks.filter(chunk => chunk.location.includes(':image:'));
   assert.deepEqual(pictures.map(chunk => [chunk.location, chunk.heading, chunk.text]), [['chapter:2:image:1:ocr-lines:1-1', 'chapter:2 image 1 OCR (confidence 88) in Appendix A', 'APPROVAL_CAP PICTURE']]);
   assert.equal(result.warnings[1], 'Image not extracted: chapter:1:image:1 (OEBPS/img/chart.png); the image part is missing.');
+  const report = { warnings: [], skippedImages: [] };
+  assert.deepEqual(await picture({ has: () => true, read: async () => { throw new Error('size mismatch'); } }, 'a.png', { location: 'chapter:1', number: 1 }, ocrStub, report), []);
+  assert.deepEqual(report.skippedImages, ['Image not extracted: chapter:1:image:1 (a.png); size mismatch.'], 'a damaged picture costs itself alone');
   assert.equal(result.unextracted, true);
 });

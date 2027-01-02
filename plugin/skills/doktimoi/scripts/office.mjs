@@ -139,7 +139,8 @@ export async function picture(pkg, part, { location, cell = '', number, missing 
     // Real files reference pictures the decoder cannot read (EMF, WMF, TIFF, corrupt data) and parts that are gone.
     if (!part) throw unreadableImage(missing);
     if (!pkg.has(part)) throw unreadableImage('the image part is missing');
-    result = await extraction.ocr(await pkg.read(part));
+    const bytes = await pkg.read(part).catch(error => { throw unreadableImage(error.message, error); });
+    result = await extraction.ocr(bytes);
   } catch (error) {
     if (error.code !== UNREADABLE_IMAGE) throw error;
     skippedImages.push(`Image not extracted: ${location}${cell}:image:${number}${part ? ` (${part})` : ''}; ${error.message}.`);
@@ -166,9 +167,12 @@ export async function powerpoint(buffer, extraction) {
     segments.push(...await images(pkg, slideDoc, rel.path, location, extraction, report, hidden));
     for (const [id, part] of await pkg.relationships(rel.path)) {
       if (part.external || !/\/(?:diagramData|comments)$/.test(part.type) || !pkg.has(part.path)) continue;
-      const smart = part.type.endsWith('/diagramData'), list = elements(await pkg.document(part.path), smart ? 'pt' : 'cm');
-      const lines = list.map(node => elements(node, 'text')[0]?.textContent ?? elements(node, 'p').map(paragraph).join(' ')).filter(line => line.trim());
-      if (lines.length) segments.push({ text: lines.map(line => `- ${line}`).join('\n'), location: `${location}:${smart ? 'diagram' : 'comments'}:${id}:extracted-lines`, heading: `Slide ${index + 1} ${smart ? 'SmartArt' : 'comments'}${hidden}` });
+      const smart = part.type.endsWith('/diagramData'), name = `Slide ${index + 1} ${smart ? 'SmartArt' : 'comments'}`;
+      let list;
+      try { list = elements(await pkg.document(part.path), smart ? 'pt' : 'cm'); }
+      catch (error) { report.skippedImages.push(`${name} not extracted (${part.path}); ${error.message}.`); continue; }
+      const lines = list.map(node => (elements(node, 'text')[0]?.textContent ?? elements(node, 'p').map(paragraph).join(' ')).replace(/\s*\n\s*/g, ' ')).filter(line => line.trim());
+      if (lines.length) segments.push({ text: lines.map(line => `- ${line}`).join('\n'), location: `${location}:${smart ? 'diagram' : 'comments'}:${id}:extracted-lines`, heading: `${name}${hidden}` });
     }
     for (const note of (await pkg.relationships(rel.path)).values()) {
       if (note.type.endsWith('/notesSlide') && !note.external) {

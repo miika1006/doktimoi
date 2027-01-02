@@ -7,6 +7,13 @@ const decode = buffer => utf8(buffer).replace(/\r\n/g, '\n');
 
 const fields = record => record.map((value, i) => `${i + 1}=${JSON.stringify(value)}`).join(' | ');
 
+/** The most common number of values in a row, for rows with more than one, and how many rows have it. */
+function usualWidth(rows) {
+  const widths = new Map();
+  for (const row of rows) if (row.length > 1) widths.set(row.length, (widths.get(row.length) ?? 0) + 1);
+  return [...widths].sort((a, b) => b[1] - a[1])[0] ?? [1, 0];
+}
+
 export function csv(source, buffer) {
   const tsv = source.toLowerCase().endsWith('.tsv');
   let text = decode(buffer), offset = 0;
@@ -15,24 +22,23 @@ export function csv(source, buffer) {
   // Probe complete records with a real CSV parser so quoted separators/newlines do not count.
   let delimiter = tsv ? '\t' : directive?.[1];
   if (!delimiter) {
-    // A title line above the table says nothing about the separator: the one that cuts most rows into the same number of columns wins.
-    // On a tie the comma loses, because it is also a decimal sign.
+    // A title line above the table says nothing about the separator: the one that cuts most rows into the same number of values wins,
+    // on a tie the one with more values, and then the comma loses, because it is also a decimal sign.
     const candidates = [';', '\t', '|', ','].map(value => {
-      const width = to => {
-        const widths = new Map();
-        for (const row of parse(text, { delimiter: value, bom: true, relax_quotes: true, to, skip_empty_lines: true, relax_column_count: true })) if (row.length > 1) widths.set(row.length, (widths.get(row.length) ?? 0) + 1);
-        return Math.max(0, ...widths.values());
-      };
+      const usual = to => usualWidth(parse(text, { delimiter: value, bom: true, relax_quotes: true, to, skip_empty_lines: true, relax_column_count: true }));
       // An open quote among these rows fails the probe: the first row decides, and the whole file is then refused with its line.
-      try { return { value, width: width(50) }; } catch { try { return { value, width: width(1) }; } catch { return { value, width: 0 }; } }
+      try { return { value, usual: usual(50) }; } catch { try { return { value, usual: usual(1) }; } catch { return { value, usual: [1, 0] }; } }
     });
-    delimiter = candidates.sort((a, b) => b.width - a.width)[0].value;
+    delimiter = candidates.sort((a, b) => b.usual[1] - a.usual[1] || b.usual[0] - a.usual[0])[0].value;
   }
   const records = parse(text, { delimiter, quote: tsv ? false : '"', bom: true, relax_quotes: true, info: true, skip_empty_lines: true, cast: false, relax_column_count: true });
   const chunks = [], rows = [];
   let headerLocation;
-  // A title line has one value; the first row with more names the columns.
-  const heads = Math.max(0, records.findIndex(({ record }) => record.length > 1)), names = records[heads]?.record ?? [];
+  // A title line has fewer values than most rows; the first row with as many names the columns. A separator at the end of every row makes no column.
+  let [columns] = usualWidth(records.map(({ record }) => record));
+  const usual = records.filter(({ record }) => record.length === columns);
+  while (columns > 2 && usual.every(({ record }) => !record[columns - 1].trim())) columns--;
+  const heads = Math.max(0, records.findIndex(({ record }) => record.length >= columns)), names = records[heads]?.record ?? [];
   const header = fields(names), uneven = records.find(({ record }, index) => index > heads && record.length !== names.length);
   let group = [], first = 1 + offset, previous = offset, size = 0;
   function flush(last) {

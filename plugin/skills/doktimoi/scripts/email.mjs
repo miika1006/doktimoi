@@ -196,19 +196,20 @@ function renderMessage(message, state, depth = 0) {
         return;
       }
     }
-    const textual = /^text\/(?:plain|markdown|x-markdown|csv|tab-separated-values)$/.test(type.value);
+    const table = attached && /^text\/(?:csv|tab-separated-values)$/.test(type.value) && state.reads(name ?? '');
+    const textual = !table && /^text\/(?:plain|markdown|x-markdown|csv|tab-separated-values)$/.test(type.value);
     if (textual || (type.value === 'text/html' && !attached)) {
       let text = decodeText(bytes, type.params.charset, state.notes);
       if (type.value === 'text/html') { text = html(Buffer.from(text), { title: false }).text; state.html = true; }
       texts.push(attached ? `---------- Attachment ${name ?? 'text'} (${type.value}) ----------\n${text}` : text);
       return;
     }
-    const inline = disposition.value === 'inline' || (!attached && header(part, 'content-id') !== undefined && type.value.startsWith('image/'));
+    const inline = type.value.startsWith('image/') && (disposition.value === 'inline' || (!attached && header(part, 'content-id') !== undefined));
     const id = header(part, 'content-id')?.replace(/^\s*<|>\s*$/g, '');
     state.listed++;
     attachments.push(`- ${name ?? id ?? '(unnamed)'} (${type.value || 'application/octet-stream'}, ${size(bytes.length)}${inline ? ', inline' : ''})`);
     if (inline) state.inline++;
-    else if (state.reads(name ?? '')) state.files.push({ number: state.listed, name, bytes });
+    else if (state.reads(name ?? '')) state.files.push({ number: state.listed, name, bytes: table ? Buffer.from(decodeText(bytes, type.params.charset, state.notes)) : bytes });
     else state.attachments++;
   }
   walk(message);

@@ -90,10 +90,15 @@ export function html(buffer, { title = true } = {}) {
   converter.addRule('table', { filter: 'table', replacement: content => `\n\n${content.trim().replace(/\n+/g, '\n')}\n\n` });
   // A table whose first row names its columns becomes a pipe table, as in Word files: a row found in the middle is
   // then shown under those names. Tables with merged cells keep the form above, which tells where they reach.
+  const heads = new WeakMap();
   const named = node => {
     for (; node && node.nodeName !== 'TABLE'; node = node.parentNode);
-    const first = node?.querySelector('tr');
-    return first && !node.querySelector('table, [rowspan], [colspan], pre') && first.children.length > 1 && Array.from(first.children).every(cell => cell.nodeName === 'TH') ? first : null;
+    if (!node) return null;
+    if (!heads.has(node)) {
+      const first = node.querySelector('tr');
+      heads.set(node, first?.children.length > 1 && Array.from(first.children).every(cell => cell.nodeName === 'TH') && !node.querySelector('table, [rowspan], [colspan], pre') ? first : null);
+    }
+    return heads.get(node);
   };
   converter.addRule('named-cell', { filter: node => /^T[DH]$/.test(node.nodeName) && named(node), replacement: content => ` ${content.trim().replace(/\s*\n+\s*/g, ' ').replace(/\|/g, '\\|')} |` });
   converter.addRule('named-row', { filter: node => node.nodeName === 'TR' && named(node), replacement: (content, node) => `\n|${content}${named(node) === node ? `\n|${' --- |'.repeat(node.children.length)}` : ''}\n` });
