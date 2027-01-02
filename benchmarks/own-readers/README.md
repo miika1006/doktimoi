@@ -51,15 +51,15 @@ folder changes ([workflow](../../.github/workflows/own-readers.yml)). On 2 Janua
 
 | System | Processor | Reading with two threads, today → own | Times as long | Most memory, MB |
 |---|---|---:|---:|---:|
-| Linux x64 | Xeon 8573C; EPYC 9V45; Xeon 8370C | 8.2 → 33.9; 6.8 → 31.4; 10.1 → 43.4 s | 4.2; 4.6; 4.3 | 642 → 791 |
-| Linux ARM | not named, three runs | 18.9 → 23.8; 19.3 → 35.9; 18.8 → 23.9 s | 1.3; 1.9; 1.3 | 630 → 802 |
-| Windows x64 | EPYC 7763; EPYC 9V74; EPYC 7763 | 18.2 → 47.8; 14.7 → 38.4; 17.7 → 47.9 s | 2.6; 2.6; 2.7 | 429 → 629 |
-| Windows ARM | Cobalt 200; Cobalt 100; Cobalt 100 | 20.2 → 23.7; 20.6 → 35.7; 21.1 → 36.5 s | 1.2; 1.7; 1.7 | 447 → 635 |
-| macOS ARM | Apple M1, virtual | 15.7 → 27.8 s | 1.8 | 1,031 → 1,064 |
-| macOS x64 | Core i7-8700B | 75.8 → 53.2 s | 0.7 | 728 → 659 |
+| Linux x64 | Xeon 8573C; EPYC 9V45; Xeon 8370C; EPYC 9V45 | 8.2 → 33.9; 6.8 → 31.4; 10.1 → 43.4; 9.1 → 45.2 s | 4.2; 4.6; 4.3; 5.0 | 642 → 791 |
+| Linux ARM | not named, four runs | 18.9 → 23.8; 19.3 → 35.9; 18.8 → 23.9; 18.8 → 23.8 s | 1.3; 1.9; 1.3; 1.3 | 630 → 802 |
+| Windows x64 | EPYC 7763; EPYC 9V74; EPYC 7763; Xeon 8573C | 18.2 → 47.8; 14.7 → 38.4; 17.7 → 47.9; 18.2 → 46.9 s | 2.6; 2.6; 2.7; 2.6 | 429 → 629 |
+| Windows ARM | Cobalt 200; Cobalt 100, three runs | 20.2 → 23.7; 20.6 → 35.7; 21.1 → 36.5; 21.4 → 36.3 s | 1.2; 1.7; 1.7; 1.7 | 447 → 635 |
+| macOS ARM | Apple M1, virtual, two runs | 15.7 → 27.8; 17.0 → 34.1 s | 1.8; 2.0 | 1,092 → 1,074 |
+| macOS x64 | Core i7-8700B, two runs | 75.8 → 53.2; 100.0 → 76.0 s | 0.7; 0.8 | 728 → 659 |
 
 On an Intel Mac today's library has no native version and runs as WebAssembly as well. In the first run three of the eight processes gave up on Windows x64: the
-lock counted every earlier wait as a refusal. The corrected lock held in all 12 rounds on the two Windows systems.
+lock counted every earlier wait as a refusal. The corrected lock held in every round since, on all six systems.
 
 On Linux x64, Node 22.16 and 26.0 gave the same as 24. Run the check once at a time in a checkout, because its processes count in one file.
 After a wanted change of a reader, `node check-systems.mjs --write` renews `systems.json`.

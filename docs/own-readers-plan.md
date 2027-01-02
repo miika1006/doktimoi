@@ -11,7 +11,7 @@ that is not built yet, the text names the check and what happens if it fails.
 - **Every library can go.** The trial readers read the test documents as well as today's libraries, and in many places better. They give the same results on Linux, Windows and macOS.
 - **Size on a user's computer: 168 MB on Linux, 192 MB on Windows and 205 MB on a Mac → 2.5 MB everywhere**, and the recognition models 23 → 11 MB. No npm and no setup step: the skill works as soon as the plugin is installed.
 - **More accurate:** whole table rows in PDFs, Finnish words divided at a line end, numbering, headers and comments in Word, charts and drawings, uneven CSV files, and old Word, PowerPoint and RTF files without LibreOffice.
-- **One thing gets slower:** reading a whole scanned page. In the trials it took 2.6 to 2.7 times as long on Windows x64, 1.8 times on a Mac with an Apple processor and 4.2 to 4.6 times on Linux x64 servers. It happens once, in the background. PDFs with pictures among their text
+- **One thing gets slower:** reading a whole scanned page. In the trials it took 2.6 to 2.7 times as long on Windows x64, 1.8 to 2 times on a Mac with an Apple processor and 4.2 to 5 times on Linux x64 servers. It happens once, in the background. PDFs with pictures among their text
   get faster, because only the pictures are read.
 - **The price is code:** some 12,000 to 16,000 short lines, about 0.5 MB, beside the 0.8 MB we maintain today.
 - Six steps. Each ends in a working version and can be the last one.
@@ -90,12 +90,12 @@ processes shared the lock 480 times, and both recognition engines read 8 pages w
 
 | System | The 400 results | Lock | Reading 8 pages with two threads, today → own | Times as long |
 | --- | --- | --- | ---: | ---: |
-| Linux x64, server processors | same | holds | 7–10 → 31–43 s | 4.2–4.6 |
+| Linux x64, server processors | same | holds | 7–10 → 31–45 s | 4.2–5.0 |
 | Linux ARM | same | holds | 19 → 24–36 s | 1.3–1.9 |
 | Windows x64 | same | holds | 15–18 → 38–48 s | 2.6–2.7 |
 | Windows ARM | same | holds | 20–21 → 24–37 s | 1.2–1.7 |
-| macOS, Apple processor | same | holds | 16 → 28 s | 1.8 |
-| macOS, Intel | same | holds | 76 → 53 s | **0.7** |
+| macOS, Apple processor | same | holds | 16–17 → 28–34 s | 1.8–2.0 |
+| macOS, Intel | same | holds | 76–100 → 53–76 s | **0.7–0.8** |
 
 The ratio depends mostly on today's library: it is fastest on Linux servers, whose processors have wide instructions that WebAssembly cannot use. It has no native version for Intel Macs, so there our engine is the faster one.
 
@@ -281,7 +281,7 @@ Out: onnxruntime-node, and with it npm.
 | Text on the page sets of `benchmarks/ocr/` | no set more than 0.2 points below 0.22.1, and every known fact found |
 | A whole scanned page | not slower than the trial engine on the same computer |
 | The 40 mixed pages of the trial, drawing and reading | not slower than 0.22.1. Calculated from the trial: 137 s against 178 s |
-| Memory while reading an ordinary scan | at most 1 GB, the limit that today's recognition was accepted with, or no more than 0.22.1 on the same computer. In the check today's took 0.4 to 1.03 GB and the trial 0.6 to 1.06 GB, both most on the Mac with an Apple processor |
+| Memory while reading an ordinary scan | at most 1 GB, the limit that today's recognition was accepted with, or no more than 0.22.1 on the same computer. In the check today's took 0.4 to 1.09 GB and the trial 0.6 to 1.07 GB, both most on the Mac with an Apple processor |
 
 *If it fails:* onnxruntime-node stays as the only package, 49.5 MB, and everything else of the plan stands.
 
