@@ -186,10 +186,15 @@ export function createExtraction(assetDir, ocrCache, start) {
         const page = await doc.getPage(number);
         const content = await page.getTextContent({ includeMarkedContent: true });
         // What people fill in is not part of the page's text: pdf.js gives it with the form's fields.
-        for (const { subtype, hidden, rect, fieldValue: value, checkBox, radioButton, exportValue, buttonValue } of await page.getAnnotations()) {
-          if (subtype !== 'Widget' || hidden) continue;
-          const str = checkBox || radioButton ? (value && value !== 'Off' && value === (exportValue ?? buttonValue) ? '[x]' : '[ ]') : [value].flat().filter(part => typeof part === 'string').join(', ');
-          if (str.trim()) content.items.push({ str, dir: 'ltr', transform: [10, 0, 0, 10, rect[0] + 2, rect[1] + 4], width: Math.min(rect[2] - rect[0], str.length * 5), height: 10, fontName: '', hasEOL: false, field: true });
+        for (const { subtype, hidden, password, rect: [left, low, right, high], fieldValue: value, options = [], checkBox, radioButton, exportValue, buttonValue } of await page.getAnnotations()) {
+          if (subtype !== 'Widget' || hidden || password) continue;
+          const shown = part => options.find(option => option.exportValue === part)?.displayValue ?? part;
+          const str = checkBox || radioButton ? (value && value !== 'Off' && value === (exportValue ?? buttonValue) ? '[x]' : '[ ]') : [value].flat().filter(part => typeof part === 'string').map(shown).join(', ');
+          if (!str.trim()) continue;
+          // On a turned page the text runs along another side of the field.
+          const [transform, length] = { 90: [[0, 10, -10, 0, right - 4, low + 2], high - low], 180: [[-10, 0, 0, -10, right - 2, high - 4], right - left],
+            270: [[0, -10, 10, 0, left + 4, high - 2], high - low] }[page.rotate] ?? [[10, 0, 0, 10, left + 2, low + 4], right - left];
+          content.items.push({ str, dir: 'ltr', transform, width: Math.min(length, str.length * 5), height: 10, fontName: '', hasEOL: false, field: true });
         }
         // Fonts reach commonObjs with the operator list; their names tell bold faces apart.
         const operations = await page.getOperatorList();
@@ -198,6 +203,7 @@ export function createExtraction(assetDir, ocrCache, start) {
         const linesOf = items => pageLines(tableItems(items, tree), ofFont(boldFont), ofFont(monospaced));
         const entry = { number, lines: linesOf(items) };
         pages.push(entry);
+        const printed = items.some(item => !item.field && !codes.has(item.fontName) && item.str?.trim());
         const readable = codes.size ? linesOf(items.filter(item => !codes.has(item.fontName))) : entry.lines, text = readable.map(line => line.text).join('\n');
         // A drawing on a large sheet, or a scan whose every pixel counts as a point, is drawn at less than 180 dpi.
         const wanted = page.getViewport({ scale: 2.5 });
@@ -207,28 +213,28 @@ export function createExtraction(assetDir, ocrCache, start) {
         const drawn = rows.some(row => !known.has(row.key));
         for (const row of rows) known.add(row.key);
         const hasImages = pictures.length > 0 || codes.size > 0 || drawn;
-        if (mode === 'always' || (mode === 'auto' && (hasImages || !text))) {
+        if (mode === 'always' || (mode === 'auto' && (hasImages || !printed))) {
           const surface = doc.canvasFactory.create(Math.ceil(viewport.width), Math.ceil(viewport.height));
           try {
             await page.render({ canvasContext: surface.context, viewport }).promise;
             const { canvas } = surface, [coded, plain] = [true, false].map(is => textBoxes(items.filter(item => codes.has(item.fontName) === is), viewport));
             // A page without text of its own is read whole.
-            const boxes = mode === 'auto' && text ? areas([...pictures, ...rows.map(row => row.box), ...coded], plain, canvas.width, canvas.height, viewport.scale) : undefined;
+            const boxes = mode === 'auto' && printed ? areas([...pictures, ...rows.map(row => row.box)], coded, plain, canvas.width, canvas.height, viewport.scale) : undefined;
             const result = await ocr(canvas.toBuffer('image/png'), boxes, canvas);
             entry.visual = result.visual;
             if (result.unavailable) {
-              if (!text) entry.ocr = { text: OCR_UNAVAILABLE, location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (unavailable)`, visual: result.visual };
+              if (!printed) entry.ocr = { text: OCR_UNAVAILABLE, location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (unavailable)`, visual: result.visual };
               warnings.push(`PDF page ${number}: OCR unavailable; ${result.unavailable}.`);
             } else {
               // Avoid repeating the native text layer when OCR sees the same lines.
               const extra = additionalOcrLines(result.text, text);
               entry.lines = readable;
-              if (extra || !text) entry.ocr = { text: extra || NO_TEXT,
+              if (extra || !printed) entry.ocr = { text: extra || NO_TEXT,
                 location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence };
-              if (extra || !text) warnings.push(`PDF page ${number}: OCR may misread text or miss ticks in boxes; check the page for critical facts.`);
+              if (extra || !printed) warnings.push(`PDF page ${number}: OCR may misread text or miss ticks in boxes; check the page for critical facts.`);
             }
           } finally { doc.canvasFactory.destroy(surface); }
-        } else if (hasImages || !text) {
+        } else if (hasImages || !printed) {
           warnings.push(`PDF page ${number}: visual content was not OCRed (DOKTIMOI_OCR=off).`);
         }
         page.cleanup();

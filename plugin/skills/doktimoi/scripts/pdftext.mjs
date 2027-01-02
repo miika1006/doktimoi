@@ -46,7 +46,7 @@ export function pageLines(items, isBold = () => false, isFixed = () => false) {
     const str = item.table ? item.str : fixed ? item.str.replace(/\s/g, ' ') : item.str.replace(/\s+/g, ' ');
     const width = Math.abs(item.width) || str.length * size * 0.5;
     const along = x * cos + y * sin;
-    const run = { str, size, along, end: along + width, perp: -x * sin + y * cos, bold: !item.table && isBold(item.fontName), order, table: item.table, ...(fixed && { unit: width / item.str.length }) };
+    const run = { str, size, along, end: along + width, perp: -x * sin + y * cos, bold: !item.table && isBold(item.fontName), order, table: item.table, rule: item.rule, ...(fixed && { unit: width / item.str.length }) };
     if (!groups.has(turn)) groups.set(turn, []);
     groups.get(turn).push(run);
   });
@@ -191,7 +191,8 @@ function finish(line, column) {
   // Spaces at the start of a line of code are drawn text in some files and an offset in others.
   const left = line.runs[0].along + (unit ? unit * (text.length - text.trimStart().length) : 0);
   const table = line.runs.find(run => run.table)?.table;
-  return { text: text.trim(), perp: line.perp, size, bold: chars > 0 && bold === chars, chars, cells, left, column, unit: table ? undefined : unit, table };
+  // With something else on the line, such as a second table, the line under the headings would not fit them.
+  return { text: text.trim() + (line.runs.length === 1 && line.runs[0].rule || ''), perp: line.perp, size, bold: chars > 0 && bold === chars, chars, cells, left, column, unit: table ? undefined : unit, table };
 }
 
 const normalize = text => text.toLowerCase().replace(/\d+/g, '#').replace(/\s+/g, ' ').trim();
@@ -273,7 +274,7 @@ export function documentText(pages) {
       const indented = !rows && indent > 0.7 * line.size && indent < 5 * line.size && prior.left - margin(prior.column) < 0.3 * prior.size;
       const breaks = prior?.table !== line.table ? true : line.table ? false : !prior || result.at(-1).code || (gap <= 0 && !continues) || wide || indented || Math.abs(prior.size - line.size) > 0.15 * body
         || heading !== result.at(-1).heading || heading && level(line) !== level(prior);
-      if (breaks) result.push({ heading, level: heading ? level(line) : 0, lines: [] });
+      if (breaks) result.push({ heading, level: heading ? level(line) : 0, lines: [], table: line.table });
       result.at(-1).lines.push(line.text);
     }
     for (const block of result) {
@@ -287,7 +288,7 @@ export function documentText(pages) {
   // Running headers and footers: a block of up to three lines first or last on a page, the same
   // (digits aside) on many pages.
   const counts = new Map();
-  const edges = page => [page[0], page.at(-1)].filter((block, k, list) => block && block.lines.length <= 3 && list.indexOf(block) === k);
+  const edges = page => [page[0], page.at(-1)].filter((block, k, list) => block && !block.table && block.lines.length <= 3 && list.indexOf(block) === k);
   if (pages.length >= 3) {
     blocks.forEach(page => {
       const keys = new Set(edges(page).flatMap(block => block.lines.map(normalize)));
@@ -318,7 +319,7 @@ export function documentText(pages) {
     for (const block of page) {
       if (block.code) continue;
       if (block.heading) { block.lines = [block.lines.join(' ')]; continue; }
-      if (block.lines[0]?.startsWith('| ')) {
+      if (block.table) {
         block.lines = block.lines.map(line => line.replace(/([\p{L}\p{N}]*\p{Ll})([-\u00ad\u2010])\v(\p{Ll}[\p{L}\p{N}]*)/gu, (_, left, mark, next) =>
           left + (keepsHyphen(left, mark, next) ? '-' : '') + next).replaceAll('\v', ' '));
         continue;
@@ -348,7 +349,7 @@ export function tableItems(items, tree) {
   for (const item of items) {
     if (item.type?.startsWith('beginMarkedContent')) open.push(item.id);
     else if (item.type === 'endMarkedContent') open.pop();
-    else { const id = open.findLast(Boolean); plain.push(item); if (id) parts.set(id, [...(parts.get(id) ?? []), item]); }
+    else { const id = open.findLast(Boolean); plain.push(item); if (id) parts.has(id) ? parts.get(id).push(item) : parts.set(id, [item]); }
   }
   const all = (node, role) => node.role === role ? [node] : (node.children ?? []).flatMap(child => all(child, role));
   const itemsOf = node => node.type === 'content' ? parts.get(node.id) ?? [] : (node.children ?? []).flatMap(itemsOf);
@@ -356,8 +357,10 @@ export function tableItems(items, tree) {
   // pdf.js gives no space between texts that the file draws apart.
   const apart = ({ transform: a, width, height }, next) => next && (Math.abs(next.transform[5] - a[5]) > height / 2 || Math.abs(next.transform[4] - a[4] - width) > height / 5);
   for (const table of tree ? all(tree, 'Table') : []) {
-    const reach = [];
-    const rows = all(table, 'TR').map(row => {
+    const reach = [], lines = all(table, 'TR');
+    // A damaged file can claim a cell over millions of columns.
+    if (lines.some(row => row.children.some(cell => cell.colSpan > 1000))) continue;
+    const rows = lines.map(row => {
       const cells = [];
       // A merged cell leaves an empty one at every further place that it covers.
       const covered = () => { while (reach[cells.length] > 0) { reach[cells.length]--; cells.push({ head: false, items: [] }); } };
@@ -381,9 +384,9 @@ export function tableItems(items, tree) {
       const from = Math.min(...own.map(item => item.transform[4])), to = Math.max(...own.map(item => item.transform[4] + item.width)), top = own.reduce((a, b) => b.transform[5] > a.transform[5] ? b : a);
       // Rows of another width than the headings would stand under the wrong ones.
       const head = k === 0 && row.every(cell => cell.head || !cell.text) && rows.every(other => other.length === row.length);
-      const str = `| ${row.map(cell => cell.text).join(' | ')} |${head ? `\n|${' --- |'.repeat(row.length)}` : ''}`;
+      const str = `| ${row.map(cell => cell.text).join(' | ')} |`;
       for (const item of own) gone.set(item, null);
-      gone.set(own[0], { str, transform: [...top.transform.slice(0, 4), from, top.transform[5]], width: to - from, fontName: own[0].fontName, table });
+      gone.set(own[0], { str, transform: [...top.transform.slice(0, 4), from, top.transform[5]], width: to - from, fontName: own[0].fontName, table, rule: head ? `\n|${' --- |'.repeat(row.length)}` : '' });
     }
   }
   return plain.flatMap(item => gone.has(item) ? gone.get(item) ?? [] : item);
@@ -395,27 +398,29 @@ export function tableItems(items, tree) {
  * @param items text items @param operations the page's operator list @param showText pdf.js' number for drawing text
  */
 export function withHyphens(items, operations, showText) {
-  const runs = operations.argsArray.filter((_, k) => operations.fnArray[k] === showText)
-    .map(([glyphs]) => glyphs.map(glyph => glyph?.width > 0 ? glyph.unicode ?? '' : '').join('').normalize('NFKC'));
-  if (!runs.some(run => run.includes('\u00ad'))) return items;
-  const plain = text => text.replace(/[\s\u00ad]+/g, ''), drawn = runs.map(plain).join(''), places = new Map();
-  let start = 0;
-  for (const run of runs) {
-    for (const { index } of run.matchAll(/\u00ad/g)) {
-      const at = start + plain(run.slice(0, index)).length, [before, after] = [run[index - 1], run[index + 1]];
-      const apart = (!before || /\s/.test(before)) && /^\s?$/.test(after ?? '') && run.trim().length > 1;
+  const clean = letter => letter.normalize('NFKC').replace(/[\s\u00ad]+/g, '');
+  const signs = new Map();
+  let drawn = '', text = '';
+  for (const [k, args] of operations.argsArray.entries()) {
+    if (operations.fnArray[k] !== showText) continue;
+    const letters = [...args[0].map(glyph => glyph?.width > 0 ? glyph.unicode ?? '' : '').join('')];
+    for (const [n, letter] of letters.entries()) {
+      drawn += clean(letter);
+      if (letter !== '\u00ad') continue;
+      const [before, after] = [letters[n - 1], letters[n + 1]];
+      const apart = (!before || /\s/.test(before)) && /^\s?$/.test(after ?? '') && letters.join('').trim().length > 1;
       // A sign or a dash belongs to what follows, a hyphen to what it follows. The items around it can be on two lines.
-      places.set(`${drawn.slice(Math.max(0, at - 8), at)}|${drawn.slice(at, at + 4)}`, apart ? '- ' : after && !/[\p{L}\p{N}]/u.test(before ?? '') ? '-' : '');
+      signs.set(drawn.length, apart ? '- ' : after && !/[\p{L}\p{N}]/u.test(before ?? '') ? '-' : '');
     }
-    start += plain(run).length;
   }
-  const letters = items.map(item => [...item.str ?? '']), flat = letters.flatMap((list, k) => list.map((letter, at) => [letter, k, at])).filter(([letter]) => /\S/.test(letter));
-  const text = flat.map(([letter]) => letter).join('');
-  for (let n = 0; n <= flat.length; n++) {
-    const sign = places.get(`${text.slice(Math.max(0, n - 8), n)}|${text.slice(n, n + 4)}`);
-    if (sign === undefined) continue;
-    const [letter, k, at] = flat[sign && n < flat.length ? n : n - 1] ?? [];
-    if (letter) letters[k][at] = sign && n < flat.length ? sign + letters[k][at] : letters[k][at] + '-';
+  if (!signs.size) return items;
+  const letters = items.map(item => [...item.str ?? '']), places = [];
+  for (const [k, list] of letters.entries()) for (const [at, letter] of list.entries()) { for (const _ of clean(letter).split('')) places.push([k, at]); text += clean(letter); }
+  // shortcut: a page whose items do not have the drawn text in the drawn order stays as it is, upgrade when a real file has one (none of 267 pages did)
+  if (!drawn.startsWith(text)) return items;
+  for (const [n, sign] of signs) {
+    const before = sign && n < places.length, [k, at] = places[before ? n : n - 1] ?? [];
+    if (at !== undefined) letters[k][at] = before ? sign + letters[k][at] : letters[k][at] + '-';
   }
   return items.map((item, k) => item.str ? { ...item, str: letters[k].join('') } : item);
 }
