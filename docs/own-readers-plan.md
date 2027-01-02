@@ -156,7 +156,7 @@ Nothing changes for the user.
 
 ### 1. PDFs with today's pdf.js
 
-Ready as [`pdf/gains.patch`](../benchmarks/own-readers/pdf/gains.patch), in `pdftext.mjs` and `extraction.mjs`.
+Built in `pdftext.mjs` and `extraction.mjs`; [`pdf/gains.patch`](../benchmarks/own-readers/pdf/gains.patch) is the trial it began with.
 
 - **Minus signs and hyphens:** some programs write every hyphen as a soft hyphen, and pdf.js leaves those out of its text. The operator list of the page, which the skill fetches anyway, still has them, so they are put back at their place.
 - **Tables:** pdf.js gives the tags (`getStructTree`) and the text that belongs to them (`includeMarkedContent`). A tagged table becomes a Markdown table at its place on the page; everything else goes through `pageLines` as now. A merged cell leaves an empty cell for each further column or row that it
