@@ -121,8 +121,11 @@ const run = (...args) => {
   failed ||= r.status !== 0;
   return r.stdout ?? '';
 };
-const lock = run('text/compare-lock.mjs');
-failed ||= !/steps: 480 /.test(lock) || !/older version: ELOCKED/.test(lock) || !/sees this lock: ELOCKED/.test(lock);
+// Three times, because it is a matter of chance which processes meet.
+for (let n = 0; n < 3; n++) {
+  const lock = run('text/compare-lock.mjs');
+  failed ||= !/steps: 480 /.test(lock) || !/older version: ELOCKED/.test(lock) || !/sees this lock: ELOCKED/.test(lock);
+}
 if (process.argv.includes('--recognition')) {
   // The product fetches its models when it first reads.
   const { startRecognition } = await product('scripts/ocr.mjs');

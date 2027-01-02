@@ -1,16 +1,20 @@
 /** The index lock: a folder whose time is renewed, understood by earlier versions too. */
 import fs from 'node:fs/promises';
+/** Windows refuses a name for a moment while its folder is being removed, and answers the same without write access. */
+const REFUSES = process.platform === 'win32' ? 1000 : 0;
 export async function lock(dir, { stale = 60000, update = 5000, retries = 0, min = 100, max = 1000, onLost } = {}) {
+  let refused;
   for (let n = 0, wait = min; ; n++) {
     try {
       await fs.mkdir(dir);
       break;
     } catch (e) {
       if (!['EEXIST', 'EPERM', 'EACCES'].includes(e.code)) throw e;
-      const s = await fs.stat(dir).catch(x => (x.code === 'ENOENT' ? null : Promise.reject(x)));
+      const s = await fs.stat(dir).catch(x => (x.code === 'ENOENT' || (REFUSES && x.code === 'EPERM') ? null : Promise.reject(x)));
+      // Only refusals in a row count: many processes that take turns each meet one now and then.
+      if (e.code === 'EEXIST' || s) refused = undefined;
+      else if (performance.now() - (refused ??= performance.now()) >= REFUSES) throw e;
       if (!s) {
-        // Windows refuses a name for a moment while its folder is being removed; a folder without write access stays refused.
-        if (e.code !== 'EEXIST' && n >= 10) throw e;
         await new Promise(r => setTimeout(r, 10));
         continue;
       }
