@@ -311,6 +311,18 @@ What the test documents do not have gets small test files, made once with other 
 
 *Gate:* no unexplained word lost on the 1,305 test pages (21 in the trial, all explained), nor on the PDFs of pdf.js's own test folder, which holds the strange ones. Pages and recognition as in branch 9.
 
+## Last: every part better than its original
+
+The owner's task for the end, once the last library that is to go has gone. The gates of a branch ask that nothing gets worse. This asks for more: each part of our own that took the place of a library or of LibreOffice is examined in depth and made better than what it replaced.
+
+For each part, one at a time:
+
+1. **Read all of it** against the format's specification and the original's list of known faults, and look for what is missing, wrong, slow or unsafe.
+2. **Compare it with the original** on the test documents, on files that no reader was built with, and on the original's own test files. The original comes from npm for the comparison only.
+3. **Write down what better means before the work:** more of the document right, no kind of content that only the original reads, damaged files handled at least as well, and no more time or memory. What the skill does not use of a library is not counted.
+4. **Improve it** until that holds, in a branch of its own, under the same gates and review.
+5. **Record the result** part by part. Where the original stays better at something the skill needs, this says so, and the owner decides whether the library comes back.
+
 ## Gates of every branch
 
 Each branch is compared with the development branch as it was before it, and each release with 0.22.1, on the same machine.

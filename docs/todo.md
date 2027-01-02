@@ -46,9 +46,10 @@ short by the owner and are published; no more runs are needed.
 - ripgrep beside the index and [code mode](code-mode-plan.md) stay on the list for the next version.
 - Search by meaning gets one more, planned test: [plan](hybrid-plan.md). Its step 1, the recordings of GNO, can start.
 - `build`, `sync` and `status` in Codex's `$` list: [plan](codex-commands-plan.md), not started.
-- Readers of our own instead of the npm packages and LibreOffice, a branch for each library: [plan](own-readers-plan.md), not started.
-  Its group A brings the largest gains in accuracy with today's libraries, most of it ready as two patches. Working trial code for every
-  part is in [`benchmarks/own-readers/`](../benchmarks/own-readers/README.md).
+- Readers of our own instead of the npm packages and LibreOffice, a branch for each library: [plan](own-readers-plan.md), under way;
+  its status table says what is merged. Working trial code for every part is in [`benchmarks/own-readers/`](../benchmarks/own-readers/README.md).
+- Last of all, when the libraries are replaced: every part of our own that took the place of a library is examined in depth and made better than
+  the original: [how](own-readers-plan.md#last-every-part-better-than-its-original).
 
 ## Added passages
 
