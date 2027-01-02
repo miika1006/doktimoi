@@ -27,10 +27,10 @@ As of 2 January 2027. The owner has allowed the groundwork and group A, with mer
 
 | Branch | Done | Still to do before its merge |
 | --- | --- | --- |
-| `claude/readers-groundwork` | `compare-versions.mjs`, `ask-questions.mjs`, the folders `reader-formats` and `public-pdf` with their 40 + 10 questions, written by one agent and checked by another; the opened folders, the two keys | 0.22.1 measured with the 40 questions, all tests |
-| `claude/reader-gains-pdf` | code and tests; reviewed, its 7 findings corrected; every signed number and range as our own PDF reader finds it, in all files that lost them | words and numbers again after the corrections, search, questions, time, all tests |
-| `claude/reader-gains-office` | code and tests; reviewed, its 12 findings corrected; words and numbers: 239 of 5,300 files change, nothing real is lost, and 12 CSV files that failed are read | search, questions (they decide on its two rules on trial), time, all tests |
-| `claude/reader-places` (on top of `reader-gains-pdf`) | code and tests; reviewed, its 5 findings corrected | words and numbers, recognition, questions, time, all tests |
+| groundwork | merged on 2 January (`d4e2b4f`): `compare-versions.mjs`, `ask-questions.mjs`, the folders `reader-formats` and `public-pdf` with their 40 + 10 questions, the opened folders, the two keys | – |
+| `claude/reader-gains-pdf` | code, tests and review; signed numbers and ranges; questions: 5 answered as before, 16 readable instead of 13, none lost | words and numbers again after the last correction, search, time |
+| `claude/reader-gains-office` | code, tests and review; questions: 8 answered instead of 5, 23 readable instead of 13, none lost | words and numbers again after the last corrections, search (it decides on the two rules on trial), time |
+| `claude/reader-places` (on top of `reader-gains-pdf`) | code, tests and review | words and numbers, recognition, questions, search, time |
 
 They are merged in this order. Each raises `converterVersion` once.
 
