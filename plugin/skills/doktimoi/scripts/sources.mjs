@@ -353,7 +353,9 @@ async function readOutlineStyles(buffer) {
   const zip = await openZip(buffer, 'Word');
   if (!zip.has('word/styles.xml')) return [];
   const value = (node, name) => { const child = node && elements(node, name)[0]; return child?.getAttribute('w:val'); };
-  const styles = new Map(elements(xml((await zip.read('word/styles.xml')).toString('utf8')), 'style').filter(style => style.getAttribute('w:type') === 'paragraph').map(style => [style.getAttribute('w:styleId'), style]));
+  // Word's list of styles not in use and the looks of letters are most of the file, and parsing them most of the time.
+  const sheet = (await zip.read('word/styles.xml')).toString('utf8').replace(/<w:(latentStyles|tblStylePr|rPr)(?:\s[^>]*[^>/])?>[^]*?<\/w:\1>/g, '');
+  const styles = new Map(elements(xml(sheet), 'style').filter(style => style.getAttribute('w:type') === 'paragraph').map(style => [style.getAttribute('w:styleId'), style]));
   const level = (id, depth = 0) => { const style = styles.get(id); return !style || depth > 20 ? undefined : value(style, 'outlineLvl') ?? level(value(style, 'basedOn'), depth + 1); };
   return [...styles].map(([id, style]) => [value(style, 'name'), Number(level(id) ?? 9)])
     .filter(([name, at]) => name && at < 6 && !/^(?:heading \d|title|subtitle)$/i.test(name));
@@ -503,7 +505,7 @@ async function convertFile(source, buffer, extraction) {
       includeEmbeddedStyleMap: false,
       // Word's built-in title styles are headings; comments are kept after the text, each marked
       // where it is anchored, since reviewers' remarks can qualify a passage.
-      transformDocument: document => codeParagraphs(mammoth.transforms.paragraph(plainWhenLong)(document)),
+      transformDocument: document => codeParagraphs(outline.size ? mammoth.transforms.paragraph(plainWhenLong)(document) : document),
       styleMap: [...outline].map(([name, at]) => `p[style-name='${name.replace(/[\\']/g, '\\$&')}'] => h${at + 1}:fresh`).concat("p[style-name='doktimoi code'] => pre:separator('\n')", "p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh", 'p.Title => h1:fresh', 'p.Subtitle => h2:fresh', 'comment-reference => sup'),
       convertImage: mammoth.images.imgElement(async image => {
         const entry = { number: images.length + 1 };
