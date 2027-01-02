@@ -53,7 +53,8 @@ export async function questionSets(names) {
   const add = async (name, file, folder) => {
     if (!existsSync(file) || names?.length && !names.includes(name)) return;
     const set = JSON.parse(await fs.readFile(file, 'utf8'));
-    if (folder && set.role !== 'heldout' || set.sealed) return;
+    if (folder && set.role !== 'heldout') return;
+    if (set.sealed) { console.error(`left out, still sealed: ${name}`); return; }
     const documents = folder ?? path.join(repo, set.location);
     const manifest = createHash('sha256').update(JSON.stringify(JSON.parse(await fs.readFile(path.join(documents, 'sources.json'), 'utf8')))).digest('hex');
     // Runs of several tasks used the Kubernetes documents, so a plan is known by its task as well.
@@ -89,6 +90,8 @@ export async function recordedRuns(folders, sets) {
     const ids = corpus.set.questions.map(q => q.id);
     for (const file of (await fs.readdir(folder)).filter(name => name.endsWith('.answer.md')).sort()) {
       const run = file.slice(0, -'.answer.md'.length);
+      // Some recordings stayed on the machine that made them.
+      if (!existsSync(path.join(folder, `${run}.events.jsonl`))) { console.error(`no recording: ${path.join(folder, run)}`); continue; }
       const text = await fs.readFile(path.join(folder, file), 'utf8'), parts = sections(text, ids);
       const prompt = await fs.readFile(path.join(folder, `${run}.prompt.txt`), 'utf8').catch(() => '');
       // Leaves out runs of another task on the same documents, such as a single question.
@@ -126,7 +129,8 @@ export async function openCorpus(corpus, { cli, work, vectors }) {
   }
   const [{ execute, openProject }, { proseRequest }] = await Promise.all([cli, path.join(path.dirname(cli), 'requests.mjs')].map(file => import(pathToFileURL(file).href)));
   const project = await openProject(root);
-  await project.sync({ verify: true, explicit: true });
+  // A version that cannot read one file answers from the others, as it does for a user.
+  await project.sync({ verify: true, explicit: true }).catch(error => { if (!/healthy sources published/.test(error.message)) throw error; });
   if (vectors) await project.embed();
   return {
     root, project, close: () => project.close(),

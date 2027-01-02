@@ -1,0 +1,1394 @@
+[
+ {
+  "local": "docs/csv/100387.csv",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/100.zip#100/100387.csv",
+  "sha256": "2f7b8021ff06d379de17e73e939f47b25bb3b83470eb8a9a2623174d9aceba93",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/csv/297800.csv",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/297.zip#297/297800.csv",
+  "sha256": "2a72e1bae5e0645cc21ab4aac752a5b8d1f44cbbebe46ca1f998b7c67c7d41e9",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/csv/465890.csv",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/465.zip#465/465890.csv",
+  "sha256": "58909d00bb97b981fc1633ddf44c5f674726446b90cb2eb364e5a398b23453aa",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/csv/468392.csv",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/468.zip#468/468392.csv",
+  "sha256": "260623c29e1d7a309731ae44e7af4e8eeb3a27a41329a1c4b14d3dd20876d8d3",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/csv/479920.csv",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/479.zip#479/479920.csv",
+  "sha256": "5b59617c4783b08bfbabe11303fb773e201924910d46d07293d89be9a1a5b143",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/csv/578048.csv",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/578.zip#578/578048.csv",
+  "sha256": "9f633d1b51fc8361120c49eb0f9fd3be1b97d548efa6c54e64af5ec93daa992c",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/csv/624088.csv",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/624.zip#624/624088.csv",
+  "sha256": "8bce1fbeec6b35ad8727b9695072bca1bc7392800d77a37343fea13c1bdcff47",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/csv/627776.csv",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/627.zip#627/627776.csv",
+  "sha256": "eb4b3f9abb2913966cba4e69198f7fa5d037b9289a9df85e13d96b0283b22248",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/csv/639345.csv",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/639.zip#639/639345.csv",
+  "sha256": "2bfbe83b3addea4f29db9075ba36aa9d87192aa8a0a3e69864907256cc52ee11",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/csv/639439.csv",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/639.zip#639/639439.csv",
+  "sha256": "9676161e24340e21ae81c9b96407243cda5b5a1757feb7527094cd152276da7e",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/csv/741634.csv",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/741.zip#741/741634.csv",
+  "sha256": "1b8f30970e086263b726786bffbd786cb48324852ecd7aea791dd65fc3f7e5de",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/csv/759630.csv",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/759.zip#759/759630.csv",
+  "sha256": "8c936c62bd92d595b8dca216fc7fa35e81d4adc5965662d1bd4988682f1c1780",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/csv/863574.csv",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/863.zip#863/863574.csv",
+  "sha256": "349a8f570b2bbe4e047c0f55dc38d8f6fca0ed94225205a9e152ec2c960740cb",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/csv/863690.csv",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/863.zip#863/863690.csv",
+  "sha256": "339434e6109c3075334458a7dc0e3507b0803816443d557ae9bc355e6e8835f8",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/doc/150911.doc",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/150.zip#150/150911.doc",
+  "sha256": "fea84761f35aa78fc8e6a3cedc36c416a733215261048e5249b3c3b0f0cf266c",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/doc/180301.doc",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/180.zip#180/180301.doc",
+  "sha256": "c12bb110e2647df0f64c6bbe790d3b5f97c28575a2b77e1e715234e40e26a1eb",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/doc/196411.doc",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/196.zip#196/196411.doc",
+  "sha256": "53c957f98af63d761c24506b734278e47911f32248670b120fb9e23871098364",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/doc/200338.doc",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/200.zip#200/200338.doc",
+  "sha256": "4ac45381d32cff815433d6dbe0a0bfbec41b17dbb35676f7233b81b042904ac7",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/doc/297302.doc",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/297.zip#297/297302.doc",
+  "sha256": "abadbc5321d51c88e7ef9607212dbc60542cb6f4235d3ec289b9617355d62e2d",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/doc/357206.doc",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/357.zip#357/357206.doc",
+  "sha256": "be3daf2ba6c4a6904b7096c92da71f37d4e802d8e689a404ec2b340a851d8342",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/doc/468939.doc",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/468.zip#468/468939.doc",
+  "sha256": "cc5a1620daedb993b47f8fdb344b90e721c931feb151ea4d18b958843fb9639a",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/doc/485472.doc",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/485.zip#485/485472.doc",
+  "sha256": "846ea0e006f0315b6d60bbba04cbb64eb5521c909503c471256cc12d19b648ff",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/doc/639178.doc",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/639.zip#639/639178.doc",
+  "sha256": "9b444bdc85bce23c6912cceb60f35edd8ce48f05a7087cd905d16109ab8c986f",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/doc/856131.doc",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/856.zip#856/856131.doc",
+  "sha256": "7f7c6ea64a68482bff1aeac9de11e56d5f90e200def3f415dba7ff6f19228c44",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/doc/856215.doc",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/856.zip#856/856215.doc",
+  "sha256": "f7bc07d21bd15d48a2b52a32efb39dea8e3dc2549dc469d7e0c5f57ce2e3aba8",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/doc/867885.doc",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/867.zip#867/867885.doc",
+  "sha256": "14193f583367f136abccbcf3c27e8f92b99124683fa88cd02d9aa772660569a0",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/404064.docx",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/404.zip#404/404064.docx",
+  "sha256": "a272b80f8071d71cda38d9ba01882c86d656db13a02961b23bd5383a63926265",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/635707.docx",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/635.zip#635/635707.docx",
+  "sha256": "2443be0274b29cc00ceba2c36193402546dc1b5fb878b4b452d40494ddfd69af",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/648893.docx",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/648.zip#648/648893.docx",
+  "sha256": "a505a7118cf339507b9368262d430d1cb849ee925ada31d362ce068ebbaa60b8",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/0139687.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/0000-0999/0139.zip#0139687.pdf",
+  "sha256": "04844db5619c3540a0c0ac96ee6a008397f3b650836ff245cd9554fc32df4a3f",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/0198438.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/0000-0999/0198.zip#0198438.pdf",
+  "sha256": "066ba9e4c93444ee51053720709ffd1c4b8117674023c799c49955832d12e667",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/1203673.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/1000-1999/1203.zip#1203673.pdf",
+  "sha256": "26d17f3929df6ad8ab33ac17529b994ca3b407dda384163db1cf1418062821f2",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/1385015.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/1000-1999/1385.zip#1385015.pdf",
+  "sha256": "2ca89f2e96a4b8ed1888315a459f5c81c9d0f80798fcb9b9d717fb39f4e93bec",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/1658463.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/1000-1999/1658.zip#1658463.pdf",
+  "sha256": "357da31cfc892a1847e3e336c3bd409b4e3eaaf2d3059360bf718aa9ce46d9d9",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/2543416.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/2000-2999/2543.zip#2543416.pdf",
+  "sha256": "52078180051df4d1774778a0eeff74716bd39bdd355c481f50c9e80f49f4286f",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/2726729.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/2000-2999/2726.zip#2726729.pdf",
+  "sha256": "57f223eb5caa771955c1cd0cb6702dbdd549638a7b9ac70f116f068857e5a22c",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/3521009.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/3000-3999/3521.zip#3521009.pdf",
+  "sha256": "71a00a20c9f0ae2d1447b3de5b2f5c4f950874c41993673606ee75208d01f564",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/3553142.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/3000-3999/3553.zip#3553142.pdf",
+  "sha256": "72a8de4d1e65c8289eb247e8c23b4ff61728e2bbc669370443f10290afe7bb87",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/5613488.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/5000-5999/5613.zip#5613488.pdf",
+  "sha256": "b528d6f7e6312feb5438597a5ebfe9ea5ff8cf9912e522d9b0ddcfab9fb39ef0",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/5716912.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/5000-5999/5716.zip#5716912.pdf",
+  "sha256": "b87e72ff0360111ffaaba41708948b7dd6bada86958e52c4e35d5e967c5c3dcc",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/7628010.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/7000-7999/7628.zip#7628010.pdf",
+  "sha256": "f631b05e777fb26f92683ba2ef117cf9c35c514d38c73076b939e3b47fc57c7d",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/Aikataulu-koululaiset-47-syksy-2021.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/1000-1999/1243.zip#1243729.pdf",
+  "sha256": "281d4561603f94002f35b8a9908e4311fc0e9696d0695a3a7efb80a6e49fa357",
+  "license": "not stated (public document in CC-MAIN-2021-31-PDF-UNTRUNCATED); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/kulukorvauslomake2020.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/1000-1999/1265.zip#1265372.pdf",
+  "sha256": "28cecdf7cdd9d93afb8dbe3613888696ce2da8d57dd1128453f06902d3944182",
+  "license": "not stated (public document in CC-MAIN-2021-31-PDF-UNTRUNCATED); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/9001_fin_20210616_QR.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/2000-2999/2527.zip#2527486.pdf",
+  "sha256": "518584dbb2e54580a6909d7025b6f00e3c8c399609b9d127d0d8eb125925f16e",
+  "license": "not stated (public document in CC-MAIN-2021-31-PDF-UNTRUNCATED); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/uudistalokysely2021-perustiedotjatalous.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/4000-4999/4993.zip#4993539.pdf",
+  "sha256": "a12175c8de415087c72ff231b0b733b4c8da21f0a883190f1ecb68632c1e28d5",
+  "license": "not stated (public document in CC-MAIN-2021-31-PDF-UNTRUNCATED); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/August-2021.2.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/5000-5999/5028.zip#5028432.pdf",
+  "sha256": "a24372a11c2df0aeff8ad53bed62f77b00bec5761a32af3636060e76a1542fa3",
+  "license": "not stated (public document in CC-MAIN-2021-31-PDF-UNTRUNCATED); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/2017_tehtavat_Sotkamo17.1AB-1.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/5000-5999/5116.zip#5116469.pdf",
+  "sha256": "a51c28e38cde5d1d5ee59c01c2209305112e71dc548ba8d4689061397f7eda6c",
+  "license": "not stated (public document in CC-MAIN-2021-31-PDF-UNTRUNCATED); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/Otaniemen-lukioon-hyvaksytyt-2021.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/5000-5999/5793.zip#5793336.pdf",
+  "sha256": "baf36c6b7f7e5b92dd7cdd25aee5dfb8f33759232ec890f3229f260f5466d5c9",
+  "license": "not stated (public document in CC-MAIN-2021-31-PDF-UNTRUNCATED); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/sealshield_silversurf_hiiri.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/5000-5999/5880.zip#5880140.pdf",
+  "sha256": "bdc0aa18fee139c7b7c8e06d4a406880fcda0738e424645afe255f34b7dc50c4",
+  "license": "not stated (public document in CC-MAIN-2021-31-PDF-UNTRUNCATED); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/Puukoti-Suomelan-tila-Huoneistopohjat-10072021.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/6000-6999/6100.zip#6100168.pdf",
+  "sha256": "c4d81a97ae9113790c7ad89c681887d098689f4618d801836518a366d2e91060",
+  "license": "not stated (public document in CC-MAIN-2021-31-PDF-UNTRUNCATED); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/Peruslukuja_rjestys-syksy-2021_v1.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/6000-6999/6271.zip#6271321.pdf",
+  "sha256": "ca602160b99edbe7909e8b5fe1c003765170da7139fe74e3b344f7bbe8afc7e3",
+  "license": "not stated (public document in CC-MAIN-2021-31-PDF-UNTRUNCATED); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/7730598.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/7000-7999/7730.zip#7730598.pdf",
+  "sha256": "f97b7d9cb0cbafa17762addcffd01ae40b3e21f57aec44de0fc958f1ccda9257",
+  "license": "not stated (public document in CC-MAIN-2021-31-PDF-UNTRUNCATED); not kept in this repository"
+ },
+ {
+  "local": "docs/html/100647.html",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/100.zip#100/100647.html",
+  "sha256": "d85efe6c6e22fd88d3a745d31e28b9e333a19c7578a810969f81c1540957ece1",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/html/150217.html",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/150.zip#150/150217.html",
+  "sha256": "85013ed9e21f5181ce1c5ec3c037048ddc4121230f395bb07b9695d8efc52d28",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/html/188168.html",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/188.zip#188/188168.html",
+  "sha256": "5a38a5465c24de94a3d4d3f97450025d444510ebbdd3bf7518763bcf33523b21",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/html/465260.html",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/465.zip#465/465260.html",
+  "sha256": "6f0f33814321637e1abb054816ba73e24b744a80dcbe12b1c4091417b2e837f1",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/html/477129.html",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/477.zip#477/477129.html",
+  "sha256": "9b34516405f78918a443ac60a27f60ab95e5aacb54e270e9a86bd492f2922240",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/html/595482.html",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/595.zip#595/595482.html",
+  "sha256": "f0ebd1e145ff374cc932d17fa894eac7c896091c1988aa8f8b4737ee03cb4791",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/html/595574.html",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/595.zip#595/595574.html",
+  "sha256": "a089a3fabae287fcb01c93d490b730cd2e33e5808c221f35bc6320315510a13d",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/html/639883.html",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/639.zip#639/639883.html",
+  "sha256": "6df76ba9271ddc1c498d3fcb22c3fed9b6051c91f265ce1ed19c4779d6c19175",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/196888.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/196.zip#196/196888.pdf",
+  "sha256": "7af8614002918925a6a38bd3e4906c64dab918a8f787fb49a5259ef82089b5ca",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/273822.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/273.zip#273/273822.pdf",
+  "sha256": "2fe588ffa442a8a5985eebfdd82bbe4666fd8e47266cf2f1db9355ee50d2b30a",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/287907.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/287.zip#287/287907.pdf",
+  "sha256": "dcd6343197543893c542d7c95aeec27f529b01d28b19abb8ac62bb7b1bbd3a26",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/359766.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/359.zip#359/359766.pdf",
+  "sha256": "01c7c50791e2b4c24525fc3903ef3bd40a922509f72221e1f73bcffada8f9a66",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/359854.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/359.zip#359/359854.pdf",
+  "sha256": "a2e99f4781b5fd3d55163613bb2c00e531e60165ee399af818d547ad3336a3a3",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/397449.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/397.zip#397/397449.pdf",
+  "sha256": "559296cd420f6626f539e6261a50cebfd3e9eebc26f590a22cb74da536696c42",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/508407.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/508.zip#508/508407.pdf",
+  "sha256": "27655222f878fdbedc38eaab2748be6298ccee4ee668dd9e14a4c3ed6d702885",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/508535.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/508.zip#508/508535.pdf",
+  "sha256": "994d78a25e094765b57cb41440eeb50b65183f68893a5b0082d33eefb4980621",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/595093.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/595.zip#595/595093.pdf",
+  "sha256": "bed14a1b4321d6c863abe0573310a3afba2333504728b7bbdb8fa190480f7d7b",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/741689.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/741.zip#741/741689.pdf",
+  "sha256": "33881f5fe8b1019812c455e71425a12203642a20ba4a03005799b56e92b19bdb",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/892038.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/892.zip#892/892038.pdf",
+  "sha256": "6e8cd818ee8f5ec9d4299bd301e6d5d44b458a613fcebe9fca506edf26a17cdd",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/892256.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/892.zip#892/892256.pdf",
+  "sha256": "3bea8fe5d5f88fb81184ffef3f0cd8665e42546f710df84e14021cf50f5ba56d",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/976611.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/976.zip#976/976611.pdf",
+  "sha256": "57066d3e1820c8d1be10f840f24f9de9cef97989683e18683acfead02cbcbb6c",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/ppt/100445.ppt",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/100.zip#100/100445.ppt",
+  "sha256": "9496a6969c06f5469aed1e3e780c3b4e8f17512c307831d5ff26ca002ebb48c7",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/ppt/150545.ppt",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/150.zip#150/150545.ppt",
+  "sha256": "8dc15e4420ad405b2b570dd86b5b34e541cbd9077326a55e1409ed92f44d1593",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/ppt/180563.ppt",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/180.zip#180/180563.ppt",
+  "sha256": "c6ae72129cce2283d9d85b40481895f05f14ccc0ef847dc7eea24f351b513e71",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/ppt/200374.ppt",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/200.zip#200/200374.ppt",
+  "sha256": "022d0ead101c39ae07bb1a464be78b37c0d27ec63a57fed30efa345037b37357",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/ppt/237776.ppt",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/237.zip#237/237776.ppt",
+  "sha256": "c42a24474bb15aec3694eaf511e0e7d9e62debcb277107c6d9ef210e1e39e8aa",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/ppt/357536.ppt",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/357.zip#357/357536.ppt",
+  "sha256": "dfd775ed09186bf459d825bec21df246b6827d32508ac59014b5cc06034c9bbf",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/ppt/684411.ppt",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/684.zip#684/684411.ppt",
+  "sha256": "5c332bd3587491097a0d1161cc0cf41762d7796f8308bedd8ce361290d3db367",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/ppt/759574.ppt",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/759.zip#759/759574.ppt",
+  "sha256": "c7b8828144fed3873a8e81936f79497de87047e54eab27bc28b5d79d42eb8640",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/ppt/812892.ppt",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/812.zip#812/812892.ppt",
+  "sha256": "13fa09ea6afbaba647b8488df633b3643b300e37af932d1dc74fc14a914b6b7f",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/ppt/827267.ppt",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/827.zip#827/827267.ppt",
+  "sha256": "690ae76306671ac59d27edbd72d36016c1de8a5b8f1a16e5c96bbfbde8956396",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/ppt/862014.ppt",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/862.zip#862/862014.ppt",
+  "sha256": "aa523d122072185e4822f42ffece0c4ffafceed7423e30ab5b3a2542afebae0c",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/ppt/896704.ppt",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/896.zip#896/896704.ppt",
+  "sha256": "369c25feec8a43a53c8e6f4618bb5c8203f432df885be130f141717adf6531dc",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/123233_charts.xlsx",
+  "url": "https://raw.githubusercontent.com/apache/poi/7ad0ba02c52eeb9581c1e869c3820780df3e3357/test-data/spreadsheet/123233_charts.xlsx",
+  "sha256": "47e9e8dea87494d17dbacce9aa3a9ec31cb2b26b288de05ca95c0a4622ca7f80",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/45545_Comment.pptx",
+  "url": "https://raw.githubusercontent.com/apache/poi/7ad0ba02c52eeb9581c1e869c3820780df3e3357/test-data/slideshow/45545_Comment.pptx",
+  "sha256": "0295a51f63150e3ee680154d07dab88062ba2306030b790561f85436f3ded7c8",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/WithThreeCharts.xlsx",
+  "url": "https://raw.githubusercontent.com/apache/poi/7ad0ba02c52eeb9581c1e869c3820780df3e3357/test-data/spreadsheet/WithThreeCharts.xlsx",
+  "sha256": "629b69bd250d9b4e173eb2088eb80b656b7748b0287cd7b0df0c2dc22c6af7b0",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/annotation-text-widget.pdf",
+  "url": "https://raw.githubusercontent.com/mozilla/pdf.js/b9c0951e2d3077092c032c47caa17a8227714a4c/test/pdfs/annotation-text-widget.pdf",
+  "sha256": "9f091ceb368ad0406094efaa6c50d5033735ee52f383e0973dc53a7467089d7c",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/bar-chart.pptx",
+  "url": "https://raw.githubusercontent.com/apache/poi/7ad0ba02c52eeb9581c1e869c3820780df3e3357/test-data/slideshow/bar-chart.pptx",
+  "sha256": "79e1d218bfb2903e8dc8425a6b1997d9c1976f5a5f025bada85b0c47b5777969",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/bug1947248_forms.pdf",
+  "url": "https://raw.githubusercontent.com/mozilla/pdf.js/b9c0951e2d3077092c032c47caa17a8227714a4c/test/pdfs/bug1947248_forms.pdf",
+  "sha256": "3b7ac84716ce403f1502c7c4c7878e61e36970dff3cb3ffa4fb78e2eefeb75c1",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/chart_sheet.xlsx",
+  "url": "https://raw.githubusercontent.com/apache/poi/7ad0ba02c52eeb9581c1e869c3820780df3e3357/test-data/spreadsheet/chart_sheet.xlsx",
+  "sha256": "93e2d8663bc1a6b7d961f2a74440953ecdaadb1a3f171960129b730f7c935d3e",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/comment.docx",
+  "url": "https://raw.githubusercontent.com/apache/poi/7ad0ba02c52eeb9581c1e869c3820780df3e3357/test-data/document/comment.docx",
+  "sha256": "23bbfe33e1acf7073253bd87552cbee5be0a07cbd08a479a4bf139f09b1dd6dc",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/commentTest.xlsx",
+  "url": "https://raw.githubusercontent.com/apache/poi/7ad0ba02c52eeb9581c1e869c3820780df3e3357/test-data/spreadsheet/commentTest.xlsx",
+  "sha256": "2e359c938c9984ea70afe4a04087ab33333a30e66ff8747b47645eb75aac4bb3",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/comments.xlsx",
+  "url": "https://raw.githubusercontent.com/apache/poi/7ad0ba02c52eeb9581c1e869c3820780df3e3357/test-data/spreadsheet/comments.xlsx",
+  "sha256": "6c0b2e28e42d80115d88ac70bf5a610a61bc325d5886a6689ddeee34eefe7a2d",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/documentProtection_comments_no_password.docx",
+  "url": "https://raw.githubusercontent.com/apache/poi/7ad0ba02c52eeb9581c1e869c3820780df3e3357/test-data/document/documentProtection_comments_no_password.docx",
+  "sha256": "d15cd04edecf3489c2028864e70736494a1c5259b6e92097e50457efd934d78c",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/file_pdfjs_form.pdf",
+  "url": "https://raw.githubusercontent.com/mozilla/pdf.js/b9c0951e2d3077092c032c47caa17a8227714a4c/test/pdfs/file_pdfjs_form.pdf",
+  "sha256": "808af1e794952475e8af824ad1ee6ac41d6646de122e5ac91975e75b0951c80b",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/form_two_pages.pdf",
+  "url": "https://raw.githubusercontent.com/mozilla/pdf.js/b9c0951e2d3077092c032c47caa17a8227714a4c/test/pdfs/form_two_pages.pdf",
+  "sha256": "6d7c608d0102fa1e1b3cbc2c3b0a989783e90f84ff1a7fe7cbdb6dc2a1b60fbd",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/perf_structure_forms.pdf",
+  "url": "https://raw.githubusercontent.com/mozilla/pdf.js/b9c0951e2d3077092c032c47caa17a8227714a4c/test/pdfs/perf_structure_forms.pdf",
+  "sha256": "ca5755a52655abc11fbcc8c18bab9cbaea68f285fb9364145700565969b94bd2",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/pie-chart.pptx",
+  "url": "https://raw.githubusercontent.com/apache/poi/7ad0ba02c52eeb9581c1e869c3820780df3e3357/test-data/slideshow/pie-chart.pptx",
+  "sha256": "3b6404b59b24cb79fbb91fc2e92bd8b80cdc340aeed71a1ec1e267db0d8ad444",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/prefilled_f1040.pdf",
+  "url": "https://raw.githubusercontent.com/mozilla/pdf.js/b9c0951e2d3077092c032c47caa17a8227714a4c/test/pdfs/prefilled_f1040.pdf",
+  "sha256": "899edb271684d2451337e225268003324a583a7d3429e23efd69f1654adf9bf9",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/test-incremental-updates.eml",
+  "url": "https://raw.githubusercontent.com/apache/tika/547ce4af36acac6006c4112351d575ead0a45595/tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/src/test/resources/test-documents/test-incremental-updates.eml",
+  "sha256": "b001bed21537dd03204769502710f9b1c1bf79efddc1da3b8ee604ea36e680c6",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/testComment.docx",
+  "url": "https://raw.githubusercontent.com/apache/poi/7ad0ba02c52eeb9581c1e869c3820780df3e3357/test-data/document/testComment.docx",
+  "sha256": "06b63b13f0b78a7179151af52c2282557c1ed204899feee9fcef4ca575344f97",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/testEmailWithPNGAtt.eml",
+  "url": "https://raw.githubusercontent.com/apache/tika/547ce4af36acac6006c4112351d575ead0a45595/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-mail-module/src/test/resources/test-documents/testEmailWithPNGAtt.eml",
+  "sha256": "158ddebe483893550ddcaf7ccee1a31085cb998b5df932710b62cb31fb0f2876",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/testGroupWiseEml.eml",
+  "url": "https://raw.githubusercontent.com/apache/tika/547ce4af36acac6006c4112351d575ead0a45595/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-mail-module/src/test/resources/test-documents/testGroupWiseEml.eml",
+  "sha256": "9e313395e35efe1e0d0eab9410b2820bbc354965144d017c42e91740815f2233",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/testLotusEml.eml",
+  "url": "https://raw.githubusercontent.com/apache/tika/547ce4af36acac6006c4112351d575ead0a45595/tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/src/test/resources/test-documents/testLotusEml.eml",
+  "sha256": "5190e77d06567279dc2427c001974ae642e12be700b30961f2da330cbbef0884",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/testRFC822-mixed-with-pdf-inline.eml",
+  "url": "https://raw.githubusercontent.com/apache/tika/547ce4af36acac6006c4112351d575ead0a45595/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-mail-module/src/test/resources/test-documents/testRFC822-mixed-with-pdf-inline",
+  "sha256": "4330e0f92c8fbfb75bc144edcc605eefbb482e347c071a012978a1332fed203e",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/testRFC822_multipart_attachments.eml",
+  "url": "https://raw.githubusercontent.com/apache/tika/547ce4af36acac6006c4112351d575ead0a45595/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-mail-module/src/test/resources/test-documents/testRFC822_multipart_attachments.eml",
+  "sha256": "86e5feb18e16178359d6aaa704bd74ceebe7a41f302df5b656f5e6fe0ea34cc5",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/testThunderbirdEml.eml",
+  "url": "https://raw.githubusercontent.com/apache/tika/547ce4af36acac6006c4112351d575ead0a45595/tika-parsers/tika-parsers-standard/tika-parsers-standard-integration-tests/src/test/resources/test-documents/testThunderbirdEml.eml",
+  "sha256": "4a8c263fefb76311314f961d3733b9f8859a717626e089f47e6d682bbd12bac5",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/tests/xfa_filled_imm1344e.pdf",
+  "url": "https://raw.githubusercontent.com/mozilla/pdf.js/b9c0951e2d3077092c032c47caa17a8227714a4c/test/pdfs/xfa_filled_imm1344e.pdf",
+  "sha256": "8313c52ea97b49908137fd744e85fc37584b502210fcc0a73d6c272cca9d7889",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/rtf/129786.rtf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/129.zip#129/129786.rtf",
+  "sha256": "59608ae7613f056a1f681c50511b85db56942c2e62b9760aa523e6da719090b4",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/rtf/273282.rtf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/273.zip#273/273282.rtf",
+  "sha256": "796499705a49bda097b3931c1240874ebd28152ad3106f7374c667c12571e2dc",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/rtf/287347.rtf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/287.zip#287/287347.rtf",
+  "sha256": "5c17260d310e500f6820cfc739f9a0eda5d1b7877f9249b95582c0dcdd7af24a",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/rtf/350387.rtf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/350.zip#350/350387.rtf",
+  "sha256": "0489aefca65ae2765411418eba7c8cfa550d38c1b32465b66365e805956f0657",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/rtf/404434.rtf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/404.zip#404/404434.rtf",
+  "sha256": "a0e5242b8cd45b44cffa4fa2ca0a9f3931331f3f57edef080366a42d5df1cf5e",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/rtf/595938.rtf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/595.zip#595/595938.rtf",
+  "sha256": "4ee2ae61796686e884c5de73c214ba51f39cda502fb0f05f3134958be6d348ae",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/rtf/627197.rtf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/627.zip#627/627197.rtf",
+  "sha256": "c0818e34a718e7f69154195ae32da98da85263d1e2277e0e1d13b76c0cf74013",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/rtf/639361.rtf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/639.zip#639/639361.rtf",
+  "sha256": "79aa3ede8a0dab8d3d4afd15a110fecc61c98ef3f6938f1e9a3ded93babe3e3d",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/rtf/769305.rtf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/769.zip#769/769305.rtf",
+  "sha256": "d7a57850373cf11f66c9886530b22b57a612e916a134b3127b486183325ce963",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/rtf/812908.rtf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/812.zip#812/812908.rtf",
+  "sha256": "9a9611464a2c9b78726e5aa40a4f9df61d56b559b28b60a01f63becb144e5cbc",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/13347.docx",
+  "url": "https://docxcorp.us/documents/584375b1b50ff26742ea44170a8529314ceed2a467583bc2fd697be91fd7d0f5.docx",
+  "sha256": "7a7599ac16c96fe4d15b77399626f88055e9f12ac3a64d1d7283b2f55d21ffdd",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/20191113-SNSC-Oct-2019-Mtg-Notes-20191113.docx",
+  "url": "https://docxcorp.us/documents/f9ca2fb9afca77a22ca3c36e3e9e17b4c3a36692d0c0dc9fd7cbee5fcf67faf7.docx",
+  "sha256": "abfc78c0ccc44fa54273fd6e57419c6c2f38cc5672fa0ac8a8833d687bfb591a",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/20210819-agenda-doc.ashx",
+  "url": "https://docxcorp.us/documents/fe60ff04fe57063bccdd61ceae5acd963b0d3690f997d3d4b6dca4b3cbbdf3bd.docx",
+  "sha256": "5285cfd1319cb60ddbb9ad212ffe1c1802ea4f1b3e0805156d422d5d3b23a430",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/20231017-agenda-doc.ashx",
+  "url": "https://docxcorp.us/documents/15b1b7250952d5270e68331fc48310e9844ce93e406434241f267746efe60152.docx",
+  "sha256": "b2b03e1f6b1dd42a576a78e04ddf709a4cd13dc823f86e423210a6f10f01b86c",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/20231122115331_69_p7_Timetable.docx",
+  "url": "https://docxcorp.us/documents/e847e8b415b60b1fb1d745616660160a5191dea18a71b1229539887c6b50d29d.docx",
+  "sha256": "d20b71e676a4325ac022b79219b7c3eb23bedf246b58a1af3e3a50937a03829d",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/20250116102525_82_Period_Dignity_Policy.docx",
+  "url": "https://docxcorp.us/documents/e9ac9cb82511de33abeedac373a4ce7f9374f7cd69bc93fa50ad35df5c1f8b01.docx",
+  "sha256": "a8f80c66bfaf83bf82f028b2faed7164eaa2aa5cdf8a08255b977f2f43b1a59a",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/20940773.docx",
+  "url": "https://docxcorp.us/documents/4e8a7ae98babe1c25c20e31f4cdb255ab0a48659a75b8395a50dd965645e1fe0.docx",
+  "sha256": "6f67b965c28bfc6a559b3e49e4ed10c709d0206180901feb87ac0dae78154b9f",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/2606.docx",
+  "url": "https://docxcorp.us/documents/89822de71891f5e738c2518766c718f62906a07251264ac6acb31365fa33c9dd.docx",
+  "sha256": "6e2de661b90eefeaf554a4672faad1925b5f737116e359fa96630fd8eddf3803",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/2701.docx",
+  "url": "https://docxcorp.us/documents/879b5c0e9a7cc123f8e296d71b96cdd639d4103f882957a4212285382a619223.docx",
+  "sha256": "e6dc422fb16d8280e5ab026405f1d3c42d9ad395f61f99e507325f9b3d27951a",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/4a9e229e-3712-493b-ac12-533591120467_en.docx",
+  "url": "https://docxcorp.us/documents/d9df1f266a41299c858ae787e5f8db45b43b4b7a67e0e2e663ea94b01241005c.docx",
+  "sha256": "666de7cb44061d65e1b8f5eba863852f920ac76fd0703f9baff0dc4f05c317ac",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/536732620365cc1209a2bca6fd003ffecaeac66f.docx",
+  "url": "https://docxcorp.us/documents/d516642436dc42fe77ab3adf57bb4ca4a2be164159cd4870cc34eb49a8f0261a.docx",
+  "sha256": "87297ea142e94c604e8625adde5c5105236b7c397c0e61f54867e93563a9c487",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/638790293353570000.docx",
+  "url": "https://docxcorp.us/documents/9b0426119fe933f565595ea256cdf4fd335cf9a57b0a7e1646a2838d4cb63b14.docx",
+  "sha256": "335984074f0cbe54fb9d2909b0c1ca2deb1409c96907ce2e9b8087a90c09eb29",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/6ef38e38b2eb0285596cfbe7350eb1f3.docx",
+  "url": "https://docxcorp.us/documents/d503298daf2fe8a7604042b3ccba972420208e68f68fc46597486b7a7ee1dcdf.docx",
+  "sha256": "ef6f1006027b2e0a205c8f31ba82d2f8c3f1f7b37b8ef1bb9240d06cf2d06efd",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/8e50e2d2dab04dfb85707e0b5797fb82.docx",
+  "url": "https://docxcorp.us/documents/9a47ac18e6da9c985beded9cbefd761497c8edf3f1de84ce4aae6be137895811.docx",
+  "sha256": "18639756aebd20a8a0d569dd8b52f495fbe0f8348f63bf49ce5887d55e662ee2",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/9ffcc3474897c64f23b2e9c4daa9c343.docx",
+  "url": "https://docxcorp.us/documents/a7f0da41f621aaac43ad5972b211612b29f70a88d70ceed834582f59f852bf05.docx",
+  "sha256": "8bd02144ad08c115289c4cbc48532f5b0ad16df8470fdb7980968747750b361f",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/Australia and New Zealand Banking Group Act 1970 - [01-a0-13].docx",
+  "url": "https://docxcorp.us/documents/5d35aad0a334177ea32a6fa37b37d71865b2785fffb553f3c22b1cfdb926a680.docx",
+  "sha256": "aa767f32480ae51e555fa53848f493731947abce423ef2d7ab4c331a4e3680fc",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/BSRA_Funding_Application_Form_230405.docx",
+  "url": "https://docxcorp.us/documents/fa304c08d0d2d564059c1f4765dc6d36f20ffa0d4314a7257bd648164ee492f6.docx",
+  "sha256": "f568a41dc64e4b08c8443eed9eeeff335c7565efe2f3436b78594c9eb37b3e44",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/Consumer Credit (Western Australia) (Infringement Notices) Regulations 2006 - [00-b0-04].docx",
+  "url": "https://docxcorp.us/documents/871ead6fcc931ff4faa1492343674114a7bc8789f27d582e960d985dddccc49d.docx",
+  "sha256": "b2418e5715ad5be8ffa1a82499c58927d0dcd6de0380992b336e63f468aa036a",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/Dialogue-Matters-Better-Online-Meetings-Edition-1-participant-guidance-and-feedback-templates.docx",
+  "url": "https://docxcorp.us/documents/7b6493614245aae298d715fbe16d4a4945f5ebed862c13546c4a4a1d97abe457.docx",
+  "sha256": "62732368d5c293ecda1695d9e1152b2b1429528fc0ee7407d8e69675cc68230e",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/Domestic Violence Orders (National Recognition) Act 2017 - [00-c0-00].docx",
+  "url": "https://docxcorp.us/documents/205f91cb4518d44da372faac1003884fef39130650a6ed9fe64c841cb535b9e8.docx",
+  "sha256": "cb54a1be6a58557d877ba5b1cd8c4f0c4d23b778e2b63298514f51b9ff90903b",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/ECM_4517800_v7_Waste-Management-LPP1-docx.aspx",
+  "url": "https://docxcorp.us/documents/cee36a4cc98f3365345c6ed906e2902a734958a1f52006d65749819a043ddff0.docx",
+  "sha256": "8a136c3909c40fc7a45a83b258d7d4c99a85125f8cccb395b1fd8e792d0c54c4",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/HMChecklist_RehiredRetiree_9-5-2025.docx",
+  "url": "https://docxcorp.us/documents/78125f510703fa1a565e9b7fba2ffb0f027df02efa05e0d5a8006cd09376ddd1.docx",
+  "sha256": "c2a90774e9302b9da5d6fd1cb7dff5109d06b97a2eda456b85c8cd8cc492cb93",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/M2-Current-Case-Management.docx",
+  "url": "https://docxcorp.us/documents/852cfc66e5b36e6251c713e4ef9e0694b01aaf52965cddd13fc29719510960db.docx",
+  "sha256": "d5eb1599241d600a526d41dcf7d8741e924bf3cba8c79deebce130f4e6b64165",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/Minutes-Annual-Meeting-of-the-Parish-Council-22nd-May.docx",
+  "url": "https://docxcorp.us/documents/6d3613de64dc620892cb307825af3c8728092740ce8e3aa63f154374717d6904.docx",
+  "sha256": "58711ad8e3b24d8e8701f9481d7714109e283d2ed792bfddbede4d6c7208ba0a",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/Mooring Regulations 1998 Compare [03-c0-00] - [03-d0-01].docx",
+  "url": "https://docxcorp.us/documents/d4ada0edc8cf3915e0e70db28441dbdd74beb4efc1a54e51fb2d2713857d8173.docx",
+  "sha256": "d81f8ecb93d34f152c2e8ecf0b8f6c2dc4c0ad74f511686871fd5184a93d306d",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/OXVKWVpnTC9YcXlmSDJtbGtVUWJHdz09.docx",
+  "url": "https://docxcorp.us/documents/3adc4844d3f8203193b39c9e9c233414980a5dad2f1c8e058cbbf1e7a529675b.docx",
+  "sha256": "2b90b6c306ef13cd303866205e7564e734f03e60bbc456fa05269e22b779a2a2",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/Oaths Affidavits and Statutory Declarations Act 2005 - [00-i0-03].docx",
+  "url": "https://docxcorp.us/documents/77137928ecad0fcd3a9b3a37a918fb3d8638d62859a79c44f05f6e407821980e.docx",
+  "sha256": "e3bd8540316a40558d6683147fc2e59cabb97e05d50a5e170e701dd3667614bd",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/Oskar-Rozewicz-Accuracy-and-Challenge-Homework-OR_MR_OR-draft-2-no-comments.docx",
+  "url": "https://docxcorp.us/documents/9d7cfd4e26b3b5c88c1d9efdad2af2493e906d8180b5035d51e43a8218709bab.docx",
+  "sha256": "16caa278b87c8ba35b8afe1b33127f3dd0a70ca94dda396518d2b499fa0f29d5",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/SDAS-Info-Pack-Referral-Form-July-2023.docx",
+  "url": "https://docxcorp.us/documents/41fc5e972c3097c5299b72b4c899c369164e70edc6edf90fce4a9cac13dd7110.docx",
+  "sha256": "a019cde40936f7e88afce5fc2ae08c4c6692356a8ca3d6edd8aa70e45a427323",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/Surveillance Devices Regulations 1999 Compare [02-d0-03] - [02-e0-00].docx",
+  "url": "https://docxcorp.us/documents/088597b9ba2f84e652c7bfa4692632f6553c02a00ab1d49bd1c1fbde7231d700.docx",
+  "sha256": "cde033bd71478b387b07125c9a7076fb0ac02a4e8a5aa0e3741bd05d0fcfe175",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/aln_2021_03_30_elboghdadly_aln-d-20-02044_sdc1.docx",
+  "url": "https://docxcorp.us/documents/9036aa75b3a8a87c308ed3d9334bf95410be6293719697b0b6f808702070cbaf.docx",
+  "sha256": "b0851e581cb66abf4a0eb88a637e0153ae25787910eb3ff9b2ba0898840b310a",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/application-form-for-registration-as-a-network-service-provider.pdf",
+  "url": "https://docxcorp.us/documents/f9e1e0a2c1cb54d459a2a419274ec77d34cd7b2f71832e936aa352edf18199b0.docx",
+  "sha256": "1f7ef60cfde4c2416522b7dffe001b7a20ef1c8f2cc6be17f1c58dcced088939",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/c8feab0c21e234a6695f6e5f762b7562.docx",
+  "url": "https://docxcorp.us/documents/5b1c4cc991510f9a8f6b3d52f6d4f57f7ef7943997bc95b74013382321864573.docx",
+  "sha256": "2660acf469ddaa387764bc0d1efa705fd751de0c0264f7e27d2f149476140c52",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/ef6f8f0622744919ba27ccdfa16343dc.docx",
+  "url": "https://docxcorp.us/documents/8aad0085dc15c2af037c4203c22adb7d48a28e776ae9cabd5c17b2ac24a2bd76.docx",
+  "sha256": "6c0d804ffc153b9de0087657a82ffeb20c0230c630e1a8f3626ab53f499c8081",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/fr.docx",
+  "url": "https://docxcorp.us/documents/80a4158235519c7c57b37dd91b6af5de2a5d88cb266edde642d8f96b2024e4cf.docx",
+  "sha256": "808f0a4e13dc16ba43ac99de8ff5ec9c08f6970da91eef0af412504b4384140c",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/grade-7-placemat-4-2018.docx",
+  "url": "https://docxcorp.us/documents/53680c9e28901819262d44e99beb28dfe5e471ede426cb7e83502f285a947fa9.docx",
+  "sha256": "6ec69502fa112f17aef8449720ce5fdb30acbef12126598b41b31492f8465318",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/hmo-declarations-s254-renewals.docx",
+  "url": "https://docxcorp.us/documents/f8d26c921faf84069666536683c6035e29ebc2faa2e7736e18b49b25996220ca.docx",
+  "sha256": "ccfc837d7a33acab93ef9c988717dd392b5b77132babd7d04cad3cd47f6c79c8",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/keystoliteracypdsummary.docx",
+  "url": "https://docxcorp.us/documents/bd3f664577e2a8bcf39d30791168746d685318674cdfa071874f551df9992a17.docx",
+  "sha256": "ffd6d0eed99ba4f8a8f6bf3d33c1dfc43056b761679bdc17a665ebc89acc0ad2",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/mobility-scooter-policy-june-2024.docx",
+  "url": "https://docxcorp.us/documents/c940e5b74a79e3d99defca445e43f1f794c0267d04c6ceefa48c0fb9d7bbbea8.docx",
+  "sha256": "dc254adc2c2ad70dd7f938f4168a741babc3fc51d1b24367071058e12dc8143e",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/pclm.0000338.s001.docx",
+  "url": "https://docxcorp.us/documents/252f85e078a8138cd5d230a546395d260aff88a07af90e9f32de11542ac5d06f.docx",
+  "sha256": "587ff930c3fad87d4eecfde94e3bf59052fba303e756559ed54fd96fcc916421",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/pone.0247474.s003.docx",
+  "url": "https://docxcorp.us/documents/e4a2a33aa9ccd856ec3bf4fbc14dfb224144cec4c7a7ed43b87b19f75dfac3dc.docx",
+  "sha256": "2049052749528eba1e965a83a4fdb7fc979114cdb088c6566bdf1329da95add5",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/pone.0252962.s001.docx",
+  "url": "https://docxcorp.us/documents/d13e4512143b7c3bc4efe2cd48aed7e3f69963607d21e87eaca6598c5b998588.docx",
+  "sha256": "35ce3741a8d89d8f98d683b33336cf767225b8053157dec71600dc965a10d59e",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/pubh_6015_syllabus_2024.docx",
+  "url": "https://docxcorp.us/documents/936a614626c811c1d78f5d3d5b7517789040928749e7be1f71d3ad1cbe258b46.docx",
+  "sha256": "b38f19b9e0c743edb5b39a85dbddd68294cc3d3dac1991a4b895375600e37613",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/00f63969-2c5e-f31a-e068-f50c2c5d2a1d.docx",
+  "url": "https://docxcorp.us/documents/3a63d7481a677ea8840d03497c9cbd6e9cd6757edf188e57024656142c9cd8ad.docx",
+  "sha256": "1543b59029435d4d6c897b811a9cc5a5beae75ab64d165c548b7d9b80ffbee8d",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/0774f2a9-26c2-4f19-4b78-d8ab2a788911.docx",
+  "url": "https://docxcorp.us/documents/48cff683e8a9aa8483c8b5208eca5daae36fa373cf35f47cc63069d4f4cce778.docx",
+  "sha256": "f99e29a726bfde9993ddc13562a3b16239150ac14e832cbbdeeafdf5437bd70f",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/10437159757980.docx",
+  "url": "https://docxcorp.us/documents/3aecdf8d631965b97c7318dd3e872bcca593dade1f9262bcdbf18b4cff6a242c.docx",
+  "sha256": "0b725238fd05e946df6e78a6c5812e0dbf6088dbaef3ad198fab3823e32db49d",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/198.docx",
+  "url": "https://docxcorp.us/documents/c4ec019e8c01383a9a5186fae00d5ef85e9bb35aa432ca388b2652cd8a3a279d.docx",
+  "sha256": "518e43cca41b4551ee9b2836fae01644ef78afc3374eaa33b7ddde00126c7324",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/1cda71c4-5b18-641b-f740-02025c8f5d02.docx",
+  "url": "https://docxcorp.us/documents/11a3e0434ffb863f366d8abbf02ec49d932adc89ab5ba387f80ec9dd6256e205.docx",
+  "sha256": "d9eddbf418718812dfb1af3969e3443ae6bacf3de17f076408b0d160bbe0395a",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/255.docx",
+  "url": "https://docxcorp.us/documents/ffca57dd15da41124ab83dcda45213feb3affe300f67af9d46f207b6bf181093.docx",
+  "sha256": "65a3e94bd36f68d1fd6a124e6c62c4f7e8b9da1acce09b841de176ef95175486",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/283.docx",
+  "url": "https://docxcorp.us/documents/e8cb20c83afba02fbb57bb66b31cce43b6b1414a232c43209ccbc729bf3686e0.docx",
+  "sha256": "0ebae80b4e215e26f7850d2a7cecb4f6156d7ac2695fe561b8f97d46f922c167",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/2d3a8619-29e4-2af5-9ee7-413b32bf519c.docx",
+  "url": "https://docxcorp.us/documents/3b3e2cef980788abdd22b7ab47a5645ca0ba99f950a60cc8c244e2251abc9219.docx",
+  "sha256": "848d1be7a2b4be76d94791b01f430497f05678a8cb39bbc4acdf961d115fc0cf",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/361adeeb-42e1-a4d4-a453-7b423f54ae31.docx",
+  "url": "https://docxcorp.us/documents/c5953dac1cdc55c14e44e573ce0457970b394a78f96998d58fa2d6f1510b9cbf.docx",
+  "sha256": "7437a25451147208186964304f386c82fa6161eabe0a71733ef33b2645c27e9c",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/365c0b13-d70a-6728-049d-c5b30437debf.docx",
+  "url": "https://docxcorp.us/documents/570f00ea5ddb50f69205c887c571fa75388e001c49bed3ec755567e0345c0989.docx",
+  "sha256": "c1b392fb6c542be75258b748b1e2628513e0c705e0d6e68d0fbc340b18e8b9f3",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/4a6b05c5-36ac-7882-15b9-cb9b63d6a325.docx",
+  "url": "https://docxcorp.us/documents/bb9ca80a6511d873b6b7ca81b561285443597faa9d24f2f00487d10d43942af8.docx",
+  "sha256": "f997bab314ebebdf8f8b35f5be9c15b1a6ff22b618b554e2072190fbc20ca762",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/57610f0e-c1ab-bdbc-1c1e-5efcedb54a5b.docx",
+  "url": "https://docxcorp.us/documents/a06805789fbee0aea9d42bf4a28bbfd989e0fa12ef7d2d5491570a0c5c25b8c5.docx",
+  "sha256": "9648f198419b6143cff0e5749430755232b3cbff3a1b68605bf6692a14d0f523",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/62bcd8de-29a5-09d6-f00f-856f122449bf.docx",
+  "url": "https://docxcorp.us/documents/f792156350d2568bf2f744e3974b23a2b3535a0bff8641ad8df68cf1fcd9aefd.docx",
+  "sha256": "cc2e5efdce8a77e53ad3b35632ea77eec87939dc108cb7354762c4fb21287981",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/747d276b-d270-026c-7b12-a1ab0dc3cd7e.docx",
+  "url": "https://docxcorp.us/documents/819af01d97301c8a9ea043b5a22806ab6eb993e07a49de4c18891e2dcb4a2935.docx",
+  "sha256": "f3589ee5227e642eca118737228a0ca9db9ca435c5b52bb5e83a020417949f76",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/85094a72-9d93-1430-64b6-08f5bba40217.docx",
+  "url": "https://docxcorp.us/documents/13675b819a79c94d55470a4b9611e6f3ffaa8d709e573abde76374ae19b9785d.docx",
+  "sha256": "8e0308df05c9904f53268e98c2cf3bca5c95f93cca9f24346c71b8cd3dd1f137",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/8714cd2f-77ea-5a15-bb87-25b692b0b80f.docx",
+  "url": "https://docxcorp.us/documents/4217f22e4317e9f1761b7ba79855a9510df2aa08aa60c60c6ab42b4b9be57c30.docx",
+  "sha256": "619769643f80f7028367f52d026cf593825ddc6d955901e561e1b9650c1f5121",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/93c2857b-6761-c167-95cc-9446323ee093.docx",
+  "url": "https://docxcorp.us/documents/0e7ec4968ddaa0f4502cca68c4fb15ed7fb16cea7a922485de9a9a8b45764d2e.docx",
+  "sha256": "ba25efe726265d6ef32bf56da0326e07e1e94ef58f93ebad3fe8068146956c37",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/94ab9dc6-6edd-fb5b-0f07-24702af35cea.docx",
+  "url": "https://docxcorp.us/documents/2d19084607c38062cde5c0381f0226fd8486875065dd7a56ad6cabee260e4262.docx",
+  "sha256": "413d66d6827411a00175d5a7722af067577718e238298a1c7e116ccc989fc219",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/FI.docx",
+  "url": "https://docxcorp.us/documents/44f912a3c732efc8bb3271d8839ce18b6149f18eb2649cab5635a56a39ea3a7c.docx",
+  "sha256": "3e660151fd7e97e2d35756814526594c038df66160bd86b5db5eeaee65c48d6f",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/Harjoitus 2 - vastauslomake.docx",
+  "url": "https://docxcorp.us/documents/7e5275feb35e79bd059ea32166584bdc79a24f095760a5359e412146a1332842.docx",
+  "sha256": "ab674f2a5b2d9542d41247ae8d09545915e3cbd40daea389a386f861c3fab6d7",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/Sanaselityksiä.docx",
+  "url": "https://docxcorp.us/documents/38a78a192983fc974847dd19c61c5cabd9d01aac217a838e6b495843cff6b76d.docx",
+  "sha256": "1d0650a5ff9411fb68b9efda4bb150de211ac6bcc97b35668196fd784cca4125",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/Tavaramerkin-käyttöoikeussopimus-kertamaksu.docx",
+  "url": "https://docxcorp.us/documents/78222011e7ecf5828930269cc450183f82a291f5bec5d608fab323321242ea8e.docx",
+  "sha256": "1e5e45e8e93b9390a5060e3e55f751af651bc33de53b7b814818aefa61ad55e7",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/Vesi ja ympäristötekniikka - kurssisuunnitelma - 09loka2015.docx",
+  "url": "https://docxcorp.us/documents/4550da21cc36c24c01f637694ac7e70e935d43b3198a0d8b3266727dfdb28aa7.docx",
+  "sha256": "891a5b875568cca4a752610b74f25e67bfbd5f30751df42fdf4ed3c4a79a3de2",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/af35c85a-8608-fab0-47a2-80ab1653c457.docx",
+  "url": "https://docxcorp.us/documents/f5736c80e65186e5a7125ff06622ea958a78540a630b65fdf3359553fcbaad33.docx",
+  "sha256": "5e38c0a137bf7f56a224e125ca8355652a7b232e7b854b208783bfb4ff9a34a8",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/b1ce294f-b00e-19b8-a432-b48858d25de1.docx",
+  "url": "https://docxcorp.us/documents/045bbfa56d3f4c95bd942e9300c25d2c54c62d2a0751db9d4da37d6a8d730f78.docx",
+  "sha256": "71a2aeee108762989f1f1ccb189dabbb037c79924b527009352a44b12694d29e",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/cfd78d09-8eba-4fec-21d4-01f49258c053.docx",
+  "url": "https://docxcorp.us/documents/6bc9796d4d3b11dbadb9607bb9a0c1ca8892e180653ee461442ad97922b8a669.docx",
+  "sha256": "cd9a02c48ef999f5f2d4e2d222c6ff80ab05c5fffcc312fbf86bacf6378449d7",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/d007d91f-ccc8-cedd-6bfa-b7f7c2be8ab8.docx",
+  "url": "https://docxcorp.us/documents/62c1368ad55d4659d7744578af6ca31cc4ca7b5cc76ba9db7cff92ea760f5650.docx",
+  "sha256": "1d65694e9abde8663c08bdf5f46446fae2c65dd225e8de29788f018ccceabda6",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/d91d5dd7-4cf9-7b7e-8cce-f315ac732677.docx",
+  "url": "https://docxcorp.us/documents/e9c3bf7f9095eda2703e108c7bb84fe03f6475a7637daf61fd94e5b1d34b54b7.docx",
+  "sha256": "205deace84f8348e24fd7c4ea5514215f740bf7c5b5cd721a5dfe1674c56ebab",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/daa132a3-806c-0934-da8d-2f1f71282659.docx",
+  "url": "https://docxcorp.us/documents/c3b9db5b6d85c9d5867e4cdf4ceb5343d73050202b3df2814e2b3222ad4df4fc.docx",
+  "sha256": "4428e7ba4753dd9e79877084f636e47d9044bda5367f794291b765fbd9bd751e",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/e60b1cd4-d802-44d5-9cac-ddd3c943a5ef_fi.docx",
+  "url": "https://docxcorp.us/documents/77fbc53a461d568760370f92d5e7abb8faaffb70ce91090ebaf45ae1cdda0533.docx",
+  "sha256": "99fcbf991596bb1b66d9c4924c475736f566c7a97545c26113cd97b098c3b4d3",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/e6772faf-d3cd-584b-adcc-c3b9afd6a7f5.docx",
+  "url": "https://docxcorp.us/documents/076f91fb50f1f2d8c3713e8e60bbdcf7465b0d2219021b7a0bd21d5f035464c6.docx",
+  "sha256": "98dfc6d280c523007b08540d66123bfbf1073d3a24515443b4de3d5f7a4dfa37",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/e97a4c13-4d71-9a66-8be9-4f62423ad164.docx",
+  "url": "https://docxcorp.us/documents/2993fcd1456096a6ebe8a85fe09ebb2fddfb8711e60fdd5116e8553a3ffe0362.docx",
+  "sha256": "0f73ce95da92cb8a5ec708bec5adc050a654d56b24e3e1f1961312b711bfcdd6",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/esityslista-21012025-docx.docx",
+  "url": "https://docxcorp.us/documents/82b1d6942f7b2bb28335774c8de641f1e57a41bcb5d86b66b3005db591510314.docx",
+  "sha256": "802c170117a0baa2ee720b29cec2171255e74b19bf828c44e7ff045b249ef51d",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/f084df7c-3678-6b43-fdac-57e1ecd4bd9a.docx",
+  "url": "https://docxcorp.us/documents/c25d7d7c2543f0f576c34f77a80b647f3e715042b210de60dc1cdbc1e1514277.docx",
+  "sha256": "032be47e663339615ca3117af887027f4ba29b49e203a9c8130eb42ff9a046a5",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/fb6c0a1e-bd5a-4336-5f6f-7b460c783c46.docx",
+  "url": "https://docxcorp.us/documents/d7ac3785e14978fecc8a7deddece43ea5ce94d25308ae71f0468197fc29b5e0f.docx",
+  "sha256": "2d1e0d75444723071edadf72c64e936ddfad1d891f12b5f0cdf24a21118ca992",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/katselmustaulukko-kirkon-ymparistodiplomi-1812-2024-korjattu-docx.docx",
+  "url": "https://docxcorp.us/documents/8d74415626a42bfe19712b059895ce2f777dae0937510cba50e2d87c5b15e59f.docx",
+  "sha256": "fa395718376386cfa8d26ebd81507d4f484b5aa6423b9071a784dff438c1d345",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/lomake-676-maatalouden-neuvonta-docx.docx",
+  "url": "https://docxcorp.us/documents/1c69ab42fb2c7946c12d537aeac47d54a8c50494c16b07984a5717f841601504.docx",
+  "sha256": "88892d26cb6cb3c5cd1401942fa2750608f954dd6ada515b81ca7141d3b10b87",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/naapurin-kuulemislomake-1.docx,download",
+  "url": "https://docxcorp.us/documents/6edfed7c70326afc25b43496a1000a7e296e67c786191fdaf9310d39b80e4873.docx",
+  "sha256": "bbf80d8a18f9f4dba52c7db96888a2e3f3868cf3b7aa7a0fb068eebd04043419",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/ohje.docx",
+  "url": "https://docxcorp.us/documents/c90b72c82270e3b815154066f4470f170611da8f78a42a2bb9e497ee7e4d028a.docx",
+  "sha256": "037b1954ea49cc3088dab2433206aa1f623f3f9ff5ca1cbb8d3ba223cb057a8d",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/oikaisuvaatimusohjeet-ja-valitusosoitus-jtk-1-25-docx.docx",
+  "url": "https://docxcorp.us/documents/29434de6b502008503437da102f160b83ca282d1bfc954ccf656fba03d58984b.docx",
+  "sha256": "4b1d17779de569cfe980e27f4e2358e9cda646c2cbae6b20a448cec32b47a529",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/pk-21012025-docx.docx",
+  "url": "https://docxcorp.us/documents/66652798a43aa9416a2e265c8e08038706097168b49d18f58bf024cda528ec20.docx",
+  "sha256": "43303eddd8992bd4edfb99d32eecb7fed06c700ac280bac1d0cf593d5f2f9226",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/docx/poytakirja3-elokuu-2024.docx",
+  "url": "https://docxcorp.us/documents/b3267e9a9dd84ae120cf24d354a43c96a1555d9cd4d63d5105774bbad236e087.docx",
+  "sha256": "f9b753d56f467d2bfefa0e81e1c914d2013d6a71fa5a0c37aab6d60121cd9fa2",
+  "license": "not stated (public document, found through superdoc-dev/docx-corpus); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/048009.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/048.zip#048/048009.xls",
+  "sha256": "ee78af6e4e166f8b51dc885b6430557afca345508639ba209356efa2885b6ba8",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/100440.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/100.zip#100/100440.xls",
+  "sha256": "377f8051eb07cdb46ab967209b077ea94dd1481a4c03228fdf6dbf5633927e04",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/151518.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/151.zip#151/151518.xls",
+  "sha256": "c175d67b46f888f48fa160e8934192de752590e6f5ee07c6daa7431adde88ac1",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/359509.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/359.zip#359/359509.xls",
+  "sha256": "a95ae63c9e7e89048c74b385038f1fa4f3d9b0266224d90da1a60c81d52a5f23",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/404183.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/404.zip#404/404183.xls",
+  "sha256": "3989ba2830ef4d3ce47e331508b5d5e2d85ae495405be686e2f82acfe4d411be",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/477309.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/477.zip#477/477309.xls",
+  "sha256": "8d58fb51c81e7aab70682da9742c0c63bd09377f6e76db97a9ce241668468193",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/477633.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/477.zip#477/477633.xls",
+  "sha256": "dd6f6d21242aed5336cf44fddd7893485887646db11a58abceab307b9ae328e4",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/508331.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/508.zip#508/508331.xls",
+  "sha256": "3ce3822471dff31099c041f3fffac2d853243c893b23f425f2cbe38ee00c27aa",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/539038.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/539.zip#539/539038.xls",
+  "sha256": "beb2e09e705e3a542dd87e5f77158ff4102ddbd9e4040be4cb7468558601efdc",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/539557.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/539.zip#539/539557.xls",
+  "sha256": "bf33ea0be59f60639e5f61c71543097269bacee90ba11a8ba005339398727c67",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/595128.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/595.zip#595/595128.xls",
+  "sha256": "4cfc4dbc33176372191fa37f620208ce1b431f078d20a435b522a03d0b8609ef",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/595321.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/595.zip#595/595321.xls",
+  "sha256": "db56e970af5a7db440ff8214d7d3c0b31b3f2b936b18a85477eb1c3fa4a0be4a",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/610001.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/610.zip#610/610001.xls",
+  "sha256": "27bb47184bcafd7dd4dbab885c2d8b2ca6f5a272f586f780484c2f8a052e038d",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/610072.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/610.zip#610/610072.xls",
+  "sha256": "ef8f65c2d091026c52226779f748a84067bcbe96a3f4e18758919f43fc1ef0cb",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/610564.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/610.zip#610/610564.xls",
+  "sha256": "8a010eca27b8893b3b71ef1c8f88388b1fc72acefe2c0b567a73731f735768ba",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/624447.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/624.zip#624/624447.xls",
+  "sha256": "d6a53929f0a8fc01e21b9366a81f5e7f80667795cf4bc9a11f779b5865c5323a",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/624892.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/624.zip#624/624892.xls",
+  "sha256": "6959b8e948ed364a1ab81e3d991c585bfcb80d6c83f6d90a999f1d170f9bc60c",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/637649.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/637.zip#637/637649.xls",
+  "sha256": "2a1bbc414206d3d55ce5995627f71f165e9ea308e526d3952135404935e4a828",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/639163.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/639.zip#639/639163.xls",
+  "sha256": "9eddeaeb208d4e33b07d462036214e0f02f3e5ebc0e5caad5b0717a86455b53d",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/639333.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/639.zip#639/639333.xls",
+  "sha256": "7f759430375e4c7961bd1bc7155a6b07ffdef33e384c4676b10f914e5e156f4f",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/684446.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/684.zip#684/684446.xls",
+  "sha256": "4e65563994d26b5a6e6f31c44d112de045c7736216ec25a566d75dd8281ed229",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/741431.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/741.zip#741/741431.xls",
+  "sha256": "b7bbf0dec2425a89b716fdb1d6ef3e84a3c5f7e64d05a09ec2ec41549675eddf",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/769357.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/769.zip#769/769357.xls",
+  "sha256": "b734e04c17e9c318a6b261d4d06c88a27aaf1ec7a5b527185700b1180731272a",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/827169.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/827.zip#827/827169.xls",
+  "sha256": "be69f5bb5b7879b92f39e96c4ce870e38f051db53baf69e84c54628587c5849c",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/856309.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/856.zip#856/856309.xls",
+  "sha256": "37197ce78578538ddbd2e4ab7e4304aceaf1682df356c9f63e077d684af63dd7",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/863643.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/863.zip#863/863643.xls",
+  "sha256": "6d96fc4aee7bb341a58dc215e2f3b90849aa816d3dd25ad5bb05510b4890d546",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/xls/892607.xls",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/892.zip#892/892607.xls",
+  "sha256": "83b916b8db7675daa4c6381b54525de4588170a2faa1b964211ff887ceda5d97",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ }
+]
