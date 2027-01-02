@@ -1,6 +1,6 @@
 import { parse } from 'csv-parse/sync';
 import { parseAllDocuments, LineCounter, isMap, isSeq, isScalar } from 'yaml';
-import { tableTitle, utf8 } from './extraction.mjs';
+import { utf8 } from './extraction.mjs';
 
 // CRLF inside a quoted CSV field would count as two lines; LF keeps line numbers equal to the file's.
 const decode = buffer => utf8(buffer).replace(/\r\n/g, '\n');
@@ -52,11 +52,10 @@ export function csv(source, buffer) {
     return record.length >= columns && filled[index] >= (after[after.length >> 1] ?? 0) * 0.6;
   })), names = records[heads]?.record ?? [];
   const header = fields(names), uneven = records.find(({ record }, index) => index > heads && record.length !== names.length);
-  const title = tableTitle(records.slice(0, heads).flatMap(({ record }) => record));
   let group = [], first = 1 + offset, previous = offset, size = 0;
   function flush(last) {
     if (!group.length) return;
-    chunks.push({ source, location: `csv-lines:${first}-${last}`, heading: `${tsv ? 'TSV' : 'CSV'}${title}`,
+    chunks.push({ source, location: `csv-lines:${first}-${last}`, heading: tsv ? 'TSV' : 'CSV',
       text: `${group[0].row > heads + 1 ? `columns: ${header}\n` : ''}${group.map(entry => entry.text).join('\n')}` });
     if (group.at(-1).row > heads) headerLocation ??= chunks.at(-1).location;
     for (const entry of group) {

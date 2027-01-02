@@ -27,11 +27,6 @@ export const utf8 = buffer => decode(buffer, true).replace(/\r(?!\n)/g, '\n');
  * @example tableCell('a|b') // 'a\\|b'
  */
 export const tableCell = text => text.replace(/\\(?=\|)|\|/g, '\\$&');
-/** The title above a table, for the heading of each of its passages: the first text in the rows before the headings. */
-export const tableTitle = texts => {
-  const title = texts.find(text => /\p{L}/u.test(text))?.replace(/\s+/g, ' ').trim();
-  return title ? ` > ${title.length > 120 ? `${title.slice(0, 120)}…` : title}` : '';
-};
 export const ifMissing = (promise, fallback) => promise.catch(error => { if (error.code !== 'ENOENT') throw error; return fallback; });
 
 export async function atomicWrite(file, content) {

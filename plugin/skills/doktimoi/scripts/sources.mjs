@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import ignore from 'ignore';
 import { textRecords, tableRecords, FRONT_MATTER } from './source-records.mjs';
 import { fromMarkdown } from 'mdast-util-from-markdown';
-import { MISSING_CONVERTER, NO_TEXT, UNREADABLE_IMAGE, createExtraction, decode, ifMissing, legacyOffice, programOnPath, tableCell, tableTitle, unreadableImage, utf8 } from './extraction.mjs';
+import { MISSING_CONVERTER, NO_TEXT, UNREADABLE_IMAGE, createExtraction, decode, ifMissing, legacyOffice, programOnPath, tableCell, unreadableImage, utf8 } from './extraction.mjs';
 import { markup, markupFormats } from './markup.mjs';
 import { vocabulary, xmlFormats } from './xmldoc.mjs';
 import { isSequence, sequence, sequenceFile } from './sequence.mjs';
@@ -386,18 +386,6 @@ export function headingRow(rows) {
   return 0;
 }
 
-/**
- * The rows that name columns together with the row of headings, as [first, last]: rows of text directly above and below it that
- * leave its first column empty, as the parts of a heading over two or three rows do.
- */
-export function headingRows(rows, heads) {
-  const part = cells => cells?.length > 0 && cells[0].column > rows[heads][0].column && cells.every(cell => typeof cell.raw === 'string' && !cell.formula);
-  let first = heads, last = heads;
-  while (heads - first < 2 && part(rows[first - 1])) first--;
-  while (last - heads < 2 && part(rows[last + 1])) last++;
-  return [first, last];
-}
-
 export async function convert(source, buffer, extraction) {
   if (!extraction) {
     const context = createExtraction();
@@ -605,14 +593,13 @@ async function convertFile(source, buffer, extraction) {
       const entries = [...rows].sort(([a], [b]) => a - b);
       for (const [, cells] of entries) cells.sort((a, b) => a.column - b.column);
       const renderCells = cells => cells.map(cell => cell.text).join(' | ');
-      const heads = headingRow(entries.map(([, cells]) => cells)), [from, to] = entries.length ? headingRows(entries.map(([, cells]) => cells), heads) : [0, 0];
-      const headed = entries[to]?.[0], header = entries.slice(from, to + 1).map(([, cells]) => renderCells(cells)).join(' | ');
-      const title = tableTitle(entries.slice(0, from).flatMap(([, cells]) => cells.map(cell => typeof cell.raw === 'string' ? cell.raw : '')));
+      const heads = headingRow(entries.map(([, cells]) => cells)), headed = entries[heads]?.[0];
+      const header = entries.length ? renderCells(entries[heads][1]) : '';
       const sheetRows = [];
       let group = [], length = 0;
       const flush = () => {
         if (!group.length) return;
-        chunks.push({ source, location: `${name}!rows:${group[0][0]}-${group.at(-1)[0]}`, heading: `${name}${workbook.Workbook?.Sheets?.find(s => s.name === name)?.Hidden ? ' (hidden)' : ''}${title}`,
+        chunks.push({ source, location: `${name}!rows:${group[0][0]}-${group.at(-1)[0]}`, heading: `${name}${workbook.Workbook?.Sheets?.find(s => s.name === name)?.Hidden ? ' (hidden)' : ''}`,
           text: `${group[0][0] <= headed ? '' : `context: ${header}\n`}${group.map(([, line]) => line).join('\n')}` });
         for (const [row] of group) {
           // A cell with nothing but a comment is no value.
