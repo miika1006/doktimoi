@@ -374,6 +374,9 @@ export function tableItems(items, tree) {
     for (const row of rows) for (const cell of row) cell.text = cell.items.map((item, k) => item.str + (item.hasEOL ? '\v' : apart(item, cell.items[k + 1]) ? ' ' : '')).join('').replace(/[^\S\v]+/g, ' ').replace(/ ?\v[\v ]*/g, '\v').trim().replaceAll('|', '\\|');
     // A single row or column needs no table, and a cell with a whole table's text in it is a fault of the program that wrote the tags.
     if (rows.length < 2 || Math.max(...rows.map(row => row.length)) < 2 || rows.some(row => row.some(cell => cell.text.length > 500))) continue;
+    // Rows wider than most come from wrong tags or a page laid out as a table: its values would stand under the wrong headings, so it stays as lines.
+    const widths = [...Map.groupBy(rows.filter(row => row.length), row => row.length)].sort((a, b) => b[1].length - a[1].length);
+    if (widths.some(([width]) => width > widths[0][0])) continue;
     // The fields of a form have no place in the tags, so a table with some in it stays as lines, where each stands beside its words.
     const corner = (pick, at) => rows.flat().flatMap(cell => cell.items).reduce((best, item) => pick(best, item.transform[at]), pick(...[]));
     const [left, low, right, high] = [corner(Math.min, 4), corner(Math.min, 5), corner(Math.max, 4), corner(Math.max, 5)];
