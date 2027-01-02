@@ -1,0 +1,316 @@
+{
+  "corpus": "public-pdf",
+  "role": "heldout",
+  "languages": [
+    "fi",
+    "en"
+  ],
+  "written": "2027-01-02",
+  "sealed": "until the first agent runs on this folder",
+  "questions": [
+    {
+      "id": "pp-01",
+      "ask": "Paljonko avoimien työpaikkojen määrä muuttui Laukaassa maaliskuussa 2020 vuoden takaisesta?",
+      "lang": "fi",
+      "queries": [
+        "avoimet työpaikat Laukaa maaliskuu 2020 muutos"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "pdf/0378588.pdf",
+          "phrase": "-48"
+        }
+      ],
+      "answer": "Avoimia työpaikkoja oli Laukaassa 48 vähemmän kuin maaliskuussa 2019 (86, vuotta aiemmin 134), muutos -48 eli -36 %. Saman rivin työttömien muutos on +242.",
+      "reading": {
+        "value": [
+          "-48"
+        ],
+        "line": [
+          "Laukaa"
+        ],
+        "column": "Muutos",
+        "passage": [
+          "Avoimet työpaikat"
+        ]
+      },
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "pp-02",
+      "ask": "When was the report of the administrative board of investigation on the surgeon at the Dorn VA Medical Center actually completed?",
+      "lang": "en",
+      "queries": [
+        "administrative board of investigation report completed",
+        "ABOI report due completed"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "pdf/151974.pdf",
+          "phrase": "November 2, 2005"
+        }
+      ],
+      "answer": "Not until November 2, 2005, although it was due on September 15, 2005. The report lacked the testimony of relevant staff, including the nurse anesthetists and circulating nurses in the OR.",
+      "reading": {
+        "value": [
+          "November 2, 2005"
+        ],
+        "line": [
+          "not completed until"
+        ],
+        "column": null,
+        "passage": [
+          "ABOI"
+        ]
+      },
+      "tags": []
+    },
+    {
+      "id": "pp-03",
+      "ask": "Kuinka paljon alkaneiden työttömyysjaksojen määrä muuttui Keski-Suomessa syyskuussa 2020 edellisvuoden syyskuusta?",
+      "lang": "fi",
+      "queries": [
+        "alkaneet työttömyysjaksot Keski-Suomi syyskuu 2020"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "pdf/2785763.pdf",
+          "phrase": "-720"
+        }
+      ],
+      "answer": "Alkaneita työttömyysjaksoja oli 720 vähemmän (2 876, kun syyskuussa 2019 oli 3 596), muutos -720 eli -20,0 %. Päättyneiden jaksojen muutos oli -1 102.",
+      "reading": {
+        "value": [
+          "-720"
+        ],
+        "line": [
+          "Alkaneet työttömyysjaksot"
+        ],
+        "column": "MUUTOS LKM.",
+        "passage": [
+          "Yhteenvetotaulukko"
+        ]
+      },
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "pp-04",
+      "ask": "Montako ulkomaalaista vähemmän tai enemmän oli työ- tai koulutuskokeilussa Keski-Suomessa lokakuun 2020 lopussa kuin vuotta aiemmin?",
+      "lang": "fi",
+      "queries": [
+        "ulkomaalaiset työ-/koulutuskokeilussa lokakuu 2020 muutos"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "pdf/2907517.pdf",
+          "phrase": "-37"
+        }
+      ],
+      "answer": "Ulkomaalaisia oli työ-/koulutuskokeilussa 37 vähemmän kuin vuotta aiemmin (47, lokakuussa 2019 84), muutos -37 eli -44,0 %.",
+      "reading": {
+        "value": [
+          "-37"
+        ],
+        "line": [
+          "Työ-/koulutuskokeilussa"
+        ],
+        "column": "MUUTOS LKM.",
+        "passage": [
+          "Ulkomaalaisten yhteenvetotaulukko"
+        ]
+      },
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "pp-05",
+      "ask": "Kuinka paljon lomautettujen määrä kasvoi vuodessa Uudenmaan ELY-keskuksen alueella syyskuussa 2014, ja voiko lukua verrata edellisvuoteen?",
+      "lang": "fi",
+      "queries": [
+        "lomautettujen määrä syyskuu 2014 Uusimaa",
+        "lomautettujen määrä vertailukelpoinen ryhmälomautetut"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "pdf/4577877.pdf",
+          "phrase": "845 henkilöä"
+        }
+      ],
+      "answer": "Lomautettuja oli 845 (27,0 %) enemmän kuin vuosi sitten, yhteensä 3 972. Luku ei ole täysin vertailukelpoinen, koska lomautetut ovat 1.7.2013 alkaen ilmoittautuneet itse TE-toimistoon ja aiemmin työnantaja ilmoitti ryhmälomautetut.",
+      "reading": {
+        "value": [
+          "845 henkilöä"
+        ],
+        "line": [
+          "Lomautettujen määrä oli"
+        ],
+        "column": null,
+        "passage": [
+          "ei ole täysin vertailukelpoinen"
+        ]
+      },
+      "tags": []
+    },
+    {
+      "id": "pp-06",
+      "ask": "What was the collection efficiency for hexane with the excessively coated tortuous path preconcentrator in the homeland security slides?",
+      "lang": "en",
+      "queries": [
+        "excessively coated preconcentrator hexane efficiency"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "pdf/477206.pdf",
+          "phrase": "79"
+        }
+      ],
+      "answer": "79 % for hexane with the excessively coated preconcentrator; with the normally coated one it was only 3.3 %. Efficiency means area injected / (area blow-by + area injected) x100.",
+      "reading": {
+        "value": [
+          "79"
+        ],
+        "line": [
+          "Hexane"
+        ],
+        "column": "*% efficiency",
+        "passage": [
+          "Excessively Coated"
+        ]
+      },
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "pp-07",
+      "ask": "Montako alle 25-vuotiasta oli työllistettynä Pielisen Karjalan seutukunnassa elokuussa 2017?",
+      "lang": "fi",
+      "queries": [
+        "alle 25-vuotiaat työllistettynä Pielisen Karjala elokuu 2017",
+        "aktivointiaste elokuu 2017"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "pdf/7000703.pdf",
+          "phrase": "40"
+        }
+      ],
+      "answer": "Työllistettynä oli 40 alle 25-vuotiasta Pielisen Karjalan seutukunnassa (Keski-Karjalassa 14, Joensuun seutukunnassa 117).",
+      "reading": {
+        "value": [
+          "40"
+        ],
+        "line": [
+          "Työllistettynä"
+        ],
+        "column": "Pielisen Karjalan sk",
+        "passage": [
+          "Alle 25-vuotiaiden aktivointiaste, elokuu 2017"
+        ]
+      },
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "pp-08",
+      "ask": "Which fields of the Schengen visa application form do family members of EU, EEA or Swiss citizens leave empty?",
+      "lang": "en",
+      "queries": [
+        "Schengen visa application family members fields shall not fill in"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "pdf/7081141.pdf",
+          "phrase": "21, 22, 30, 31 and 32"
+        }
+      ],
+      "answer": "They do not fill in fields no. 21, 22, 30, 31 and 32, which are marked with *. This holds only for family members of EU, EEA or CH citizens; all other applicants fill them in.",
+      "reading": {
+        "value": [
+          "21, 22, 30, 31 and 32"
+        ],
+        "line": [
+          "shall not fill in fields"
+        ],
+        "column": null,
+        "passage": [
+          "Family members of EU, EEA or CH citizens"
+        ]
+      },
+      "tags": []
+    },
+    {
+      "id": "pp-09",
+      "ask": "Kuinka kauan Raiko T14 -polannemurtajan takuu on voimassa ja minkä osien viat se jättää kattamatta?",
+      "lang": "fi",
+      "queries": [
+        "Raiko takuu voimassa kuukautta",
+        "takuuehdot polannemurtaja"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "pdf/Raiko_T14_kayttajan_kasikirja.pdf",
+          "phrase": "12 kuukautta"
+        }
+      ],
+      "answer": "Takuu on voimassa 12 kuukautta toimituspäivästä alkaen. Se ei kata vikoja osissa, jotka luokitellaan käytössä kuluviksi, esimerkiksi piikkipyörästö kumielementteineen; se ei myöskään ole voimassa, jos konetta on käytetty ohjeen vastaisesti, siinä on muita kuin alkuperäisiä varaosia tai huollot on laiminlyöty.",
+      "reading": {
+        "value": [
+          "12 kuukautta"
+        ],
+        "line": [
+          "Takuu on voimassa"
+        ],
+        "column": null,
+        "passage": [
+          "TAKUUEHDOT",
+          "piikkipyörästö kokonaisuudessaan sisältäen kumielementit"
+        ]
+      },
+      "tags": []
+    },
+    {
+      "id": "pp-10",
+      "ask": "Mikä on Thermia Diplomat Optimum -lämpöpumpun lämmönkeruunesteen jäätymispiste?",
+      "lang": "fi",
+      "queries": [
+        "Thermia Diplomat Optimum lämmönkeruuneste jäätymispiste"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "pdf/thermia_do_ddo_datablad_fin_15122015.pdf",
+          "phrase": "-17+/- 2 °C"
+        }
+      ],
+      "answer": "Etanoli-vesiliuoksen jäätymispiste on -17 +/- 2 °C. Paikalliset säännöt ja määräykset on tarkistettava aina ennen käyttöä (alaviite 8).",
+      "reading": {
+        "value": [
+          "-17+/- 2 °C"
+        ],
+        "line": [
+          "Lämmönkeruuneste",
+          "jäätymispiste"
+        ],
+        "column": null,
+        "passage": []
+      },
+      "tags": []
+    }
+  ]
+}

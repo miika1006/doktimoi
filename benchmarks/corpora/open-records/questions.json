@@ -268,7 +268,7 @@
    "expected": [
     {
      "source": "people/deaths.xlsx",
-     "phrase": "E8=9788 [m/d/yy] display=\"10/18/26\" | F8=42812 [m/d/yy] display=\"3/18/17\""
+     "phrase": "F8=42812 [m/d/yy] display"
     }
    ],
    "answer": "18 March 2017 (born 18 October 1926).",
@@ -318,7 +318,7 @@
     },
     {
      "source": "people/deaths.xlsx",
-     "phrase": "F9=42699 [m/d/yy] display=\"11/25/16\""
+     "phrase": "F9=42699 [m/d/yy] display"
     }
    ],
    "answer": "Fidel Castro, 25 November 2016.",

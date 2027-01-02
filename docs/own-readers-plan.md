@@ -3,7 +3,7 @@
 Asked for by the owner on 1 January 2027: take the libraries out and replace them with code that is made for this skill and serves it better. It has to work on Linux, macOS and Windows, take fewer megabytes, and make the results more accurate. On 2 January the owner added:
 each replaced library, or several that fit together, gets a branch of its own; accuracy must not get worse; the readers may be made for this skill alone; and the work follows the rules of [Ponytail](https://github.com/DietrichGebert/ponytail).
 
-**Nothing here is built yet. Building needs the owner's word.**
+**The groundwork and group A are being built, see [Status](#status). Everything after them needs the owner's word.**
 
 The plan has no open questions. What nobody could know was tried first: working trial code for every library, with its figures, is in [`benchmarks/own-readers/`](../benchmarks/own-readers/README.md). Where a decision rests on something that is not built yet, the text names the
 check and what happens if it fails. An agent that did not write the plan reviewed it by the rules of Ponytail; its 31 findings are worked in.
@@ -20,6 +20,25 @@ check and what happens if it fails. An agent that did not write the plan reviewe
 - **The price is code that we maintain:** in the trials 5,200 lines for A to C and 6,400 for D, with the C code.
 - **Not proven yet:** that answers get better. Better text helps only a search that touches such a place. With the gains of branches 1 and 2 the search finds as much as before, within chance, and the old questions cannot show a gain, because their keys were written from today's text. That is what the
   [40 new questions](#the-40-questions) are for.
+
+## Status
+
+As of 2 January 2027. The owner has allowed the groundwork and group A, with merges into the development branch. Nothing else.
+
+| Branch | Done | Still to do before its merge |
+| --- | --- | --- |
+| groundwork | merged on 2 January (`d4e2b4f`): `compare-versions.mjs`, `ask-questions.mjs`, the folders `reader-formats` and `public-pdf` with their 40 + 10 questions, the opened folders, the two keys | – |
+| `claude/reader-gains-pdf` | code, tests and review; signed numbers and ranges; questions: 5 answered as before, 16 readable instead of 13, none lost | words and numbers again after the last correction, search, time |
+| `claude/reader-gains-office` | code, tests and review; questions: 8 answered instead of 5, 23 readable instead of 13, none lost | words and numbers again after the last corrections, search (it decides on the two rules on trial), time |
+| `claude/reader-places` (on top of `reader-gains-pdf`) | code, tests and review | words and numbers, recognition, questions, search, time |
+
+They are merged in this order. Each raises `converterVersion` once.
+
+**The 40 questions, 0.22.1:** 5 answered, 13 readable. *Answered* is the measure of the gate. *Readable* was added after the first measurement: some stored passage of the document shows the answer with what it belongs to, so the reader did its work, whether or not the search
+brought that passage. Most questions are missed by the search, which takes the title of a large table before its rows, and these branches do not change the search.
+
+**What the first measurement changed:** it showed faults that were then corrected in the branches: a title row with empty cells named the columns of a CSV file, CSV files in the Windows encoding of Excel failed, the title of a sheet or CSV file was missing beside its later rows, and a PDF
+table with wrong tags moved values under other headings. So the 40 questions show what the branches do, but are no independent proof of it. The ten questions of `public-pdf` are still sealed.
 
 ## The branches
 

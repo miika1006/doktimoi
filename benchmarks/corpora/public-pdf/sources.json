@@ -1,0 +1,62 @@
+[
+ {
+  "local": "docs/pdf/2907517.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/2000-2999/2907.zip#2907517.pdf",
+  "sha256": "5dcb237ccc3068d9de3807cefa70f418c8b54bdb7f73cd1e45874bb2ac912a58",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/0378588.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/0000-0999/0378.zip#0378588.pdf",
+  "sha256": "0c416a77f5b48d71131df3bd581d70462f3dae2da33040dbbd5efef781e4204f",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/2785763.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/2000-2999/2785.zip#2785763.pdf",
+  "sha256": "59db113e000ba5708b9be45a8ac3b2684917d02db38c842ccc657e050d5e8fa4",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/4577877.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/4000-4999/4577.zip#4577877.pdf",
+  "sha256": "93bf52e2544b1f20aa754dbe83d9255b7c7b0b451bbb5c2f1819768c801bbe57",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/7000703.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/7000-7999/7000.zip#7000703.pdf",
+  "sha256": "e1f4d6d8c3c037bec6cf1f94c4537348e04ac0447d15e810aacb398bef8815f3",
+  "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/7081141.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/7000-7999/7081.zip#7081141.pdf",
+  "sha256": "e48ddaa3bee1876a5f42c6fa716dd6defac849b864386b4b8c0543fc678d2b1d",
+  "license": "not stated (public document in CC-MAIN-2021-31-PDF-UNTRUNCATED); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/thermia_do_ddo_datablad_fin_15122015.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/6000-6999/6805.zip#6805355.pdf",
+  "sha256": "dba282806c06911c35aeb58a761c970b15869a84904214b4a6f1e6807b521a6b",
+  "license": "not stated (public document in CC-MAIN-2021-31-PDF-UNTRUNCATED); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/Raiko_T14_kayttajan_kasikirja.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/5000-5999/5005.zip#5005901.pdf",
+  "sha256": "a1889b807a4fe0eee701020f6b35304b16dce2529bdd98ee2b92bab3a5819cde",
+  "license": "not stated (public document in CC-MAIN-2021-31-PDF-UNTRUNCATED); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/477206.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/477.zip#477/477206.pdf",
+  "sha256": "fe49ff372925f43532d4f52206b18451bba66f7fb8fce2c0d99e3c276a892405",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ },
+ {
+  "local": "docs/pdf/151974.pdf",
+  "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/govdocs1/zipfiles/151.zip#151/151974.pdf",
+  "sha256": "45b72dfccf3c6aa76fa383435d0a4015b1ecb5ff5679acde52a4c2464401cddd",
+  "license": "not stated (file of a .gov site in GovDocs1, which may be redistributed); not kept in this repository"
+ }
+]
