@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { resolvePackage } from './dependencies.mjs';
-import { boldFont, documentText, monospaced, pageLines } from './pdftext.mjs';
+import { boldFont, documentText, monospaced, pageLines, tableItems, withHyphens } from './pdftext.mjs';
 
 const run = promisify(execFile);
 export const MISSING_CONVERTER = 'DOKTIMOI_MISSING_CONVERTER';
@@ -169,11 +169,18 @@ export function createExtraction(assetDir, ocrCache, start) {
     try {
       for (let number = 1; number <= doc.numPages; number++) {
         const page = await doc.getPage(number);
-        const content = await page.getTextContent();
+        const content = await page.getTextContent({ includeMarkedContent: true });
+        // What people fill in is not part of the page's text: pdf.js gives it with the form's fields.
+        for (const { subtype, hidden, rect, fieldValue: value, checkBox, radioButton, exportValue, buttonValue } of await page.getAnnotations()) {
+          if (subtype !== 'Widget' || hidden) continue;
+          const str = checkBox || radioButton ? (value && value !== 'Off' && value === (exportValue ?? buttonValue) ? '[x]' : '[ ]') : [value].flat().filter(part => typeof part === 'string').join(', ');
+          if (str.trim()) content.items.push({ str, dir: 'ltr', transform: [10, 0, 0, 10, rect[0] + 2, rect[1] + 4], width: Math.min(rect[2] - rect[0], str.length * 5), height: 10, fontName: '', hasEOL: false, field: true });
+        }
         // Fonts reach commonObjs with the operator list; their names tell bold faces apart.
         const operations = await page.getOperatorList();
         const ofFont = test => fontName => { try { return test(page.commonObjs.get(fontName)); } catch { return false; } };
-        const lines = pageLines(content.items, ofFont(boldFont), ofFont(monospaced));
+        const items = tableItems(withHyphens(content.items, operations, pdfjs.OPS.showText), await page.getStructTree());
+        const lines = pageLines(items, ofFont(boldFont), ofFont(monospaced));
         const text = lines.map(line => line.text).join('\n');
         const entry = { number, lines };
         pages.push(entry);

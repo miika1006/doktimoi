@@ -43,10 +43,10 @@ export function pageLines(items, isBold = () => false, isFixed = () => false) {
     const [cos, sin] = quarter[turn];
     const fixed = isFixed(item.fontName) && Math.abs(item.width) > 0;
     // Runs of spaces are layout, except in code.
-    const str = fixed ? item.str.replace(/\s/g, ' ') : item.str.replace(/\s+/g, ' ');
+    const str = item.table ? item.str : fixed ? item.str.replace(/\s/g, ' ') : item.str.replace(/\s+/g, ' ');
     const width = Math.abs(item.width) || str.length * size * 0.5;
     const along = x * cos + y * sin;
-    const run = { str, size, along, end: along + width, perp: -x * sin + y * cos, bold: isBold(item.fontName), order, ...(fixed && { unit: width / item.str.length }) };
+    const run = { str, size, along, end: along + width, perp: -x * sin + y * cos, bold: !item.table && isBold(item.fontName), order, table: item.table, ...(fixed && { unit: width / item.str.length }) };
     if (!groups.has(turn)) groups.set(turn, []);
     groups.get(turn).push(run);
   });
@@ -190,7 +190,8 @@ function finish(line, column) {
   const size = [...sizes].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? line.size;
   // Spaces at the start of a line of code are drawn text in some files and an offset in others.
   const left = line.runs[0].along + (unit ? unit * (text.length - text.trimStart().length) : 0);
-  return { text: text.trim(), perp: line.perp, size, bold: chars > 0 && bold === chars, chars, cells, left, column, unit };
+  const table = line.runs.find(run => run.table)?.table;
+  return { text: text.trim(), perp: line.perp, size, bold: chars > 0 && bold === chars, chars, cells, left, column, unit: table ? undefined : unit, table };
 }
 
 const normalize = text => text.toLowerCase().replace(/\d+/g, '#').replace(/\s+/g, ' ').trim();
@@ -218,6 +219,7 @@ export function documentText(pages) {
   // Bold lines are headings only where most text is not bold.
   const boldHeadings = boldChars < 0.5 * [...sizes.values()].reduce((sum, chars) => sum + chars, 0);
   const isHeading = line => {
+    if (line.table) return false;
     if (fixedIsCode && line.unit) return false;
     const letters = (line.text.match(/\p{L}/gu) ?? []).length;
     if (line.text.length > 150 || letters < 3 || letters < 0.5 * line.text.replace(/\s/g, '').length || /[,;]$/.test(line.text)) return false;
@@ -269,7 +271,7 @@ export function documentText(pages) {
       const continues = prior && gap <= 0 && !/[.!?:;]$/.test(prior.text) && /^\p{Ll}/u.test(line.text);
       const indent = prior && line.column === prior.column ? line.left - margin(line.column) : 0;
       const indented = !rows && indent > 0.7 * line.size && indent < 5 * line.size && prior.left - margin(prior.column) < 0.3 * prior.size;
-      const breaks = !prior || result.at(-1).code || (gap <= 0 && !continues) || wide || indented || Math.abs(prior.size - line.size) > 0.15 * body
+      const breaks = prior?.table !== line.table ? true : line.table ? false : !prior || result.at(-1).code || (gap <= 0 && !continues) || wide || indented || Math.abs(prior.size - line.size) > 0.15 * body
         || heading !== result.at(-1).heading || heading && level(line) !== level(prior);
       if (breaks) result.push({ heading, level: heading ? level(line) : 0, lines: [] });
       result.at(-1).lines.push(line.text);
@@ -312,11 +314,16 @@ export function documentText(pages) {
     for (const block of page) {
       if (block.code) continue;
       if (block.heading) { block.lines = [block.lines.join(' ')]; continue; }
+      if (block.lines[0]?.startsWith('| ')) {
+        block.lines = block.lines.map(line => line.replace(/([\p{L}\p{N}]*\p{Ll})([-\u00ad\u2010])\v(\p{Ll}[\p{L}\p{N}]*)/gu, (_, left, mark, next) =>
+          left + (mark !== '\u00ad' && words.has(`${left}-${next}`.toLowerCase()) && !words.has(`${left}${next}`.toLowerCase()) ? '-' : '') + next).replaceAll('\v', ' '));
+        continue;
+      }
       for (let k = 0; k + 1 < block.lines.length; k++) {
         const end = HYPHEN_END.exec(block.lines[k]);
         const next = /^(\p{Ll}[\p{L}\p{N}]*)(\S*)\s*(.*)$/u.exec(block.lines[k + 1]);
         if (!end || !next) continue;
-        const left = /[\p{L}\p{N}]+(?=[-­‐]$)/u.exec(block.lines[k])[0];
+        const left = /[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*(?=[-­‐]$)/u.exec(block.lines[k])[0];
         const soft = block.lines[k].endsWith('­');
         const hyphenated = !soft && words.has(`${left}-${next[1]}`.toLowerCase()) && !words.has(`${left}${next[1]}`.toLowerCase());
         block.lines[k] = block.lines[k].slice(0, -1) + (hyphenated ? '-' : '') + next[1] + next[2];
@@ -327,4 +334,83 @@ export function documentText(pages) {
   }
   return blocks.map(page => page.filter(block => block.lines.length)
     .map(block => block.code ? codeBlock(block.lines.join('\n')).trim() : block.heading ? `${'#'.repeat(block.level)} ${block.lines.join(' ')}` : block.lines.join('\n')).join('\n\n'));
+}
+
+/**
+ * Rows of tagged tables as one item each, so that a row stays one line however its cells wrap.
+ * @param items text items with marked content @param tree the page's structure tree
+ */
+export function tableItems(items, tree) {
+  const open = [], parts = new Map(), plain = [];
+  for (const item of items) {
+    if (item.type?.startsWith('beginMarkedContent')) open.push(item.id);
+    else if (item.type === 'endMarkedContent') open.pop();
+    else { const id = open.findLast(Boolean); plain.push(item); if (id) parts.set(id, [...(parts.get(id) ?? []), item]); }
+  }
+  const all = (node, role) => node.role === role ? [node] : (node.children ?? []).flatMap(child => all(child, role));
+  const itemsOf = node => node.type === 'content' ? parts.get(node.id) ?? [] : (node.children ?? []).flatMap(itemsOf);
+  const gone = new Map();
+  for (const table of tree ? all(tree, 'Table') : []) {
+    const reach = [];
+    const rows = all(table, 'TR').map(row => {
+      const cells = [];
+      // A merged cell leaves an empty one at every further place that it covers.
+      const covered = () => { while (reach[cells.length] > 0) { reach[cells.length]--; cells.push({ head: false, items: [] }); } };
+      for (const cell of row.children.filter(child => /^T[HD]$/.test(child.role))) {
+        covered();
+        for (let k = 0; k < (cell.colSpan ?? 1); k++) { reach[cells.length] = (cell.rowSpan ?? 1) - 1; cells.push({ head: cell.role === 'TH', items: k ? [] : itemsOf(cell) }); }
+      }
+      covered();
+      return cells;
+    });
+    for (const row of rows) for (const cell of row) cell.text = cell.items.map(item => item.str + (item.hasEOL ? '\v' : '')).join('').replace(/[^\S\v]+/g, ' ').replace(/ ?\v[\v ]*/g, '\v').trim().replaceAll('|', '\\|');
+    // A single row or column needs no table, and a cell with a whole table's text in it is a fault of the program that wrote the tags.
+    if (rows.length < 2 || Math.max(...rows.map(row => row.length)) < 2 || rows.some(row => row.some(cell => cell.text.length > 500))) continue;
+    // The fields of a form have no place in the tags, so a table with some in it stays as lines, where each stands beside its words.
+    const corner = (pick, at) => rows.flat().flatMap(cell => cell.items).reduce((best, item) => pick(best, item.transform[at]), pick(...[]));
+    const [left, low, right, high] = [corner(Math.min, 4), corner(Math.min, 5), corner(Math.max, 4), corner(Math.max, 5)];
+    if (plain.some(({ field, transform: [, , , , x, y] = [] }) => field && x > left - 20 && x < right + 20 && y > low - 20 && y < high + 20)) continue;
+    for (const [k, row] of rows.entries()) {
+      const own = row.flatMap(cell => cell.items).filter(item => item.str.trim());
+      if (!own.length) continue;
+      const from = Math.min(...own.map(item => item.transform[4])), to = Math.max(...own.map(item => item.transform[4] + item.width)), top = own.reduce((a, b) => b.transform[5] > a.transform[5] ? b : a);
+      // Rows of another width than the headings would stand under the wrong ones.
+      const head = k === 0 && row.every(cell => cell.head || !cell.text) && rows.every(other => other.length === row.length);
+      const str = `| ${row.map(cell => cell.text).join(' | ')} |${head ? `\n|${' --- |'.repeat(row.length)}` : ''}`;
+      for (const item of own) gone.set(item, null);
+      gone.set(own[0], { str, transform: [...top.transform.slice(0, 4), from, top.transform[5]], width: to - from, fontName: own[0].fontName, table });
+    }
+  }
+  return plain.flatMap(item => gone.has(item) ? gone.get(item) ?? [] : item);
+}
+
+/**
+ * Puts back the soft hyphens that pdf.js leaves out of the text. Some programs write every hyphen and minus sign as one, so "-419" came out as
+ * "419" and "60-64" as "6064". The glyphs of the operator list still have them.
+ * @param items text items @param operations the page's operator list @param showText pdf.js' number for drawing text
+ */
+export function withHyphens(items, operations, showText) {
+  const runs = operations.argsArray.filter((_, k) => operations.fnArray[k] === showText)
+    .map(([glyphs]) => glyphs.map(glyph => glyph?.width > 0 ? glyph.unicode ?? '' : '').join('').normalize('NFKC'));
+  if (!runs.some(run => run.includes('\u00ad'))) return items;
+  const plain = text => text.replace(/[\s\u00ad]+/g, ''), drawn = runs.map(plain).join(''), places = new Map();
+  let start = 0;
+  for (const run of runs) {
+    for (const { index } of run.matchAll(/\u00ad/g)) {
+      const at = start + plain(run.slice(0, index)).length, [before, after] = [run[index - 1], run[index + 1]];
+      const apart = (!before || /\s/.test(before)) && /^\s?$/.test(after ?? '') && run.trim().length > 1;
+      // A sign or a dash belongs to what follows, a hyphen to what it follows. The items around it can be on two lines.
+      places.set(`${drawn.slice(Math.max(0, at - 8), at)}|${drawn.slice(at, at + 4)}`, apart ? '- ' : after && !/[\p{L}\p{N}]/u.test(before ?? '') ? '-' : '');
+    }
+    start += plain(run).length;
+  }
+  const letters = items.map(item => [...item.str ?? '']), flat = letters.flatMap((list, k) => list.map((letter, at) => [letter, k, at])).filter(([letter]) => /\S/.test(letter));
+  const text = flat.map(([letter]) => letter).join('');
+  for (let n = 0; n <= flat.length; n++) {
+    const sign = places.get(`${text.slice(Math.max(0, n - 8), n)}|${text.slice(n, n + 4)}`);
+    if (sign === undefined) continue;
+    const [letter, k, at] = flat[sign && n < flat.length ? n : n - 1] ?? [];
+    if (letter) letters[k][at] = sign && n < flat.length ? sign + letters[k][at] : letters[k][at] + '-';
+  }
+  return items.map((item, k) => item.str ? { ...item, str: letters[k].join('') } : item);
 }
