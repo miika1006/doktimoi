@@ -46,6 +46,8 @@ short by the owner and are published; no more runs are needed.
 - ripgrep beside the index and [code mode](code-mode-plan.md) stay on the list for the next version.
 - Search by meaning gets one more, planned test: [plan](hybrid-plan.md). Its step 1, the recordings of GNO, can start.
 - `build`, `sync` and `status` in Codex's `$` list: [plan](codex-commands-plan.md), not started.
+- Readers of our own instead of the npm packages and LibreOffice, in six steps: [plan](own-readers-plan.md), not started. Working
+  trial code for every part is in [`benchmarks/own-readers/`](../benchmarks/own-readers/README.md).
 
 ## Added passages
 
@@ -155,7 +157,8 @@ short by the owner and are published; no more runs are needed.
 - The key of go-10 contains "(added in Go 1.21)", which the question does not ask for. Correcting it moves
   go-10 to hand review in every recorded run.
 - The checker marks a rounded value or another thousands separator as missing.
-- GitHub's Ubuntu job sometimes hangs in `apt-get install libreoffice` until its time limit.
+- GitHub's Ubuntu job sometimes hangs in `apt-get install libreoffice` until its time limit. Step 2 of the
+  [readers plan](own-readers-plan.md) needs no LibreOffice.
 - **ripgrep beside the index** has shown no gain so far (Claude Code, five runs a task): Go 215,748 tokens a run against
   227,874 without it, Node.js 125,963 against 106,224, the same values found. Both tasks leave almost nothing to find. It needs a
   task where Doktimoi misses something.

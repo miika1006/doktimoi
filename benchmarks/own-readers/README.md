@@ -23,7 +23,7 @@ same machine, so compare them only within a row.
 | `office/xlsx.mjs` | SheetJS | 90 workbooks, 280,968 cells | values and formulas the same; 111 shown texts differ | 2.3 → 1.8 s |
 | `office/xls.mjs` (`.xls`, `.xlsb`) | SheetJS | 410 workbooks, 822,782 cells | values the same; 665 shown texts and 8,751 formulas are written otherwise | 8.8 → 3.7 s |
 | `office/doc.mjs` (Word 2 to 2003) | LibreOffice | 145 files, all that LibreOffice reads | 110 with the same words; of 203,581 words 1,323 only there, 2,161 only here | 0.1 s here |
-| `office/ppt.mjs` | LibreOffice | 114 files | 90 with the same words; of 44,251 words 703 only there, 223 only here | 0.1 s here |
+| `office/ppt.mjs` | LibreOffice | 117 files that LibreOffice reads | 115 read, the others are of PowerPoint 95 and 4; 90 with the same words; of 49,947 words 799 only there, 223 only here | 0.1 s here |
 | `office/rtf.mjs` | LibreOffice | 145 files | 127 with the same words; of 202,911 words 392 only there, 114 only here | 1.4 s here |
 | `pdf/pdf.mjs` | pdfjs-dist | 135 PDFs, 1,305 pages, 296,195 words | 1,103 pages the same; 21 words only today, 11 only here, 870 joined or split otherwise | 42.2 → 8.4 s |
 | `pdf/tables.mjs` | nothing today | 143 tagged tables, 1,198 rows | every row whole; today 519 of the 1,002 rows with two or more filled cells are one whole line | |
@@ -41,6 +41,26 @@ Two measurements that the plan rests on and that replace nothing:
   random pages 132 → 46 megapixels and 178 → 51 seconds for drawing and reading together. Every word that only today's way finds is a misreading or stands in the
   page's own text. In a quarter of all pages, 32 of 327 had letters drawn as shapes, such as logos, and 15 of these had no picture, so that today nobody reads them.
 - `pdf/tag-cover.mjs` shows that tags reach all text on only 157 of 656 pages of tagged documents, so text may never depend on them.
+
+## The same on every system
+
+`check-systems.mjs` runs the readers on documents that are in the repository and compares 400 results with `systems.json`, which was made on Linux x64. It also
+holds the lock with eight processes, three times, and with `--recognition` reads eight pages with today's engine and with ours. GitHub runs it on six systems when this
+folder changes ([workflow](../../.github/workflows/own-readers.yml)). On 2 January 2027, Node 24, all 400 results and all 218 recognized lines were the same everywhere:
+
+| System | Processor | Reading with two threads, today → own | Times as long | Most memory, MB |
+|---|---|---:|---:|---:|
+| Linux x64 | Xeon 8573C; EPYC 9V45; Xeon 8370C | 8.2 → 33.9; 6.8 → 31.4; 10.1 → 43.4 s | 4.2; 4.6; 4.3 | 642 → 791 |
+| Linux ARM | not named, three runs | 18.9 → 23.8; 19.3 → 35.9; 18.8 → 23.9 s | 1.3; 1.9; 1.3 | 630 → 802 |
+| Windows x64 | EPYC 7763; EPYC 9V74; EPYC 7763 | 18.2 → 47.8; 14.7 → 38.4; 17.7 → 47.9 s | 2.6; 2.6; 2.7 | 429 → 629 |
+| Windows ARM | Cobalt 200; Cobalt 100; Cobalt 100 | 20.2 → 23.7; 20.6 → 35.7; 21.1 → 36.5 s | 1.2; 1.7; 1.7 | 447 → 635 |
+| macOS ARM | Apple M1, virtual | 15.7 → 27.8 s | 1.8 | 1,031 → 1,064 |
+| macOS x64 | Core i7-8700B | 75.8 → 53.2 s | 0.7 | 728 → 659 |
+
+On an Intel Mac today's library has no native version and runs as WebAssembly as well. In the first run three of the eight processes gave up on Windows x64: the
+lock counted every earlier wait as a refusal. The corrected lock held in all 12 rounds on the two Windows systems.
+
+After a wanted change of a reader, `node check-systems.mjs --write` renews `systems.json`.
 
 ## Run a comparison
 

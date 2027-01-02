@@ -2,8 +2,10 @@
 import { ole } from './ole.mjs';
 export function ppt(buffer) {
   const files = ole(buffer),
-    b = files?.get('PowerPoint Document')?.data,
-    cu = files?.get('Current User')?.data;
+    // A file saved for PowerPoint 95 and 97 at once keeps the newer part in a folder of its own.
+    part = name => (files?.get(`PP97_DUALSTORAGE/${name}`) ?? files?.get(name))?.data,
+    b = part('PowerPoint Document'),
+    cu = part('Current User');
   if (!b) throw new Error('no presentation');
   const rec = p =>
     p + 8 <= b.length ? { ver: b[p] & 15, inst: b.readUInt16LE(p) >> 4, type: b.readUInt16LE(p + 2), len: b.readUInt32LE(p + 4), at: p + 8 } : null;

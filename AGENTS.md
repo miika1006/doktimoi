@@ -38,7 +38,8 @@ still comes first.
 - `plugin/.claude-plugin/plugin.json` is the Claude Code manifest and `plugin/plugin.json` the
   Codex manifest. Bump the version in both and `plugin/skills/doktimoi/package.json` together.
 - `tests/` – `node:test` suites. `benchmarks/` – agent benchmark runner, the
-  retrieval validator, the free test bench (`replay/`) and recorded evidence.
+  retrieval validator, the free test bench (`replay/`), trial readers that the plugin does not use
+  (`own-readers/`, see [the plan](docs/own-readers-plan.md)) and recorded evidence.
 - `examples/kubernetes/` – a pinned corpus with SHA-256 hashes. Never edit it.
 
 ## Commands
