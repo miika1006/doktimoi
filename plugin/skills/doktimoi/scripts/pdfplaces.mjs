@@ -65,10 +65,10 @@ export const textBoxes = (items, { transform }) =>
     });
 
 /**
- * The places to read, from top to bottom. Joins boxes that touch, and drops those too small for a word, but none of `coded`, whose text is taken out. A box grows by the text that crosses its edge, because half a line is misread
- * and then looks like new text.
+ * The places to read, from top to bottom. Joins boxes that touch, and drops those too small for a word, but none of `coded`, whose text is taken out. A box grows by the drawn letters and then
+ * the text that cross its edge, because half a line is misread and then looks like new text.
  */
-export function areas(boxes, coded, text, W, H, scale) {
+export function areas(boxes, coded, letters, text, W, H, scale) {
   const inside = list => list.map(b => [Math.max(0, b[0]), Math.max(0, b[1]), Math.min(W, b[2]), Math.min(H, b[3])]).filter(b => b[2] - b[0] >= 1 && b[3] - b[1] >= 1);
   const grow = list => {
     const groups = [];
@@ -83,7 +83,13 @@ export function areas(boxes, coded, text, W, H, scale) {
     return groups;
   };
   const large = [...grow(inside(boxes)).filter(g => g[2] - g[0] >= 20 * scale && g[3] - g[1] >= 8 * scale), ...inside(coded)];
-  return grow(large.map(g => text.filter(t => touch(t, g)).reduce(join, g)))
+  const including = (g, list) => list.filter(t => touch(t, g)).reduce(join, g);
+  // The letters of a slanted word stand below one another, so each can bring in the next.
+  const whole = g => {
+    for (let next; (next = including(g, letters)).some((at, i) => at !== g[i]);) g = next;
+    return including(g, text);
+  };
+  return grow(large.map(whole))
     .map(g => [Math.max(0, Math.floor(g[0])), Math.max(0, Math.floor(g[1])), Math.min(W, Math.ceil(g[2])), Math.min(H, Math.ceil(g[3]))])
     .sort((p, q) => p[1] - q[1] || p[0] - q[0]);
 }

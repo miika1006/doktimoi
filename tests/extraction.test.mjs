@@ -211,7 +211,9 @@ test('text in a PDF font without a Unicode table gives way to what the page show
 test('one sign without a letter does not condemn a PDF font, small text taken out is still read, and drawn words are told apart', () => {
   const item = (str, fontName) => ({ str, fontName });
   assert.deepEqual([...nonsense([item('\x07 The fee is 120 euros a year for all members.', 'text'), item('\x07', 'signs'), item('6HSW\x03\x15', 'broken')])], ['broken']);
-  assert.deepEqual(areas([[500, 500, 510, 510]], [[100, 100, 108, 112]], [], 1000, 1000, 2.5), [[100, 100, 108, 112]]);
+  assert.deepEqual(areas([[500, 500, 510, 510]], [[100, 100, 108, 112]], [], [], 1000, 1000, 2.5), [[100, 100, 108, 112]]);
+  // The first letters of a slanted word stand below its row, each at the corner of the next.
+  assert.deepEqual(areas([[100, 100, 200, 140]], [], [[90, 138, 102, 150], [80, 148, 92, 160], [300, 300, 312, 312]], [], 1000, 1000, 2.5), [[80, 100, 200, 160]]);
   // Digits have boxes of one size: only their outlines tell the numbers of two invoices apart.
   const number = digits => digits.map((low, n) => Object.assign([20 * n, 0, 20 * n + 15, 25], { points: [20 * n, 0, 20 * n + 15, low, 20 * n + 5, 25] }));
   const key = digits => rowsOfShapes(number(digits))[0].key;
@@ -222,7 +224,7 @@ test('one sign without a letter does not condemn a PDF font, small text taken ou
   const letters = Array.from({ length: 9 }, (_, n) => [[3, null], [1, [5, 0, 0, 7, 72 + 6 * n, 600]], [2, ['i', 5, 7]], [4, null]]).flat();
   const { pictures, shapes } = places({ fnArray: letters.map(([op]) => op), argsArray: letters.map(([, args]) => args) }, OPS, { transform: [2.5, 0, 0, -2.5, 0, 1980], scale: 2.5 });
   assert.equal(pictures.length, 9);
-  assert.equal(areas([...pictures, ...rowsOfShapes(shapes).map(row => row.box)], [], [], 1530, 1980, 2.5).length, 1);
+  assert.equal(areas([...pictures, ...rowsOfShapes(shapes).map(row => row.box)], [], [], [], 1530, 1980, 2.5).length, 1);
 });
 
 test('a PDF page on a very large sheet is drawn smaller instead of failing the file', async t => {

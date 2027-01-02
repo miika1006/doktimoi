@@ -219,7 +219,7 @@ export function createExtraction(assetDir, ocrCache, start) {
             await page.render({ canvasContext: surface.context, viewport }).promise;
             const { canvas } = surface, [coded, plain] = [true, false].map(is => textBoxes(items.filter(item => codes.has(item.fontName) === is), viewport));
             // A page without text of its own is read whole.
-            const boxes = mode === 'auto' && printed ? areas([...pictures, ...rows.map(row => row.box)], coded, plain, canvas.width, canvas.height, viewport.scale) : undefined;
+            const boxes = mode === 'auto' && printed ? areas([...pictures, ...rows.map(row => row.box)], coded, shapes, plain, canvas.width, canvas.height, viewport.scale) : undefined;
             const result = await ocr(canvas.toBuffer('image/png'), boxes, canvas);
             entry.visual = result.visual;
             if (result.unavailable) {
