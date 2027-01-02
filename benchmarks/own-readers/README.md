@@ -76,7 +76,7 @@ Measurements that the plan rests on and that replace nothing:
   | `pdf-office` | 54.2 → 53.9% | −0.2 (−0.5 to +0.1) | 52.9 → 52.9% |
   | `ely-pdf` | 27.8 → 28.0% | +0.2 (0.0 to +0.7) | 65.7 → 65.7% |
   | `open-records`, two keys cut | 87.4 → 87.4% | 0.0 | 25.9 → 25.9% |
-  | `go-docs` | 56.4 → 56.4% | 0.0 | not measured |
+  | `go-docs` | 56.4 → 56.4% | 0.0 | 70.0 → 70.0% |
 
   Three questions lose 7 to 17 points because another passage takes the shared room; asked alone they lose nothing. With one rule off at a time, the headings of Word templates account for the whole loss in `word-fi`, and the headings of Excel sheets for that in `business-office`. A gain cannot show here, because the keys were
   written from today's text. Two keys of `open-records` hold dates in the old form (`display="3/18/17"`); uncut they make it 81.5%. Four of these folders carry the mark `sealed`. Their agent runs are finished, and they were measured on a copy without the mark, so they no longer count as unseen.
