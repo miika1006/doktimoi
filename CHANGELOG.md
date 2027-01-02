@@ -3,6 +3,12 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## Unreleased
+
+- **Minus signs and hyphens in PDFs:** some programs store every hyphen and minus sign as a soft hyphen, which was left out, so "-419" was read as "419" and "60-64" as "6064". They are read now. Such pages were also taken for unread and recognized a second time.
+- **Tables in PDFs:** where a PDF has tags for its tables, each row is one line, also when its cells take several, and the cells stand under their headings.
+- **Filled PDF forms:** what was typed or ticked in a form is read where it stands on the page.
+
 ## 0.22.1
 
 - Comparisons and `calculate` read negative numbers, with or without a unit. They used to leave them out and
