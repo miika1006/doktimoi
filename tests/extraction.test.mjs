@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { convert, safePath } from '../plugin/skills/doktimoi/scripts/sources.mjs';
 import { officeCandidates, additionalOcrLines, createExtraction, tableCell } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
+import { documentText } from '../plugin/skills/doktimoi/scripts/pdftext.mjs';
 import { openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 
@@ -97,22 +98,26 @@ function pdfOf(objects) {
 const stream = (text, entries = '') => `<< /Length ${Buffer.byteLength(text, 'latin1')} ${entries}>>\nstream\n${text}\nendstream`;
 const pdfText = async objects => (await convert('doc.pdf', pdfOf(objects))).chunks.map(chunk => chunk.text).join('\n');
 
-test('a row of a tagged PDF table is one line under its headings, with empty cells where a merged cell reaches', async () => {
+/** A page with a tagged table. */
+function taggedTable(cells) {
   // Each cell is a marked piece of the page: [role, row, column, text, rows and columns that it covers].
+  const content = cells.map(([role, row, column, text], id) => `/${role} << /MCID ${id} >> BDC BT /F1 10 Tf 1 0 0 1 ${72 + 100 * column} ${700 - 20 * row} Tm (${text}) Tj ET EMC`).join('\n');
+  const numbers = [...new Set(cells.map(cell => cell[1]))], first = 8, row = n => first + cells.length + n;
+  return ['<< /Type /Catalog /Pages 2 0 R /MarkInfo << /Marked true >> /StructTreeRoot 6 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /StructParents 0 /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>', stream(content),
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    `<< /Type /StructTreeRoot /K 7 0 R /ParentTree << /Nums [0 [${cells.map((_, id) => `${first + id} 0 R`).join(' ')}]] >> >>`,
+    `<< /Type /StructElem /S /Table /P 6 0 R /K [${numbers.map(n => `${row(n)} 0 R`).join(' ')}] >>`,
+    ...cells.map(([role, n, , , [rows, columns] = [1, 1]], id) => `<< /Type /StructElem /S /${role} /P ${row(n)} 0 R /Pg 3 0 R /K ${id} /A << /O /Table /RowSpan ${rows} /ColSpan ${columns} >> >>`),
+    ...numbers.map(n => `<< /Type /StructElem /S /TR /P 7 0 R /K [${cells.flatMap((cell, id) => cell[1] === n ? [`${first + id} 0 R`] : []).join(' ')}] >>`)];
+}
+
+test('a row of a tagged PDF table is one line under its headings, with empty cells where a merged cell reaches', async () => {
   const cells = [['TH', 0, 0, 'Region'], ['TH', 0, 1, 'Men'], ['TH', 0, 2, 'Women'], ['TH', 0, 3, 'All'],
     ['TD', 1, 0, 'North', [2, 1]], ['TD', 1, 1, '10'], ['TD', 1, 2, '20'], ['TD', 1, 3, '2015) Tj -30 0 Td (Year'],
     ['TD', 2, 1, 'not known', [2, 2]], ['TD', 2, 3, '31'],
     ['TD', 3, 0, 'South) Tj 0 -9 Td (linja-) Tj 0 -9 Td (auto'], ['TD', 3, 3, '32']];
-  const content = cells.map(([role, row, column, text], id) => `/${role} << /MCID ${id} >> BDC BT /F1 10 Tf 1 0 0 1 ${72 + 100 * column} ${700 - 20 * row} Tm (${text}) Tj ET EMC`).join('\n');
-  const first = 8, row = n => first + cells.length + n;
-  const objects = ['<< /Type /Catalog /Pages 2 0 R /MarkInfo << /Marked true >> /StructTreeRoot 6 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /StructParents 0 /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>', stream(content),
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
-    `<< /Type /StructTreeRoot /K 7 0 R /ParentTree << /Nums [0 [${cells.map((_, id) => `${first + id} 0 R`).join(' ')}]] >> >>`,
-    `<< /Type /StructElem /S /Table /P 6 0 R /K [${[0, 1, 2, 3].map(n => `${row(n)} 0 R`).join(' ')}] >>`,
-    ...cells.map(([role, n, , , [rows, columns] = [1, 1]], id) => `<< /Type /StructElem /S /${role} /P ${row(n)} 0 R /Pg 3 0 R /K ${id} /A << /O /Table /RowSpan ${rows} /ColSpan ${columns} >> >>`),
-    ...[0, 1, 2, 3].map(n => `<< /Type /StructElem /S /TR /P 7 0 R /K [${cells.flatMap((cell, id) => cell[1] === n ? [`${first + id} 0 R`] : []).join(' ')}] >>`)];
-  assert.equal(await pdfText(objects), ['| Region | Men | Women | All |', '| --- | --- | --- | --- |', '| North | 10 | 20 | 2015 Year |', '|  | not known |  | 31 |', '| South linja-auto |  |  | 32 |'].join('\n'));
+  assert.equal(await pdfText(taggedTable(cells)), ['| Region | Men | Women | All |', '| --- | --- | --- | --- |', '| North | 10 | 20 | 2015 Year |', '|  | not known |  | 31 |', '| South linja-auto |  |  | 32 |'].join('\n'));
 });
 
 test('what was filled into a PDF form is read where it stands', async () => {
@@ -126,13 +131,33 @@ test('what was filled into a PDF form is read where it stands', async () => {
   assert.equal(text, 'Name Maija Example\nWants a parking place [x]\nWants a key [ ]');
 });
 
+test('a list in a PDF form gives what it shows, a password stays out, and a turned page keeps each value beside its name', async () => {
+  const text = await pdfText(['<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [6 0 R 7 0 R] >> >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /Rotate 90 /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R /Annots [6 0 R 7 0 R] >>',
+    stream([[100, 'City'], [120, 'Code']].map(([x, word]) => `BT /F1 10 Tf 0 1 -1 0 ${x} 72 Tm (${word}) Tj ET`).join('\n')), '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Annot /Subtype /Widget /FT /Ch /Ff 131072 /T (city) /V (091) /Opt [[(091) (Helsinki)] [(092) (Vantaa)]] /Rect [88 200 104 400] /F 4 >>',
+    '<< /Type /Annot /Subtype /Widget /FT /Tx /Ff 8192 /T (code) /V (secret123) /Rect [108 200 124 400] /F 4 >>']);
+  assert.equal(text, 'City Helsinki\nCode');
+});
+
+test('the rows of a table at the top of every PDF page are no running header, and an endless cell costs no time', async () => {
+  const pages = [1008, 1015, 1022].map((number, n) => [['TH', 0, 0, 'Invoice'], ['TH', 0, 1, 'Total'], ['TD', 1, 0, number], ['TD', 1, 1, 10 * n + 50]]);
+  const line = (rows, k) => ({ text: rows, perp: 700 - 14 * k, size: 10, bold: false, chars: 20, cells: 1, left: 72, column: 0 });
+  const blocks = documentText(pages.map(([, , [, , , number], [, , , total]]) => { const table = {};
+    return [{ ...line('| Invoice | Total |', 0), table }, { ...line(`| ${number} | ${total} |`, 1), table }, line('Some words below the table.', 6)]; }));
+  assert.deepEqual(blocks.map(text => /\| 10\d\d \| \d\d \|/.test(text)), [true, true, true]);
+  const start = performance.now();
+  assert.equal(await pdfText(taggedTable([['TH', 0, 0, 'A'], ['TH', 0, 1, 'B'], ['TD', 1, 0, 'x', [1, 30_000_000]]])), 'A B\nx');
+  assert.ok(performance.now() - start < 5000);
+});
+
 test('minus signs and hyphens that a PDF stores as soft hyphens stay', async () => {
   const unicode = '/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /X def 1 begincodespacerange <00> <FF> endcodespacerange 2 beginbfrange <20> <2C> <0020> <2E> <7E> <002E> endbfrange 1 beginbfchar <2D> <00AD> endbfchar endcmap end end';
   const text = await pdfText(['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
-    stream(['Change -772 people', 'Ages 60-64 in the ELY-centre', 'Total - all ages'].map((line, n) => `BT /F1 10 Tf 1 0 0 1 72 ${700 - 14 * n} Tm (${line}) Tj ET`).join('\n')),
+    stream(['Change -772 people', 'Ages 60-64 in the ELY-centre', 'Total - all ages', 'Result of it -1250 in 2023', 'Result of it 1250 in 2023'].map((line, n) => `BT /F1 10 Tf 1 0 0 1 72 ${700 - 14 * n} Tm (${line}) Tj ET`).join('\n')),
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding /ToUnicode 6 0 R >>', stream(unicode)]);
-  assert.equal(text, 'Change -772 people\nAges 60-64 in the ELY-centre\nTotal - all ages');
+  assert.equal(text, 'Change -772 people\nAges 60-64 in the ELY-centre\nTotal - all ages\nResult of it -1250 in 2023\nResult of it 1250 in 2023', 'only the drawn sign, not a number with the same neighbours');
 });
 
 test('a PDF page on a very large sheet is drawn smaller instead of failing the file', async t => {
