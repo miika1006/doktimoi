@@ -1,0 +1,709 @@
+{
+ "written": "2027-01-02",
+ "checked": "2027-01-02, by a second agent that had not written them",
+ "questions": [
+  {
+   "id": "rf-01",
+   "group": "pdf-tables",
+   "ask": "Paljonko avoimien työpaikkojen määrä muuttui Kirkkonummella huhtikuussa 2017 vuoden takaiseen verrattuna Uudenmaan työllisyyskatsauksen mukaan (kappaleina)?",
+   "lang": "fi",
+   "source": "pdf/7628010.pdf",
+   "answer": "Avoimia työpaikkoja oli Kirkkonummella 61 vähemmän kuin huhtikuussa 2016 (142, vuotta aiemmin 203), eli muutos oli -61 (-30 %).",
+   "value": [
+    "-61"
+   ],
+   "line": [
+    "Kirkkonummi"
+   ],
+   "column": "Muutos",
+   "passage": [
+    "Avoimet työpaikat"
+   ]
+  },
+  {
+   "id": "rf-02",
+   "group": "pdf-tables",
+   "ask": "Montako henkilöä enemmän tai vähemmän ulkomaalaisia oli työvoimakoulutuksessa Keski-Suomessa syyskuun 2018 lopussa kuin vuotta aiemmin?",
+   "lang": "fi",
+   "source": "pdf/3521009.pdf",
+   "answer": "Työvoimakoulutuksessa oli 95 ulkomaalaista vähemmän kuin vuotta aiemmin (256, kun syyskuussa 2017 oli 351), muutos -95.",
+   "value": [
+    "-95"
+   ],
+   "line": [
+    "Työvoimakoulutuksessa"
+   ],
+   "column": "MUUTOS LKM.",
+   "passage": [
+    "Ulkomaalaisten yhteenvetotaulukko"
+   ]
+  },
+  {
+   "id": "rf-03",
+   "group": "pdf-tables",
+   "ask": "Montako pistettä Sotkamon MM-vaelluksen ja SM-erävaelluksen 2017 ensiaputehtävässä voi saada KKK-kohdasta (kylmä, koho, kompressio)?",
+   "lang": "fi",
+   "source": "pdf/2017_tehtavat_Sotkamo17.1AB-1.pdf",
+   "answer": "KKK-kohdasta (kylmä, koho, kompressio) saa 0 - 3 pistettä; tapahtuman selvittelystä ja potilaan tutkimisesta kummastakin vain 0 - 1 p.",
+   "value": [
+    "0 - 3 p"
+   ],
+   "line": [
+    "KKK (kylmä, koho, kompressio)"
+   ],
+   "column": null,
+   "passage": [
+    "ENSIAPU"
+   ]
+  },
+  {
+   "id": "rf-04",
+   "group": "pdf-tables",
+   "ask": "How many Medicare Part D low-income subsidy appeals did SSA process in July 2006?",
+   "lang": "en",
+   "source": "pdf/741689.pdf",
+   "answer": "SSA processed 1,795 appeals in July 2006 (it received 1,913 that month), with an average processing time of 90.5 days.",
+   "value": [
+    "1,795"
+   ],
+   "line": [
+    "July 2006"
+   ],
+   "column": "Number of appeals processed",
+   "passage": [
+    "SSA Appeals Workloads"
+   ]
+  },
+  {
+   "id": "rf-05",
+   "group": "pdf-tables",
+   "ask": "Montako työtöntä naista Raaseporissa oli Uudenmaan työnvälitystilaston mukaan toukokuun 2013 lopussa?",
+   "lang": "fi",
+   "source": "pdf/1658463.pdf",
+   "answer": "Raaseporissa oli 475 työtöntä naista (miehiä 698, yhteensä 1173) 31.5.2013.",
+   "value": [
+    "475"
+   ],
+   "line": [
+    "RAASEPORI"
+   ],
+   "column": "NAISET",
+   "passage": [
+    "31.05.2013"
+   ]
+  },
+  {
+   "id": "rf-06",
+   "group": "pdf-tables",
+   "ask": "Kuinka suuri osuus vuosina 2010-2021 rakennettujen rivi-, erillis- ja paritaloyhtiöiden (Rt, Et, Pt) rakennusaikaisista sopimuksista koskee isännöintiä Kiinteistöliiton uudistalokyselyssä?",
+   "lang": "fi",
+   "source": "pdf/uudistalokysely2021-perustiedotjatalous.pdf",
+   "answer": "Rivi-, erillis- ja paritaloyhtiöistä 27,8 % ilmoitti sopimusten koskevan isännöintiä (kerrostaloista 13,8 %).",
+   "value": [
+    "27.8%"
+   ],
+   "line": [
+    "Rt, Et, Pt"
+   ],
+   "column": "Isännöintiä",
+   "passage": [
+    "Mitä asioita nämä rakennusaikana solmitut sopimukset koskevat?"
+   ]
+  },
+  {
+   "id": "rf-07",
+   "group": "pdf-tables",
+   "ask": "What has been filled in as the firm's address in the paid preparer section of the 2010 U.S. Individual Income Tax Return (Form 1040)?",
+   "lang": "en",
+   "source": "tests/prefilled_f1040.pdf",
+   "answer": "The firm's address field says \"foobar\"; the firm's name, EIN and phone number are empty.",
+   "value": [
+    "foobar"
+   ],
+   "line": [
+    "Firm’s address"
+   ],
+   "column": null,
+   "passage": [
+    "Paid Preparer Use Only"
+   ]
+  },
+  {
+   "id": "rf-08",
+   "group": "pdf-tables",
+   "ask": "In the sample PDF form with single-line and multiline text fields, what has been filled into the field that is limited to length 10?",
+   "lang": "en",
+   "source": "tests/annotation-text-widget.pdf",
+   "answer": "The field \"Single line, length 10\" contains only \"Lorem ipsu\", cut off after ten characters; the other fields hold the whole sentence.",
+   "value": [
+    "Lorem ipsu"
+   ],
+   "line": [
+    "Single line, length 10"
+   ],
+   "column": null,
+   "passage": []
+  },
+  {
+   "id": "rf-09",
+   "group": "excel",
+   "ask": "What was the daily vehicle-miles of travel (DVMT, in thousands) on Vermont's rural roads owned by the state highway agency in 2004?",
+   "lang": "en",
+   "source": "xls/477309.xls",
+   "answer": "10,991 thousand vehicle-miles a day on rural state highway agency-owned roads in Vermont (urban roads: 2,212 thousand).",
+   "value": [
+    "10,991"
+   ],
+   "line": [
+    "Vermont"
+   ],
+   "column": "DVMT 4/",
+   "passage": [
+    "RURAL"
+   ]
+  },
+  {
+   "id": "rf-10",
+   "group": "excel",
+   "ask": "How many people lived in Mandan city, North Dakota on July 1, 2002 according to the Census population estimates for incorporated places?",
+   "lang": "en",
+   "source": "xls/359509.xls",
+   "answer": "The July 1, 2002 population estimate for Mandan city is 16,769 (the April 1, 2000 estimates base is 16,718).",
+   "value": [
+    "16,769"
+   ],
+   "line": [
+    "Mandan city"
+   ],
+   "column": "July 1, 2002 Population",
+   "passage": []
+  },
+  {
+   "id": "rf-11",
+   "group": "excel",
+   "ask": "How many aircraft departures were scheduled at Spokane International in 2000, in the table of small air traffic hubs?",
+   "lang": "en",
+   "source": "xls/477633.xls",
+   "answer": "24,734 departures were scheduled at Spokane International in 2000; 26,581 were actually performed. The Spokane community total is 24,991.",
+   "value": [
+    "24,734"
+   ],
+   "line": [
+    "Spokane International"
+   ],
+   "column": "Scheduled",
+   "passage": [
+    "Aircraft Departures"
+   ]
+  },
+  {
+   "id": "rf-12",
+   "group": "excel",
+   "ask": "On what date in April 2008 did Comair flight 5477 from Norfolk, VA wait 220 minutes between the gate and wheels off?",
+   "lang": "en",
+   "source": "xls/639163.xls",
+   "answer": "Comair flight 5477 from Norfolk (ORF) to Cincinnati (CVG) had its 220-minute taxi-out on April 10, 2008 (shown as 4/10).",
+   "value": [
+    "4/10",
+    "4/10/2008",
+    "2008-04-10"
+   ],
+   "line": [
+    "Comair",
+    "5477"
+   ],
+   "column": "Flight Date",
+   "passage": []
+  },
+  {
+   "id": "rf-13",
+   "group": "excel",
+   "ask": "In the KSC spreadsheet for estimating facility and GSE acquisition costs, which amount of GSE costs is the GSE factor of the Traffic / Flight Control Facility based on, according to the cell comment?",
+   "lang": "en",
+   "source": "xls/048009.xls",
+   "answer": "The comment says the GSE factor is $37.48M in GSE costs divided by the $2.75M C of F cost.",
+   "value": [
+    "$37.48M"
+   ],
+   "line": [
+    "GSE Factor"
+   ],
+   "column": null,
+   "passage": [
+    "Traffic / Flight Control Facility"
+   ]
+  },
+  {
+   "id": "rf-14",
+   "group": "word",
+   "ask": "Which fire barrier should be used for a joint size of 5 to 30 inches according to the Materials section of the expansion control specification (interior wall and ceiling cover)?",
+   "lang": "en",
+   "source": "docx/8e50e2d2dab04dfb85707e0b5797fb82",
+   "answer": "For joint sizes from 5 to 30 inches the FB-17 Fire barrier is used; 1 to 4 inches takes Reflex and sizes of 30 inches and more take FB-97.",
+   "value": [
+    "FB-17 Fire barrier"
+   ],
+   "line": [
+    "Joint Size 5” -30”"
+   ],
+   "column": null,
+   "passage": [
+    "Materials"
+   ]
+  },
+  {
+   "id": "rf-15",
+   "group": "word",
+   "ask": "What is the penalty under the regulation \"Register\" of the Western Australian Mooring Regulations 1998 if a mooring licensee does not give written notice of changed particulars within 7 days?",
+   "lang": "en",
+   "source": "docx/Mooring Regulations 1998 Compare [03-c0-00] - [03-d0-01].docx",
+   "answer": "The penalty is $500 if the licensee does not give the Director General written notice of the alteration within 7 days (regulation 8(5)).",
+   "value": [
+    "$500"
+   ],
+   "line": [
+    "Penalty"
+   ],
+   "column": null,
+   "passage": [
+    "Register",
+    "within 7 days of the alteration"
+   ]
+  },
+  {
+   "id": "rf-16",
+   "group": "word",
+   "ask": "Monelle ilvekselle Suomen riistakeskus myönsi kannanhoidollisen poikkeusluvan metsästysvuonna 2023-2024? Tieto on maa- ja metsätalousministeriön suden metsästystä koskevan asetusmuistion luvussa Tarkemmat perustelut.",
+   "lang": "fi",
+   "source": "docx/cfd78d09-8eba-4fec-21d4-01f49258c053",
+   "answer": "Suomen riistakeskus myönsi poikkeusluvan 300 ilvekselle (kiintiö oli 320 ja lupia haettiin 640 ilvekselle); saaliiksi saatiin vain neljä.",
+   "value": [
+    "300 ilvekselle"
+   ],
+   "line": [
+    "myönsi poikkeusluvan"
+   ],
+   "column": null,
+   "passage": [
+    "Tarkemmat perustelut"
+   ]
+  },
+  {
+   "id": "rf-17",
+   "group": "word",
+   "ask": "Kuinka usein saapuvat viitemaksut noudetaan Ecom Oy:lle annettavassa Aktia Pankin pankkiyhteysvaltuutuksessa: päivittäin, viikoittain vai kuukausittain?",
+   "lang": "fi",
+   "source": "docx/10437159757980",
+   "answer": "Päivittäin: saapuvien viitemaksujen kohdalla on rastitettu pv (vko, 2 x kk ja 1 x kk ovat tyhjiä). Konekielisen tiliotteen samanlaisella rivillä ei ole rasteja.",
+   "value": [
+    "☒ pv"
+   ],
+   "line": [],
+   "column": null,
+   "passage": [
+    "Saapuvat viitemaksut"
+   ]
+  },
+  {
+   "id": "rf-18",
+   "group": "word",
+   "ask": "How much does IPBES estimate for the technical support unit in year 3 of one of the pending thematic assessments (IPBES/6/8)?",
+   "lang": "en",
+   "source": "docx/13347",
+   "answer": "187 500 US dollars in year 3, because it includes 3 months after the launch of the report at the Plenary; years 1 and 2 cost 150 000 each.",
+   "value": [
+    "187 500"
+   ],
+   "line": [
+    "Technical support unit",
+    "Year 3"
+   ],
+   "column": "Estimated costs (United States dollars)",
+   "passage": [
+    "Estimated cost of an assessment"
+   ]
+  },
+  {
+   "id": "rf-19",
+   "group": "csv",
+   "ask": "What was the 2005 refinery net input of kerosene and light gas oils in the Texas Gulf Coast district, in thousand barrels?",
+   "lang": "en",
+   "source": "csv/863574.csv",
+   "answer": "-13,874 thousand barrels, so the net input was negative (PAD District 3 as a whole: -9,891).",
+   "value": [
+    "-13,874"
+   ],
+   "line": [
+    "Kerosene and Light Gas Oils"
+   ],
+   "column": "Texas Gulf Coast",
+   "passage": [
+    "Refinery Net Inputs of Crude Oil and Petroleum Products"
+   ]
+  },
+  {
+   "id": "rf-20",
+   "group": "csv",
+   "ask": "In the 2004 general mobility table, how many thousand 25 to 29 year olds living as non-relatives of the householder had moved within the same county?",
+   "lang": "en",
+   "source": "csv/627776.csv",
+   "answer": "546 thousand non-relatives aged 25 to 29 moved within the same county (out of 2,310 thousand).",
+   "value": [
+    "546"
+   ],
+   "line": [
+    "Non-relative"
+   ],
+   "column": "Same county",
+   "passage": [
+    "25 to 29 years"
+   ]
+  },
+  {
+   "id": "rf-21",
+   "group": "csv",
+   "ask": "How many motor vehicle fatal crashes happened in 1996 on U.S. roads with a posted speed limit of 65 mph?",
+   "lang": "en",
+   "source": "csv/624088.csv",
+   "answer": "3,214 fatal crashes in 1996 at a posted limit of 65 mph (2,323 the year before; 523 at 60 mph).",
+   "value": [
+    "3,214"
+   ],
+   "line": [
+    "65 mph"
+   ],
+   "column": "1996",
+   "passage": [
+    "Motor Vehicle Fatal Crashes by Posted Speed Limit"
+   ]
+  },
+  {
+   "id": "rf-22",
+   "group": "html-mail",
+   "ask": "What was the value of U.S. imports of Advanced Technology Products in Grouping 04 from Singapore in November 2005 (in thousand dollars)?",
+   "lang": "en",
+   "source": "html/465260.html",
+   "answer": "Imports from Singapore in November 2005 were 533,553 thousand dollars (597,637 in December 2005; exports in November 156,490).",
+   "value": [
+    "533,553"
+   ],
+   "line": [
+    "Singapore (5590)"
+   ],
+   "column": "Imports NOVEMBER 2005",
+   "passage": []
+  },
+  {
+   "id": "rf-23",
+   "group": "html-mail",
+   "ask": "How many responses did the \"Did You Feel It?\" page get for the magnitude 5.8 earthquake near the east coast of Honshu, Japan on 2009-01-31?",
+   "lang": "en",
+   "source": "html/150217.html",
+   "answer": "43 responses for event US2009CMBM (magnitude 5.8, MMI IV).",
+   "value": [
+    "43"
+   ],
+   "line": [
+    "NEAR THE EAST COAST OF HONSHU, JAPAN",
+    "5.8"
+   ],
+   "column": "Response",
+   "passage": []
+  },
+  {
+   "id": "rf-24",
+   "group": "html-mail",
+   "ask": "What does the text file Test TxtB, attached to the test e-mail with the subject \"EML 1\", say?",
+   "lang": "en",
+   "source": "tests/testRFC822_multipart_attachments.eml",
+   "answer": "The attachment Test TxtB.txt says \"This is Test TXTB File for parser\"; the other attachment Test TxtA.txt has the same sentence with TXTA.",
+   "value": [
+    "This is Test TXTB File for parser"
+   ],
+   "line": [],
+   "column": null,
+   "passage": [
+    "Test TxtB.txt"
+   ]
+  },
+  {
+   "id": "rf-25",
+   "group": "pdf-letters",
+   "ask": "How much force does it take to press a button on the Seal Shield waterproof laser mouse?",
+   "lang": "en",
+   "source": "pdf/sealshield_silversurf_hiiri.pdf",
+   "answer": "The button press force is 70±10g (the button life is 10 million strokes).",
+   "value": [
+    "70±10g"
+   ],
+   "line": [
+    "Button Press Force"
+   ],
+   "column": null,
+   "passage": []
+  },
+  {
+   "id": "rf-26",
+   "group": "pdf-letters",
+   "ask": "How long must a patient wait after the last dose of reserpine before starting Xenazine, according to the Medication Guide?",
+   "lang": "en",
+   "source": "pdf/976611.pdf",
+   "answer": "At least 20 days after the last dose of reserpine; medicines with reserpine must not be taken together with Xenazine.",
+   "value": [
+    "20 days"
+   ],
+   "line": [
+    "wait at least"
+   ],
+   "column": null,
+   "passage": [
+    "reserpine"
+   ]
+  },
+  {
+   "id": "rf-27",
+   "group": "word-numbers",
+   "ask": "Which clause of the Sandwell mobility scooter policy says how long the council may take to answer a permission request, and how long is that?",
+   "lang": "en",
+   "source": "docx/mobility-scooter-policy-june-2024",
+   "answer": "Clause 6.5: the council will respond to requests within 28 days of receipt.",
+   "value": [
+    "28 days"
+   ],
+   "line": [
+    "The council will respond to requests"
+   ],
+   "column": null,
+   "passage": [
+    "6.5"
+   ]
+  },
+  {
+   "id": "rf-28",
+   "group": "word-numbers",
+   "ask": "How long a warranty does item F under Quality Assurance require in the architectural louver specification for model 2282?",
+   "lang": "en",
+   "source": "docx/ef6f8f0622744919ba27ccdfa16343dc",
+   "answer": "One year from the date of installation, for defective materials or workmanship. The ten and twenty year warranties elsewhere in the specification concern only the finish.",
+   "value": [
+    "one year"
+   ],
+   "line": [
+    "F. Warranty"
+   ],
+   "column": null,
+   "passage": [
+    "Quality Assurance"
+   ]
+  },
+  {
+   "id": "rf-29",
+   "group": "word-numbers",
+   "ask": "Kuinka suuria supermarketteja ja elintarvikekauppoja Katalonian esteettömyyssäännöstön kohdan 116.4 pistekirjoitusvaatimukset koskevat?",
+   "lang": "fi",
+   "source": "docx/FI",
+   "answer": "Kohta 116.4 koskee kauppoja, joissa on yli 250 neliömetriä yleiseen käyttöön tarkoitettuja tiloja. Verkkokauppoja koskevassa kohdassa 126.5 raja on 500 neliömetriä.",
+   "value": [
+    "250 neliömetrin"
+   ],
+   "line": [
+    "niillä on yli"
+   ],
+   "column": null,
+   "passage": [
+    "116.4"
+   ]
+  },
+  {
+   "id": "rf-30",
+   "group": "word-numbers",
+   "ask": "Kuinka usein taloyhtiössä on vähintään varmistettava, että varavirtajärjestelmä jaksaa syöttää poistumisreittivalaisimia riittävän kauan (luettelon kohta 4)?",
+   "lang": "fi",
+   "source": "docx/af35c85a-8608-fab0-47a2-80ab1653c457",
+   "answer": "Kohdan 4 osalta vähintään kerran vuodessa. Kohdat 1-3 on varmistettava vähintään neljästi vuodessa, mielellään kuukausittain.",
+   "value": [
+    "kerran vuodessa"
+   ],
+   "line": [
+    "kohdan 4 osalta"
+   ],
+   "column": null,
+   "passage": [
+    "4. varavirtajärjestelmä jaksaa syöttää"
+   ]
+  },
+  {
+   "id": "rf-31",
+   "group": "word-notes",
+   "ask": "What does the reviewer's note attached to the document that reads \"this is a comment paragraph!\" say?",
+   "lang": "en",
+   "source": "tests/testComment.docx",
+   "answer": "The comment says \"comment content\"; it is attached to the word \"comment\" and also holds a small picture.",
+   "value": [
+    "comment content"
+   ],
+   "line": [],
+   "column": null,
+   "passage": [
+    "this is a comment paragraph!"
+   ]
+  },
+  {
+   "id": "rf-32",
+   "group": "word-notes",
+   "ask": "One Word document has an empty page and only a comment of two lines that starts \"This is the first line\". What does its other line say?",
+   "lang": "en",
+   "source": "tests/comment.docx",
+   "answer": "The comment's other line is \"This is the second line\".",
+   "value": [
+    "This is the second line"
+   ],
+   "line": [],
+   "column": null,
+   "passage": [
+    "This is the first line"
+   ]
+  },
+  {
+   "id": "rf-33",
+   "group": "word-notes",
+   "ask": "What share of instructional time does Arizona suggest for Supporting Clusters in seventh grade mathematics?",
+   "lang": "en",
+   "source": "docx/grade-7-placemat-4-2018.docx",
+   "answer": "25%-35% of instructional time for Supporting Cluster instruction; Major Clusters should get at least 65%-75%.",
+   "value": [
+    "25%-35%"
+   ],
+   "line": [
+    "Supporting Cluster instruction"
+   ],
+   "column": null,
+   "passage": [
+    "instructional time"
+   ]
+  },
+  {
+   "id": "rf-34",
+   "group": "word-notes",
+   "ask": "Mikä on Pohjois-Savon hyvinvointialueen opiskelijaohjauksen haasteellisia tilanteita koskevan työohjeen version 2 päivämäärä?",
+   "lang": "fi",
+   "source": "docx/f084df7c-3678-6b43-fdac-57e1ecd4bd9a",
+   "answer": "Version 2 päivämäärä on 7.2.2025. Ohje on hyväksytty 28.1.2025.",
+   "value": [
+    "7.2.2025"
+   ],
+   "line": [
+    "Päivämäärä:"
+   ],
+   "column": null,
+   "passage": [
+    "Versio: 2"
+   ]
+  },
+  {
+   "id": "rf-35",
+   "group": "charts",
+   "ask": "In the workbook chart that compares soap and shampoo, what value does shampoo reach at point 4?",
+   "lang": "en",
+   "source": "tests/chart_sheet.xlsx",
+   "answer": "Shampoo reaches 6 at point 4; soap reaches 4 there.",
+   "value": [
+    "6"
+   ],
+   "line": [
+    "shampoo"
+   ],
+   "column": "4",
+   "passage": []
+  },
+  {
+   "id": "rf-36",
+   "group": "charts",
+   "ask": "What size is the drink table in the Emmaus community meal service manual's seating diagram for Thursday breakfast?",
+   "lang": "en",
+   "source": "docx/c8feab0c21e234a6695f6e5f762b7562",
+   "answer": "The drink table is an 8’ table; the coffee table in the same diagram is a 6’ table.",
+   "value": [
+    "8’ TABLE"
+   ],
+   "line": [
+    "Drink Table"
+   ],
+   "column": null,
+   "passage": [
+    "Breakfast for Thursday"
+   ]
+  },
+  {
+   "id": "rf-37",
+   "group": "charts",
+   "ask": "What stands in the centre of the example stakeholder map in the TIDE workbook on influencing higher education policy in Myanmar?",
+   "lang": "en",
+   "source": "docx/536732620365cc1209a2bca6fd003ffecaeac66f",
+   "answer": "\"Policy Reform Proposed\" stands in the centre; of the circles around it three are marked Key, Primary and Secondary.",
+   "value": [
+    "Policy Reform Proposed"
+   ],
+   "line": [],
+   "column": null,
+   "passage": [
+    "a simple stakeholder map layout"
+   ]
+  },
+  {
+   "id": "rf-38",
+   "group": "old-office",
+   "ask": "How much does Jefferson County Public Schools in Colorado get a year from its 21st Century Community Learning Centers grant first funded in 2000?",
+   "lang": "en",
+   "source": "doc/856215.doc",
+   "answer": "$436,872 a year (initial funding year 2000), for three years if the programme complies and future appropriations allow it. Its two grants from 1999 are $526,659 and $276,286.",
+   "value": [
+    "436,872"
+   ],
+   "line": [
+    "Jefferson County Public Schools",
+    "(2000)"
+   ],
+   "column": null,
+   "passage": [
+    "21st Century Community Learning Centers"
+   ]
+  },
+  {
+   "id": "rf-39",
+   "group": "old-office",
+   "ask": "At what time was the lane reversal drill on I-64 on May 11 in the National Capital Region's 2008 exercise calendar?",
+   "lang": "en",
+   "source": "ppt/759574.ppt",
+   "answer": "The drill was on May 11 from 5:00 to 7:00 AM.",
+   "value": [
+    "5:00-7:00 AM"
+   ],
+   "line": [
+    "DATE / TIME:"
+   ],
+   "column": null,
+   "passage": [
+    "Lane Reversal Drill"
+   ]
+  },
+  {
+   "id": "rf-40",
+   "group": "old-office",
+   "ask": "What was the East Coast price of midgrade gasoline in RFG areas on 02/02/09?",
+   "lang": "en",
+   "source": "rtf/769305.rtf",
+   "answer": "$1.997. In conventional areas it was $2.009 and the average was $2.005.",
+   "value": [
+    "$1.997"
+   ],
+   "line": [
+    "02/02/09"
+   ],
+   "column": "RFG Areas",
+   "passage": [
+    "East Coast, Midgrade"
+   ]
+  }
+ ]
+}
