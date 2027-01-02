@@ -7,6 +7,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { resolvePackage } from './dependencies.mjs';
 import { boldFont, documentText, monospaced, pageLines, tableItems, withHyphens } from './pdftext.mjs';
+import { areas, nonsense, places, rowsOfShapes, textBoxes } from './pdfplaces.mjs';
 
 const run = promisify(execFile);
 export const MISSING_CONVERTER = 'DOKTIMOI_MISSING_CONVERTER';
@@ -107,8 +108,9 @@ export function createExtraction(assetDir, ocrCache, start) {
     if (stat?.isSymbolicLink()) throw new Error(`Symlink in ${cache} cache`);
     return stat;
   };
-  async function ocr(buffer) {
-    const digest = hash(buffer);
+  /** Reads a picture, or only the `boxes` of its `canvas`, whose lines come in one list with their positions in the whole picture. */
+  async function ocr(buffer, boxes, canvas) {
+    const part = boxes ? `-${hash(JSON.stringify(boxes)).slice(0, 12)}` : '', digest = hash(buffer) + part;
     if (seen.has(digest)) { stats.ocrCacheHits++; return seen.get(digest); }
     let visual, cacheKey;
     if (assetDir) {
@@ -118,7 +120,7 @@ export function createExtraction(assetDir, ocrCache, start) {
       visual = `.doktimoi/visuals/${imageHash}.png`;
       const dest = path.join(assetDir, `${imageHash}.png`);
       if (!await unlinked(dest, 'visual')) await fs.writeFile(dest, buffer, { flag: 'wx' });
-      if (ocrCache) cacheKey = `${imageHash}-${languages}`;
+      if (ocrCache) cacheKey = `${imageHash}-${languages}${part}`;
       const text = cacheKey && mode !== 'off' ? ocrCache.get(cacheKey) : undefined;
       if (text !== undefined) {
         const cached = JSON.parse(text);
@@ -129,6 +131,7 @@ export function createExtraction(assetDir, ocrCache, start) {
       }
     }
     if (mode === 'off') return { text: '', confidence: null, visual, disabled: true };
+    if (boxes?.length === 0) return { text: '', confidence: null, regions: [], visual };
     // One failed download makes OCR unavailable for the rest of this run instead of retrying per image.
     if (unavailable) return { text: OCR_UNAVAILABLE, confidence: null, visual, unavailable };
     if (!recognition?.running) {
@@ -141,7 +144,7 @@ export function createExtraction(assetDir, ocrCache, start) {
     }
     stats.ocrCalls++;
     let read;
-    try { read = await recognition.read(buffer); }
+    try { read = boxes ? await readBoxes(boxes, canvas) : await recognition.read(buffer); }
     catch (error) {
       if (recognition.running) throw error;
       // A crash of native code costs this picture alone; the next one starts a new process.
@@ -152,6 +155,18 @@ export function createExtraction(assetDir, ocrCache, start) {
     if (cacheKey) ocrCache.put(cacheKey, JSON.stringify({ version: 4, regions: result.regions, text: result.text, confidence }));
     seen.set(digest, result);
     return result;
+  }
+  async function readBoxes(boxes, canvas) {
+    const { createCanvas } = await import('@napi-rs/canvas'), lines = [];
+    let sum = 0;
+    for (const [x, y, right, bottom] of boxes) {
+      const cut = createCanvas(right - x, bottom - y);
+      cut.getContext('2d').drawImage(canvas, -x, -y);
+      const read = await recognition.read(cut.toBuffer('image/png'));
+      sum += read.confidence * read.lines.length;
+      lines.push(...read.lines.map(line => line.bbox ? { ...line, bbox: line.bbox.map((at, k) => at + (k % 2 ? y : x)) } : line));
+    }
+    return { lines, confidence: lines.length ? sum / lines.length : 0 };
   }
   async function pdf(buffer) {
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
@@ -165,7 +180,7 @@ export function createExtraction(assetDir, ocrCache, start) {
       standardFontDataUrl: path.join(base, 'standard_fonts').replaceAll('\\', '/') + '/', useSystemFonts: false,
       wasmUrl: path.join(base, 'wasm').replaceAll('\\', '/') + '/' });
     const doc = await task.promise;
-    const pages = [], warnings = [];
+    const pages = [], warnings = [], known = new Set();
     try {
       for (let number = 1; number <= doc.numPages; number++) {
         const page = await doc.getPage(number);
@@ -179,20 +194,27 @@ export function createExtraction(assetDir, ocrCache, start) {
         // Fonts reach commonObjs with the operator list; their names tell bold faces apart.
         const operations = await page.getOperatorList();
         const ofFont = test => fontName => { try { return test(page.commonObjs.get(fontName)); } catch { return false; } };
-        const items = tableItems(withHyphens(content.items, operations, pdfjs.OPS.showText), await page.getStructTree());
-        const lines = pageLines(items, ofFont(boldFont), ofFont(monospaced));
-        const text = lines.map(line => line.text).join('\n');
-        const entry = { number, lines };
+        const tree = await page.getStructTree(), items = withHyphens(content.items, operations, pdfjs.OPS.showText), codes = nonsense(items);
+        const linesOf = items => pageLines(tableItems(items, tree), ofFont(boldFont), ofFont(monospaced));
+        const entry = { number, lines: linesOf(items) };
         pages.push(entry);
-        const hasImages = operations.fnArray.some(op => [pdfjs.OPS.paintImageXObject, pdfjs.OPS.paintInlineImageXObject, pdfjs.OPS.paintImageMaskXObject].includes(op));
+        const readable = codes.size ? linesOf(items.filter(item => !codes.has(item.fontName))) : entry.lines, text = readable.map(line => line.text).join('\n');
+        // A drawing on a large sheet, or a scan whose every pixel counts as a point, is drawn at less than 180 dpi.
+        const wanted = page.getViewport({ scale: 2.5 });
+        const viewport = page.getViewport({ scale: 2.5 * Math.min(1, Math.sqrt(LARGEST_PAGE / (wanted.width * wanted.height))) });
+        const { pictures, shapes } = places(operations, pdfjs.OPS, viewport), rows = rowsOfShapes(shapes);
+        // Words that are only drawn count when the document has not shown them before: a logo stands on every page.
+        const drawn = rows.some(row => !known.has(row.key));
+        for (const row of rows) known.add(row.key);
+        const hasImages = pictures.length > 0 || codes.size > 0 || drawn;
         if (mode === 'always' || (mode === 'auto' && (hasImages || !text))) {
-          // A drawing on a large sheet, or a scan whose every pixel counts as a point, is drawn at less than 180 dpi.
-          const wanted = page.getViewport({ scale: 2.5 });
-          const viewport = page.getViewport({ scale: 2.5 * Math.min(1, Math.sqrt(LARGEST_PAGE / (wanted.width * wanted.height))) });
           const surface = doc.canvasFactory.create(Math.ceil(viewport.width), Math.ceil(viewport.height));
           try {
             await page.render({ canvasContext: surface.context, viewport }).promise;
-            const result = await ocr(surface.canvas.toBuffer('image/png'));
+            const { canvas } = surface, [coded, plain] = [true, false].map(is => textBoxes(items.filter(item => codes.has(item.fontName) === is), viewport));
+            // A page without text of its own is read whole.
+            const boxes = mode === 'auto' && text ? areas([...pictures, ...rows.map(row => row.box), ...coded], plain, canvas.width, canvas.height, viewport.scale) : undefined;
+            const result = await ocr(canvas.toBuffer('image/png'), boxes, canvas);
             entry.visual = result.visual;
             if (result.unavailable) {
               if (!text) entry.ocr = { text: OCR_UNAVAILABLE, location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (unavailable)`, visual: result.visual };
@@ -200,6 +222,7 @@ export function createExtraction(assetDir, ocrCache, start) {
             } else {
               // Avoid repeating the native text layer when OCR sees the same lines.
               const extra = additionalOcrLines(result.text, text);
+              entry.lines = readable;
               if (extra || !text) entry.ocr = { text: extra || NO_TEXT,
                 location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence };
               if (extra || !text) warnings.push(`PDF page ${number}: OCR may misread text or miss ticks in boxes; check the page for critical facts.`);
