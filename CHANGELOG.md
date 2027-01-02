@@ -8,6 +8,8 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - **Minus signs and hyphens in PDFs:** some programs store every hyphen and minus sign as a soft hyphen, which was left out, so "-419" was read as "419" and "60-64" as "6064". They are read now. Such pages were also taken for unread and recognized a second time.
 - **Tables in PDFs:** where a PDF has tags for its tables, each row is one line, also when its cells take several, and the cells stand under their headings.
 - **Filled PDF forms:** what was typed or ticked in a form is read where it stands on the page.
+- **Text recognition on PDF pages that also have text** reads only their pictures, words that are drawn as shapes, and text in a font
+  without readable letters, instead of the whole page. That takes less time and gives fewer misread copies of the page's own text. Words that are only drawn were not read before.
 - Excel: a sheet with a title above its table shows the table's headings beside the rows found, and lookups know its
   columns by name. They used to take the title for the headings. Comments are read with their cells, and dates whose form
   depends on the computer's language show the year first (`2025-12-31`, not `12/31/25`).

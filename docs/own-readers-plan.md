@@ -184,7 +184,7 @@ places than these old ones lose.
 
 ### 3. Recognition only where a page needs it
 
-[`pdf/places.mjs`](../benchmarks/own-readers/pdf/places.mjs) finds the places with today's pdf.js, before the page is drawn.
+Built in `scripts/pdfplaces.mjs`; [`pdf/places.mjs`](../benchmarks/own-readers/pdf/places.mjs) is the trial it began with. It finds the places with today's pdf.js, before the page is drawn.
 
 - **Places** are pictures, joined where they touch; rows of at least five shapes side by side that look like letters; and text in a font without a Unicode table. Such text is nonsense ("6HSWHPEHU" for "September") and has control characters in place of its spaces and digits. Once recognition has read
   the place, the nonsense is left out.
@@ -196,6 +196,8 @@ places than these old ones lose.
 
 *Gate:* of the 40 mixed pages every word and number that only the whole page gives is a misreading or stands in the page's own text, as in the trial, and reading them takes at most half as long as today (44 s instead of 209 in the trial). `bod-20-01.pdf` still shows "September 2, 2020", and page 112 of
 `Tilinpäätös 2020.pdf` the regions beside its chart. No page set of [`benchmarks/ocr/`](../benchmarks/ocr/2026-12-24/README.md) is more than 0.2 points below 0.22.1.
+
+*One exception:* page 9 of `KS YRITYSRAHOITUKSEN SUUNTAAMINEN 2021 ja 2022_ (1).pdf` has a small blurred picture with spaced letters, and two of its words ("Lähitaloudesta", "vuorovaikutus") are read wrong when the picture is read alone.
 
 ### 4. ZIP and XML
 

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { convert, safePath } from '../plugin/skills/doktimoi/scripts/sources.mjs';
 import { officeCandidates, additionalOcrLines, createExtraction, tableCell } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
+import { areas, nonsense, places, rowsOfShapes } from '../plugin/skills/doktimoi/scripts/pdfplaces.mjs';
 import { documentText, pageLines } from '../plugin/skills/doktimoi/scripts/pdftext.mjs';
 import { openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
@@ -170,6 +171,68 @@ test('minus signs and hyphens that a PDF stores as soft hyphens stay', async () 
     stream(['Change -772 people', 'Ages 60-64 in the ELY-centre', 'Total - all ages', 'Result of it -1250 in 2023', 'Result of it 1250 in 2023'].map((line, n) => `BT /F1 10 Tf 1 0 0 1 72 ${700 - 14 * n} Tm (${line}) Tj ET`).join('\n')),
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding /ToUnicode 6 0 R >>', stream(unicode)]);
   assert.equal(text, 'Change -772 people\nAges 60-64 in the ELY-centre\nTotal - all ages\nResult of it -1250 in 2023\nResult of it 1250 in 2023', 'only the drawn sign, not a number with the same neighbours');
+});
+
+test('only the pictures and drawn letters of a PDF page are recognized, with their positions on the page', async () => {
+  const say = (y, text, x = 72) => `BT /F1 10 Tf 1 0 0 1 ${x} ${y} Tm (${text}) Tj ET`;
+  // Seven slanted shapes side by side are drawn letters, here a logo; one grey picture of 100 x 50 points.
+  const logo = Array.from({ length: 7 }, (_, n) => `${400 + 12 * n} 750 m ${404 + 12 * n} 760 l ${408 + 12 * n} 750 l h f`).join('\n');
+  const picture = (x, y) => `q 100 0 0 50 ${x} ${y} cm BI /W 1 /H 1 /CS /G /BPC 8 ID \x80 EI Q`;
+  const contents = [[say(700, 'First page'), logo], [say(700, 'Second page'), logo], [say(700, 'Third page'), say(495, 'Half in the picture', 80), picture(144, 500), picture(300, 100), logo], [picture(144, 500)]];
+  const first = 4, buffer = pdfOf(['<< /Type /Catalog /Pages 2 0 R >>', `<< /Type /Pages /Kids [${contents.map((_, n) => `${first + n} 0 R`).join(' ')}] /Count ${contents.length} >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    ...contents.map((_, n) => `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${first + contents.length + n} 0 R >>`), ...contents.map(lines => stream(lines.join('\n')))]);
+  const sizes = [];
+  const extraction = createExtraction(undefined, undefined, async () => ({ running: true, close() {}, read: async png => {
+    const size = [png.readUInt32BE(16), png.readUInt32BE(20)];
+    sizes.push(size);
+    return { lines: [{ text: `read ${size.join(' by ')}`, bbox: [1, 2, 11, 12], confidence: 90 }], confidence: 90 };
+  } }));
+  const { segments } = await extraction.pdf(buffer);
+  const read = Object.fromEntries(segments.filter(segment => segment.location.endsWith('ocr-lines')).map(segment => [segment.location, segment]));
+  // The logo is read on the first page, and not again on the second, which has nothing else. The third page is read at three places, the fourth has no text and is read whole.
+  assert.deepEqual(Object.keys(read), ['page:1:ocr-lines', 'page:3:ocr-lines', 'page:4:ocr-lines']);
+  assert.equal(sizes.length, 5);
+  assert.deepEqual(sizes[4], [1530, 1980]);
+  const boxes = read['page:3:ocr-lines'].regions.map(region => region.bbox);
+  assert.deepEqual(boxes.map(box => [box[2] - box[0], box[3] - box[1]]), [[10, 10], [10, 10], [10, 10]]);
+  // Pictures: 2.5 pixels a point, from the top. The second takes in the line that crosses its edge, which starts left of it.
+  assert.deepEqual(boxes[2], [751, 1607, 761, 1617]);
+  assert.ok(boxes[1][0] < 205 && boxes[1][1] === 607, String(boxes[1]));
+  assert.ok(sizes[2][0] > 400 && sizes[2][1] > 125 && sizes[2][1] < 160, String(sizes[2]));
+});
+
+test('text in a PDF font without a Unicode table gives way to what the page shows', async () => {
+  const buffer = pdfOf(['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>',
+    stream('BT /F1 10 Tf 1 0 0 1 72 700 Tm (Issued on) Tj ET BT /F2 10 Tf 1 0 0 1 72 600 Tm (6HSW\\003\\025) Tj ET'), '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 7 0 R >>',
+    stream('/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /X def 1 begincodespacerange <00> <FF> endcodespacerange 1 beginbfrange <01> <7E> <0001> endbfrange endcmap end end')]);
+  const textWith = async read => {
+    const extraction = createExtraction(undefined, undefined, async () => { if (!read) throw new Error('No models'); return { running: true, close() {}, read: async () => ({ lines: [{ text: read, confidence: 90 }], confidence: 90 }) }; });
+    return (await extraction.pdf(buffer)).segments.map(segment => segment.text).join('\n');
+  };
+  assert.equal(await textWith('September 2'), 'Issued on\nSeptember 2');
+  assert.match(await textWith(''), /6HSW/, 'without recognition the text stays as the file has it');
+});
+
+test('one sign without a letter does not condemn a PDF font, small text taken out is still read, and drawn words are told apart', () => {
+  const item = (str, fontName) => ({ str, fontName });
+  assert.deepEqual([...nonsense([item('\x07 The fee is 120 euros a year for all members.', 'text'), item('\x07', 'signs'), item('6HSW\x03\x15', 'broken')])], ['broken']);
+  assert.deepEqual(areas([[500, 500, 510, 510]], [[100, 100, 108, 112]], [], [], 1000, 1000, 2.5), [[100, 100, 108, 112]]);
+  // The first letters of a slanted word stand below its row, each at the corner of the next.
+  assert.deepEqual(areas([[100, 100, 200, 140]], [], [[90, 138, 102, 150], [80, 148, 92, 160], [300, 300, 312, 312]], [], 1000, 1000, 2.5), [[80, 100, 200, 160]]);
+  // Digits have boxes of one size: only their outlines tell the numbers of two invoices apart.
+  const number = digits => digits.map((low, n) => Object.assign([20 * n, 0, 20 * n + 15, 25], { points: [20 * n, 0, 20 * n + 15, low, 20 * n + 5, 25] }));
+  const key = digits => rowsOfShapes(number(digits))[0].key;
+  assert.equal(key([6, 8, 6, 9, 0]), key([6, 8, 6, 9, 0]));
+  assert.notEqual(key([6, 8, 6, 9, 0]), key([9, 8, 6, 0, 6]));
+  // Letters that are pictures: too low for a place of their own, but a row of them is a word.
+  const OPS = { transform: 1, paintImageXObject: 2, save: 3, restore: 4 };
+  const letters = Array.from({ length: 9 }, (_, n) => [[3, null], [1, [5, 0, 0, 7, 72 + 6 * n, 600]], [2, ['i', 5, 7]], [4, null]]).flat();
+  const { pictures, shapes } = places({ fnArray: letters.map(([op]) => op), argsArray: letters.map(([, args]) => args) }, OPS, { transform: [2.5, 0, 0, -2.5, 0, 1980], scale: 2.5 });
+  assert.equal(pictures.length, 9);
+  assert.equal(areas([...pictures, ...rowsOfShapes(shapes).map(row => row.box)], [], [], [], 1530, 1980, 2.5).length, 1);
 });
 
 test('a PDF page on a very large sheet is drawn smaller instead of failing the file', async t => {

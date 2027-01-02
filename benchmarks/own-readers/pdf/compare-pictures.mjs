@@ -4,7 +4,6 @@
  */
 import { PRODUCT, library, models, product, workIn } from '../paths.mjs';
 import fs from 'node:fs';
-import { areas, nonsense, places, rowsOfShapes, textBoxes } from './places.mjs';
 workIn('pdf');
 const R = PRODUCT;
 const pdfjs = await product('node_modules/pdfjs-dist/legacy/build/pdf.mjs');
@@ -12,6 +11,7 @@ const { createCanvas } = library('@napi-rs/canvas');
 const { createReader } = await product('scripts/ocr-reader.mjs');
 const { additionalOcrLines } = await product('scripts/extraction.mjs');
 const { pageLines } = await product('scripts/pdftext.mjs');
+const { areas, nonsense, places, rowsOfShapes, textBoxes } = await product('scripts/pdfplaces.mjs');
 const [pi, pn] = (process.argv[2] ?? '0/1').split('/').map(Number);
 const list = JSON.parse(fs.readFileSync('pages.json'));
 const base = R + 'node_modules/pdfjs-dist/';
@@ -51,14 +51,11 @@ for (const [f, n] of list.filter((_, i) => i % pn === pi)) {
   // A page without text of its own is read whole, like a scan.
   const list = native.trim()
     ? areas(
-        [
-          ...pictures,
-          ...rowsOfShapes(shapes),
-          ...textBoxes(
-            all.filter(item => bad.has(item.fontName)),
-            vp,
-          ),
-        ],
+        [...pictures, ...rowsOfShapes(shapes).map(row => row.box)],
+        textBoxes(
+          all.filter(item => bad.has(item.fontName)),
+          vp,
+        ),
         textBoxes(items, vp),
         c.width,
         c.height,

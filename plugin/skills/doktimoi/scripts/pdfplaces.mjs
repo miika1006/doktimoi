@@ -1,20 +1,35 @@
 /** The places of a PDF page that text recognition has to read, found in the operator list of today's pdf.js. */
 
-/** Rows of at least five shapes of about one height, side by side like letters. */
-export function rowsOfShapes(shapes, least = 5) {
+import { createHash } from 'node:crypto';
+
+/** Rows of at least five shapes of about one height, side by side like letters. The same row drawn at another place, such as a logo on every page, has the same `key`. */
+export function rowsOfShapes(shapes) {
   const rows = [];
-  for (const b of shapes.sort((x, y) => x[0] - y[0])) {
+  let open = rows;
+  for (const [n, b] of shapes.sort((x, y) => x[0] - y[0]).entries()) {
     const h = b[3] - b[1];
-    const row = rows.find(
+    // A map has tens of thousands of shapes: rows that ended too far to the left are not compared again.
+    if (n % 64 === 0) open = open.filter(r => b[0] - r.b[2] < 3.6 * r.h);
+    const row = open.find(
       r => Math.min(r.b[3], b[3]) - Math.max(r.b[1], b[1]) > 0.3 * Math.min(h, r.h) && b[0] - r.b[2] < 1.2 * Math.max(h, r.h) && h < 3 * r.h && r.h < 3 * h,
     );
     if (row) {
       row.b = [Math.min(row.b[0], b[0]), Math.min(row.b[1], b[1]), Math.max(row.b[2], b[2]), Math.max(row.b[3], b[3])];
       row.h = Math.max(row.h, h);
-      row.n++;
-    } else rows.push({ b: [...b], h, n: 1 });
+      row.shapes.push(b);
+    } else {
+      const added = { b: [...b], h, shapes: [b] };
+      rows.push(added);
+      open.push(added);
+    }
   }
-  return rows.filter(r => r.n >= least).map(r => [r.b[0] - r.h / 2, r.b[1] - r.h / 2, r.b[2] + r.h / 2, r.b[3] + r.h / 2]);
+  return rows
+    .filter(r => r.shapes.length >= 5)
+    .map(r => ({
+      box: [r.b[0] - r.h / 2, r.b[1] - r.h / 2, r.b[2] + r.h / 2, r.b[3] + r.h / 2],
+      // The outlines themselves, because all digits have boxes of one size.
+      key: createHash('sha1').update(r.shapes.map(b => (b.points ?? b).map((v, i) => Math.round(v - r.b[i % 2])).join(' ')).join()).digest('hex'),
+    }));
 }
 
 const touch = (p, q, gap = 0) => p[0] <= q[2] + gap && p[2] >= q[0] - gap && p[1] <= q[3] + gap && p[3] >= q[1] - gap;
@@ -22,10 +37,19 @@ const join = (p, q) => [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[2
 
 /**
  * The fonts whose text is nonsense, such as "6HSWHPEHU" for "September": they have no Unicode table, so their text is the numbers of their
- * letters, while the page looks right. Their spaces and digits come out as control characters, which no other text has.
+ * letters, while the page looks right. Their spaces and digits come out as control characters. In other text only a sign such as a bullet does.
  * shortcut: text without any space or digit in its font is not noticed, compare the codes of composite fonts when a file shows the need
  */
-export const nonsense = items => new Set(items.filter(item => /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(item.str ?? '')).map(item => item.fontName));
+export function nonsense(items) {
+  const fonts = new Map();
+  for (const { str, fontName } of items) {
+    const count = fonts.get(fontName) ?? { all: 0, control: [] };
+    count.all += str?.length ?? 0;
+    for (const [letter] of str?.matchAll(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g) ?? []) count.control.push(letter);
+    fonts.set(fontName, count);
+  }
+  return new Set([...fonts].filter(([, { all, control }]) => (control.length > 2 || new Set(control).size > 1) && control.length > 0.05 * all).map(([name]) => name));
+}
 
 /** Boxes of the page's own text, in pixels of the drawn page. */
 export const textBoxes = (items, { transform }) =>
@@ -41,11 +65,11 @@ export const textBoxes = (items, { transform }) =>
     });
 
 /**
- * Joins boxes that touch, and drops those too small for a word. A box grows by the text that crosses its edge, because half a line is misread
- * and then looks like new text.
+ * The places to read, from top to bottom. Joins boxes that touch, and drops those too small for a word, but none of `coded`, whose text is taken out. A box grows by the drawn letters and then
+ * the text that cross its edge, because half a line is misread and then looks like new text.
  */
-export function areas(boxes, text, W, H, scale) {
-  const inside = boxes.map(b => [Math.max(0, b[0]), Math.max(0, b[1]), Math.min(W, b[2]), Math.min(H, b[3])]).filter(b => b[2] - b[0] >= 1 && b[3] - b[1] >= 1);
+export function areas(boxes, coded, letters, text, W, H, scale) {
+  const inside = list => list.map(b => [Math.max(0, b[0]), Math.max(0, b[1]), Math.min(W, b[2]), Math.min(H, b[3])]).filter(b => b[2] - b[0] >= 1 && b[3] - b[1] >= 1);
   const grow = list => {
     const groups = [];
     for (let g of list) {
@@ -58,13 +82,16 @@ export function areas(boxes, text, W, H, scale) {
     }
     return groups;
   };
-  const large = grow(inside).filter(g => g[2] - g[0] >= 20 * scale && g[3] - g[1] >= 8 * scale);
-  return grow(large.map(g => text.filter(t => touch(t, g)).reduce(join, g))).map(g => [
-    Math.max(0, Math.floor(g[0])),
-    Math.max(0, Math.floor(g[1])),
-    Math.min(W, Math.ceil(g[2])),
-    Math.min(H, Math.ceil(g[3])),
-  ]);
+  const large = [...grow(inside(boxes)).filter(g => g[2] - g[0] >= 20 * scale && g[3] - g[1] >= 8 * scale), ...inside(coded)];
+  const including = (g, list) => list.filter(t => touch(t, g)).reduce(join, g);
+  // The letters of a slanted word stand below one another, so each can bring in the next.
+  const whole = g => {
+    for (let next; (next = including(g, letters)).some((at, i) => at !== g[i]);) g = next;
+    return including(g, text);
+  };
+  return grow(large.map(whole))
+    .map(g => [Math.max(0, Math.floor(g[0])), Math.max(0, Math.floor(g[1])), Math.min(W, Math.ceil(g[2])), Math.min(H, Math.ceil(g[3]))])
+    .sort((p, q) => p[1] - q[1] || p[0] - q[0]);
 }
 
 const mul = (a, b) => [
@@ -87,12 +114,11 @@ export function places({ fnArray, argsArray }, OPS, { transform, scale }) {
   let m = transform;
   const picture = (...t) => {
     const [a, b, c, d, e, f] = mul(t.length ? t : [1, 0, 0, 1, 0, 0], m);
-    pictures.push([
-      e + Math.min(0, a) + Math.min(0, c),
-      f + Math.min(0, b) + Math.min(0, d),
-      e + Math.max(0, a) + Math.max(0, c),
-      f + Math.max(0, b) + Math.max(0, d),
-    ]);
+    const box = [e + Math.min(0, a) + Math.min(0, c), f + Math.min(0, b) + Math.min(0, d), e + Math.max(0, a) + Math.max(0, c), f + Math.max(0, b) + Math.max(0, d)];
+    pictures.push(box);
+    // Some programs draw every letter as a picture.
+    const h = box[3] - box[1];
+    if (h >= 3 * scale && h <= 80 * scale && box[2] - box[0] <= 2 * h) shapes.push(box);
   };
   const filled = new Set([OPS.fill, OPS.eoFill, OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke]);
   const outlines = data => {
@@ -122,7 +148,7 @@ export function places({ fnArray, argsArray }, OPS, { transform, scale }) {
     }
     const h = b[3] - b[1];
     if (h < 3 * scale || h > 80 * scale || b[2] - b[0] > 2 * h || (!slanted && q.length < 12)) return;
-    shapes.push(b);
+    shapes.push(Object.assign(b, { points: q }));
   };
   fnArray.forEach((op, i) => {
     const a = argsArray[i];

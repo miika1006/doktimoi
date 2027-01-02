@@ -155,8 +155,9 @@ a process that takes about 0.7 GB while it reads, up to 1.3 GB for very large sc
 `eng+fin`) takes three-letter codes: languages in Latin letters, Chinese and Japanese
 share one model, Cyrillic, Greek, Korean, Devanagari, Tamil, Telugu and Thai add 8–14 MB
 each, and Arabic script is not read. `DOKTIMOI_OCR`
-is `auto` (images, pictures inside Office files and books, and PDF pages with raster images or no
-text), `always` (also native-text PDF pages) or `off`. Each format's limits (OCR
+is `auto` (images, pictures inside Office files and books, PDF pages without text and, on other PDF
+pages, the pictures, drawn words and text in a font without readable letters), `always` (every PDF
+page whole) or `off`. Each format's limits (OCR
 errors, charts, layout, unevaluated includes or aliases, extracted-line
 citations) are reported as extraction warnings with its results; do not claim
 complete coverage after one. Linked external resources are never fetched.

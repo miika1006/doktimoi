@@ -1,118 +1,95 @@
 [
   {
-    "kind": "words",
-    "files": "\\.(docx|doc|rtf)$",
-    "what": "^\\d( ×\\d+)?$",
-    "count": 42,
-    "reason": "A paragraph in a heading style of the template was shown as a list item, always with the number 1. It is a heading now.",
+    "kind": "recognized",
+    "files": "\\.pdf$",
+    "what": ".",
+    "count": 1480,
+    "reason": "A misreading of a page picture, or a second copy of a line that is in the text of the page. Only the places without text are read now. Of the words that other pages know, 13 are read only before and 440 only now.",
     "examples": [
-      "1. Esityksen pääasiallinen sisältö -> # Esityksen pääasiallinen sisältö",
-      "1 ×13 in HE-luonnos eläkesäätiöt ja eläkekassat.docx"
+      "llisyyskatsaus, the cut title beside the text Työllisyyskatsaus",
+      "1400, 2000, 5000, the axis of a chart, 1 400 in the text"
     ]
   },
   {
     "kind": "words",
-    "files": "\\.(xlsx|xls|ods)$",
-    "what": "^\\d+( ×\\d+)?$",
-    "count": 231,
-    "reason": "A date whose form depends on the language of the computer shows its year first.",
+    "files": "\\.pdf$",
+    "what": ".",
+    "count": 1834,
+    "reason": "A misreading of a page picture, or nonsense of a font without a Unicode table, which is left out once its place is read.",
     "examples": [
-      "1/2/26 -> 2026-01-02 in deaths.xlsx",
-      "12/31/25 -> 2025-12-31"
-    ]
-  },
-  {
-    "kind": "words",
-    "files": "\\.html?$",
-    "what": "^(header|row|cell|n\\w+)( ×\\d+)?$",
-    "count": 44,
-    "reason": "Markup, not text: a table whose first row names the columns is a pipe table, so row: header=\"…\" and the \\n inside its cells are gone.",
-    "examples": [
-      "row: header=\"Country\" -> | Country |",
-      "\\nDECEMBER inside a heading -> DECEMBER"
-    ]
-  },
-  {
-    "kind": "addresses",
-    "files": "\\.html?$",
-    "what": "\\\\$",
-    "count": 2,
-    "reason": "The address has no backslash at its end any more.",
-    "examples": [
-      "http://www.osti.gov/includes/images/DOEseal.gif"
+      "6HSWHPEHU -> September",
+      "k\\kiXY\\eXq`e\\ -> tetrabenazine",
+      "vuorovaikutus, page 9 of KS YRITYSRAHOITUKSEN SUUNTAAMINEN 2021 ja 2022_ (1).pdf: a real loss, from a blurred picture"
     ]
   },
   {
     "kind": "headings",
-    "files": "\\.(docx|doc|rtf)$",
+    "files": "\\.pdf$",
     "what": ".",
-    "count": 5,
-    "reason": "The same heading, now below a heading of the template that was not known before.",
+    "count": 803,
+    "reason": "The confidence in the heading of a recognized page, or nonsense of a font without a Unicode table.",
     "examples": [
-      "Talousarvio 2024 > KIRKKONEUVOSTO"
+      "Page 2 OCR (confidence 96)"
     ]
   },
   {
     "kind": "records",
-    "files": "\\.(xlsx|xls|ods)$",
+    "files": "\\.pdf$",
     "what": ".",
-    "count": 18455,
-    "reason": "The value has the name of its column instead of the title of the sheet or nothing, or the new form of a date.",
+    "count": 286,
+    "reason": "A value of a line that was read from the page picture a second time, or nonsense.",
     "examples": [
-      "2025 HOLIDAY FLOORSTAND - APPROVED FINAL MATRIX=0893, where the title stood for the column",
-      "=44.2%, without a name"
+      "LLISYYSKATSAUS=Helmikuu 2018"
     ]
   },
   {
-    "kind": "records",
-    "files": "\\.(docx|doc|rtf)$",
+    "kind": "places",
+    "files": "\\.pdf$",
     "what": ".",
-    "count": 488,
-    "reason": "A cell merged over rows keeps the columns below it in place, so the value has another name.",
+    "count": 201,
+    "reason": "The recognized passage of the page begins at another line, or is not needed.",
     "examples": [
-      "**NEUVONTAOSIO**=Perinnebiotooppien ja luonnonlaitumien hoito"
+      "page:93:ocr-lines: KEHA-keskus"
     ]
   },
   {
-    "kind": "records",
-    "files": "\\.html?$",
+    "kind": "signed",
+    "files": "\\.pdf$",
     "what": ".",
-    "count": 556,
-    "reason": "The value is read from a pipe table and has the name of its column.",
+    "count": 162,
+    "reason": "It stood twice, once of them read from the page picture, and stands once now.",
     "examples": [
-      "tables of 465260.html"
+      "-15,9 in 5613488.pdf"
     ]
   },
   {
     "kind": "warnings",
-    "files": "\\.(docx|doc|rtf)$",
-    "what": "^(Unrecognised paragraph style|NOT READ: Command failed: .*soffice)",
-    "count": 187,
-    "reason": "The style is known now. One damaged .rtf fails as before, and the message names another temporary folder.",
+    "files": "\\.pdf$",
+    "what": "^PDF page \\d+: OCR may misread",
+    "count": 49,
+    "reason": "The page has all its text, so it is not recognized any more.",
     "examples": [
-      "Unrecognised paragraph style: 'LLEsityksennimi'",
-      "Unrecognised paragraph style: 'Otsikko 2'"
+      "pages 8 and 16 of Liite2_case-kuvaukset.pdf"
     ]
   },
   {
-    "kind": "warnings",
-    "files": "\\.csv$",
-    "what": "^NOT READ: (Invalid Record Length|The encoded data was not valid)",
-    "count": 14,
-    "reason": "The file is read now.",
+    "kind": "addresses",
+    "files": "\\.pdf$",
+    "what": ".",
+    "count": 9,
+    "reason": "It stood twice, once of them read from the page picture, or it was misread there.",
     "examples": [
-      "863574.csv: expect 22, got 21 on line 17",
-      "639345.csv, in the Windows encoding"
+      "http:/lirm.cit.nih.govlsecurityltable3.htm"
     ]
   },
   {
-    "kind": "warnings",
-    "files": "\\.(eml|epub)$",
-    "what": "^E(mail|PUB)",
-    "count": 7,
-    "reason": "Attachments and pictures of a supported format are read, and the warning says so.",
+    "kind": "marks",
+    "files": "\\.pdf$",
+    "what": ".",
+    "count": 3,
+    "reason": "A misreading, a second copy, or the fence around text that is not set apart any more.",
     "examples": [
-      "testEmailWithPNGAtt.eml"
+      "[8], page 8 of alueellinen-CAP_pohjanmaa_2021.pdf"
     ]
   }
 ]

@@ -41,7 +41,7 @@ same machine, so compare them only within a row.
 Measurements that the plan rests on and that replace nothing:
 
 - Halving the numbers of the recognition models costs nothing that shows: on the 14 scanned pages 4 of 639 lines differ from today's with full numbers, and 4 with 16-bit ones (`HALF_WEIGHTS=1`).
-- **Only some places of a page need recognition, and today's pdf.js knows them.** `pdf/places.mjs` finds the pictures, and the shapes side by side like letters, in the operator list that the product fetches anyway. On 349 of 353 pages these are the places that our own page drawing finds, on the
+- **Only some places of a page need recognition, and today's pdf.js knows them.** `plugin/skills/doktimoi/scripts/pdfplaces.mjs` finds the pictures, and the shapes side by side like letters, in the operator list that the product fetches anyway. On 349 of 353 pages these are the places that our own page drawing finds, on the
   other 4 they are a little larger. A place takes in the lines of text that cross its edge. `pdf/compare-pictures.mjs` reads 40 random pages both ways with today's libraries: 132 → 47 megapixels, 209 → 44 seconds of reading. Every word and number that only the whole page gave is a
   misreading or stands in the page's own text, and headings beside pictures come out right more often ("työllisyyskatsaus" instead of "llisyyskatsaus").
 - Letters drawn as shapes: 29 of 452 pages have some but no picture, so nobody reads them today. Mostly it is the same logo on every page of a document. Three documents have content there: the months on the axes of charts, and a seating plan whose whole text is drawn. On 1,307 pages there are 386 such rows,
