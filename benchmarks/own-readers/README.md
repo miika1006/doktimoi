@@ -41,9 +41,10 @@ same machine, so compare them only within a row.
 Measurements that the plan rests on and that replace nothing:
 
 - Halving the numbers of the recognition models costs nothing that shows: on the 14 scanned pages 4 of 639 lines differ from today's with full numbers, and 4 with 16-bit ones (`HALF_WEIGHTS=1`).
-- `pdf/compare-pictures.mjs` reads only the places of a page that hold pictures, or shapes side by side like letters, instead of the whole page: on 40
-  random pages 132 → 46 megapixels and 178 → 51 seconds for drawing and reading together. Every word that only today's way finds is a misreading or stands in the
-  page's own text. In a quarter of all pages, 32 of 327 had letters drawn as shapes, such as logos, and 15 of these had no picture, so that today nobody reads them.
+- **Only some places of a page need recognition, and today's pdf.js knows them.** `pdf/places.mjs` finds the pictures, and the shapes side by side like letters, in the operator list that the product fetches anyway. On 349 of 353 pages these are the places that our own page drawing finds, on the
+  other 4 they are a little larger. A place takes in the lines of text that cross its edge. `pdf/compare-pictures.mjs` reads 40 random pages both ways with today's libraries: 132 → 47 megapixels, 209 → 44 seconds of reading. Every word and number that only the whole page gave is a
+  misreading or stands in the page's own text, and headings beside pictures come out right more often ("työllisyyskatsaus" instead of "llisyyskatsaus").
+- Letters drawn as shapes: 29 of 452 pages have some but no picture, so nobody reads them today. Mostly it is the same logo on every page of a document. Three documents have content there: the months on the axes of charts, and a seating plan whose whole text is drawn.
 - The same pages with `drawPage(…, { text: false })`, so without the page's own letters: of 1,539 recognized words 1,215 are no longer read, and 1,173 of these stand in the page's own text. But on 2 of the 40 pages the text inside the
   PDF comes from an earlier recognition with mistakes ("OHS" for "DHS", "0MB No" for "OMB No."), and only the drawn letters correct it. So the outlines of letters have to be drawn.
 - **The native canvas can go without a PDF reader of our own.** `pdf/canvas.mjs` answers what pdf.js asks of a canvas. With the parts of `draw.mjs`, `page.mjs` and `letters.mjs` that it uses it is some 800 lines, where our own page drawing and PDF reader take about 4,700 with their decoders. pdf.js then needs no

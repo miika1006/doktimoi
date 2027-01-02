@@ -24,12 +24,8 @@ console.log(
   (sum('jsMs') / 1000).toFixed(1),
   'own',
   (sum('ownMs') / 1000).toFixed(1),
-  '; drawing today',
+  '; drawing',
   (sum('drawMs') / 1000).toFixed(1),
-  'own',
-  (sum('makeMs') / 1000).toFixed(1),
-  '; pictures skipped',
-  sum('skipped'),
 );
 let both = 0,
   onlyT = 0,
@@ -48,7 +44,7 @@ for (const r of rows) {
   onlyO += o.filter(w => !nat.has(w)).length;
   L.push([
     tr.length + o.length,
-    r.f.slice(0, 34) + ' p' + r.n + (r.skipped ? ' (skipped ' + r.skipped + ')' : ''),
+    r.f.slice(0, 34) + ' p' + r.n,
     'only today: ' + tr.slice(0, 14).join(' '),
     'only own: ' +
       o
