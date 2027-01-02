@@ -7,9 +7,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { shim } from './shim.mjs';
-const [kind, threads, out, part = '0/1', dir = 'pages'] = process.argv.slice(2);
+const [kind, threads, out, part = '0/1', dir] = process.argv.slice(2);
 const [pi, pn] = part.split('/').map(Number);
-const pictures = path.resolve(dir);
+const pictures = dir ? path.resolve(dir) : path.join(import.meta.dirname, '../work/recognition/pages');
 const settings = { ...models(), threads: Number(threads), runtime: kind === 'own' ? { ort: shim(Number(threads)) } : kind === 'today' ? undefined : kind };
 /** The product's reader, in a copy whose runtime can be given from outside. */
 async function reader() {
