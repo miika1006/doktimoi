@@ -1,9 +1,10 @@
-/** PNG, GIF, BMP and TIFF: generated files (make-pictures.py) and those in the test documents. */
+/** PNG, GIF, BMP, TIFF and WebP: generated files (make-pictures.py) and those in the test documents. */
 import { ROOT, library, workIn } from '../paths.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { png, gif, bmp, tiff } from './pictures.mjs';
 import { jpeg } from './jpeg.mjs';
+import { webp } from './webp.mjs';
 import { zip } from '../text/zip.mjs';
 const { createCanvas, loadImage } = library('@napi-rs/canvas');
 workIn('pictures');
@@ -13,7 +14,7 @@ for (const [f, k] of Object.entries(s)) {
   let a;
   try {
     const b = fs.readFileSync(f);
-    a = f.endsWith('png') ? png(b) : f.endsWith('gif') ? gif(b) : f.endsWith('bmp') ? bmp(b) : tiff(b, jpeg)[0];
+    a = f.endsWith('png') ? png(b) : f.endsWith('gif') ? gif(b) : f.endsWith('bmp') ? bmp(b) : f.endsWith('webp') ? webp(b) : tiff(b, jpeg)[0];
   } catch (e) {
     console.log(f, k, e.stack.split('\n').slice(0, 2).join(' '));
     continue;

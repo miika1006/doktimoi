@@ -33,14 +33,17 @@ same machine, so compare them only within a row.
 | `pictures/jpeg` | canvas | 428 pictures | on average 0.03 to 0.12 grey levels apart | 2.5 → 7.0 s |
 | `pictures/jpeg2000` | pdfjs-dist | 120 pictures | never more than one level from OpenJPEG | 2.8 (OpenJPEG) → 5.8 s |
 | `pictures/pictures.mjs`, `fax.mjs` | canvas, pdfjs-dist | 51 generated and 143 real pictures, 24 fax pages | all but one of each the same; fax pages bit for bit | 0.3 → 1.4 s |
+| `pictures/webp` (the decoder of libwebp 1.5.0, compiled by `build-wasm.mjs` to 103 kB) | canvas | 14 generated pictures, and 177 made from those in the Office test documents | all the same | 0.3 → 0.5 s |
 | `pictures/jbig2.mjs` | pdfjs-dist | the 120 test files of SerenityOS | 119 give the picture they should, and the last one, which holds another picture, is right as well | |
 | `recognition/engine.mjs` | onnxruntime-node | 14 scanned pages, 639 lines | 13 pages the same, 4 lines differ | 27.4 → 92.3 s with two threads |
 
-Two measurements that the plan rests on and that replace nothing:
+Three measurements that the plan rests on and that replace nothing:
 
 - `pdf/compare-pictures.mjs` reads only the places of a page that hold pictures, or shapes side by side like letters, instead of the whole page: on 40
   random pages 132 → 46 megapixels and 178 → 51 seconds for drawing and reading together. Every word that only today's way finds is a misreading or stands in the
   page's own text. In a quarter of all pages, 32 of 327 had letters drawn as shapes, such as logos, and 15 of these had no picture, so that today nobody reads them.
+- The same pages with `drawPage(…, { text: false })`, so without the page's own letters: of 1,539 recognized words 1,215 are no longer read, and 1,173 of these stand in the page's own text. But on 2 of the 40 pages the text inside the
+  PDF comes from an earlier recognition with mistakes ("OHS" for "DHS", "0MB No" for "OMB No."), and only the drawn letters correct it. So the outlines of letters have to be drawn.
 - `pdf/tag-cover.mjs` shows that tags reach all text on only 157 of 656 pages of tagged documents, so text may never depend on them.
 
 ## The same on every system
