@@ -1,5 +1,5 @@
 /**
- * The same pictures through the product's reader with one of the engines. Arguments: native|own, threads, output file (in
+ * The same pictures through the product's reader with one of the engines. Arguments: today|native|wasm|own, threads, output file (in
  * work/recognition), part/parts, folder of pictures. With HALF_WEIGHTS=1 our engine rounds the weights to 16 bits first.
  */
 import { PRODUCT, models, workIn } from '../paths.mjs';
@@ -10,7 +10,7 @@ import { shim } from './shim.mjs';
 const [kind, threads, out, part = '0/1', dir = 'pages'] = process.argv.slice(2);
 const [pi, pn] = part.split('/').map(Number);
 const pictures = path.resolve(dir);
-const settings = { ...models(), threads: Number(threads), runtime: kind === 'own' ? { ort: shim(Number(threads)) } : kind };
+const settings = { ...models(), threads: Number(threads), runtime: kind === 'own' ? { ort: shim(Number(threads)) } : kind === 'today' ? undefined : kind };
 /** The product's reader, in a copy whose runtime can be given from outside. */
 async function reader() {
   const url = file => pathToFileURL(path.join(PRODUCT, file)).href;

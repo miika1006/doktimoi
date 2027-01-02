@@ -136,7 +136,7 @@ if (process.argv.includes('--recognition')) {
   const samples = path.join(ROOT, 'benchmarks/ocr/2026-12-24');
   for (const f of fs.readdirSync(samples).filter(f => f.endsWith('.png'))) fs.copyFileSync(path.join(samples, f), path.join(dir, f));
   console.log('models in', fs.readdirSync(MODELS).length, 'files');
-  for (const kind of ['native', 'own']) run('recognition/compare.mjs', kind, '2', `systems-${kind}.json`, '0/1', dir);
-  run('recognition/diff.mjs', 'work/recognition/systems-native.json', 'work/recognition/systems-own.json');
+  for (const kind of ['today', 'own']) run('recognition/compare.mjs', kind, '2', `systems-${kind}.json`, '0/1', dir);
+  run('recognition/diff.mjs', 'work/recognition/systems-today.json', 'work/recognition/systems-own.json');
 }
 process.exit(failed ? 1 : 0);
