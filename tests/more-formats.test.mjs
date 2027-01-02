@@ -262,7 +262,7 @@ test('EPUB chapters follow the spine with XHTML headings, table-of-contents titl
   ]);
   assert.ok(!result.chunks.some(c => c.text.includes('Approval Handbook')), 'the repeated <title> is dropped');
   assert.deepEqual(result.warnings.slice(1), ['EPUB chapter 3 (OEBPS/text/missing.xhtml): missing from the archive; not indexed.',
-    'EPUB chapter 4 (OEBPS/text/secret.xhtml): encrypted (DRM); not indexed.']);
+    'EPUB chapter 4 (OEBPS/text/secret.xhtml): encrypted (DRM); not indexed.', 'Image not extracted: chapter:1:image:1 (OEBPS/img/chart.png); the image part is missing.']);
   assert.equal(result.unextracted, true);
   await assert.rejects(convert('drm.epub', await epubFixture({ only: ['drm'] })), /Invalid EPUB: no readable chapter \(chapter 1 encrypted/);
   await assert.rejects(convert('bad.epub', Buffer.from('not a zip archive')), /end of central directory/);
@@ -364,7 +364,7 @@ test('email headers, decoded text bodies, forwarded messages and listed attachme
     'Attachments:', '- € rates.pdf (application/pdf, 48 B)', '- logo@example.com (image/png, 8 B, inline)', '',
     '---------- Attached message ----------', 'From: Dave <dave@example.com>', 'Date: Mon, 30 Nov 2026 08:00:00 +0200', 'Subject: Original request', '',
     'Please approve my FORWARDEDMARKER request.'].join('\n'));
-  assert.deepEqual(result.warnings.slice(1), ['Email: 1 attachment not extracted; open the original for its content.', 'Email: 1 inline image not extracted.']);
+  assert.deepEqual([result.warnings[0], ...result.warnings.slice(2)], ['€ rates.pdf: not extracted; Invalid PDF structure.', 'Email: 1 inline image not extracted.']);
   assert.equal(result.unextracted, true);
   const htmlOnly = await convert('news.eml', Buffer.from('From: a@example.com\nSubject: News\nContent-Type: text/html; charset=utf-8\nContent-Transfer-Encoding: base64\n\n' +
     Buffer.from('<html><head><title>Ignored</title></head><body><h1>Release</h1><p>Version 2 ships <b>today</b>.</p></body></html>').toString('base64')));
@@ -408,7 +408,7 @@ test('email and mbox passages read back by reference and an unreadable message f
     assert.ok(read.text.includes(term), term);
     assert.equal(read.location, ref.slice(source.length + 1));
   }
-  assert.match((await project.read('limit.eml')).warning, /1 attachment not extracted/);
+  assert.match((await project.read('limit.eml')).warning, /rates\.pdf: not extracted/);
   assert.match((await project.search(['MBOXMARKER'])).payload.note, /Incomplete coverage: unextracted limit\.eml \(\+1 other sources\)/);
   await assert.rejects(project.read('plain.eml'), /failed: Invalid email/);
 });
@@ -794,4 +794,110 @@ test('only XML in a document vocabulary is indexed; passages read back and broke
   await assert.rejects(project.read('broken.dita'), /broken\.dita: failed: .*Invalid XML: unclosed xml tag/);
   await assert.rejects(project.read('entities.xml'), /entities\.xml: failed: XML DTDs\/entities are not allowed/);
   await assert.rejects(project.sync({ verify: true, strict: true, paths: ['guide.xml'] }), /unextracted guide\.xml/);
+});
+
+// ---- Headings, boxes, comments, attachments and pictures that the libraries leave out
+
+const sheetFile = async (rows, change = () => {}) => {
+  const XLSX = await import('../plugin/skills/doktimoi/node_modules/xlsx/xlsx.mjs');
+  const sheet = XLSX.utils.aoa_to_sheet(rows), book = XLSX.utils.book_new();
+  change(sheet, XLSX);
+  XLSX.utils.book_append_sheet(book, sheet, 'Fees');
+  return XLSX.write(book, { type: 'buffer', bookType: 'xlsx' });
+};
+const relations = (...list) => `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${list.map(([id, type, target]) =>
+  `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${target}"/>`).join('')}</Relationships>`;
+const joined = result => result.chunks.map(chunk => chunk.text).join('\n');
+
+test('the columns of a sheet take their names from the row of headings, not from a title above it', async () => {
+  const rows = Array.from({ length: 40 }, (_, n) => [`Permit ${n + 1}`, 100 + n, `Valid for ${'long '.repeat(12)}time`]);
+  const result = await convert('fees.xlsx', await sheetFile([['Fees of the city 2026'], ['Draft'], ['Permit', 'Fee (€)', 'Note'], ...rows]));
+  const last = result.chunks.at(-1);
+  assert.match(last.text, /^context: A3="Permit" \| B3="Fee \(€\)" \| C3="Note"\nA\d+="Permit/);
+  assert.deepEqual(result.records.at(-1).fields.slice(0, 2).map(field => [field.label, field.value]), [['Permit', 'Permit 40'], ['Fee (€)', '139']]);
+  assert.deepEqual(result.records[0].fields.map(field => [field.label, field.value]), [['', 'Fees of the city 2026']]);
+  assert.match(result.chunks[0].text, /Fees of the city 2026/);
+  // Without a row of headings the first row stays the context.
+  const numbers = await convert('numbers.xlsx', await sheetFile(Array.from({ length: 300 }, (_, n) => [n, n + 1])));
+  assert.match(numbers.chunks.at(-1).text, /^context: A1=0 \| B1=1\n/);
+});
+
+test('a comment follows its cell, and a date in the form of the computer shows its year first', async () => {
+  const text = joined(await convert('dates.xlsx', await sheetFile([['Due', 'Sum'], [46022, 5]], sheet => {
+    sheet.A2.z = 'm/d/yy';
+    sheet.B2.c = [{ a: 'Maija', t: 'Agreed by phone' }];
+    sheet.C2 = { t: 'z', c: [{ a: 'Maija', t: 'Still open' }] };
+    sheet['!ref'] = 'A1:C2';
+  })));
+  assert.match(text, /A2=46022 \[m\/d\/yy\] display="2025-12-31"/);
+  assert.match(text, /B2=5 comment="Maija: Agreed by phone"/);
+  assert.match(text, /C2="" comment="Maija: Still open"/);
+});
+
+test('Word: ticked boxes, cells merged over rows and headings in a style of the template', async () => {
+  const w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"';
+  const line = (text, style) => `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ''}<w:r><w:t xml:space="preserve">${text}</w:t></w:r></w:p>`;
+  const box = (on, text) => `<w:sdt><w:sdtPr><w14:checkbox><w14:checked w14:val="${on}"/></w14:checkbox></w:sdtPr><w:sdtContent><w:r><w:t>${on ? '☒' : '☐'}</w:t></w:r></w:sdtContent></w:sdt><w:r><w:t xml:space="preserve"> ${text} </w:t></w:r>`;
+  const cell = (text, merge = '') => `<w:tc><w:tcPr>${merge}</w:tcPr>${line(text)}</w:tc>`;
+  const rows = [[cell('Site'), cell('Year'), cell('Sum')], [cell('North', '<w:vMerge w:val="restart"/>'), cell('2025'), cell('10')], [cell('', '<w:vMerge/>'), cell('2026'), cell('20')]];
+  const styles = `<w:styles ${w}><w:style w:type="paragraph" w:styleId="Base"><w:name w:val="Base"/><w:pPr><w:outlineLvl w:val="1"/></w:pPr></w:style>
+    <w:style w:type="paragraph" w:styleId="Own"><w:name w:val="City's heading"/><w:basedOn w:val="Base"/></w:style></w:styles>`;
+  const long = `Long ${'text '.repeat(50)}end.`;
+  const text = joined(await convert('form.docx', await zipFile({
+    '[Content_Types].xml': '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+    '_rels/.rels': relations(['rId1', 'officeDocument', 'word/document.xml']), 'word/_rels/document.xml.rels': relations(['rId1', 'styles', 'styles.xml']), 'word/styles.xml': styles,
+    'word/document.xml': `<w:document ${w}><w:body>${line('Parking', 'Own')}<w:p>${box(1, 'Yes')}${box(0, 'No')}</w:p><w:tbl>${rows.map(cells => `<w:tr>${cells.join('')}</w:tr>`).join('')}</w:tbl>${line(long, 'Own')}</w:body></w:document>` })));
+  assert.match(text, /^## Parking$/m);
+  assert.match(text, /^\[x\] +Yes +\[ \] +No$/m);
+  assert.match(text, /^\| North \| 2025 \| 10 \|\n\| \| 2026 \| 20 \|$/m);
+  assert.match(text, /^Long text/m);
+});
+
+test('a CSV file with a title and uneven rows is read under its own headings', async () => {
+  const result = await convert('fees.csv', Buffer.from('Fees, draft\n\nPermit;Fee;Note\nFishing;12,50;\nHunting;40,00;from 1,5 km;extra\nBoat;7\n'));
+  assert.deepEqual(result.records.map(record => record.fields.map(field => [field.label, field.value])), [
+    [['Permit', 'Fishing'], ['Fee', '12,50'], ['Note', '']], [['Permit', 'Hunting'], ['Fee', '40,00'], ['Note', 'from 1,5 km'], ['', 'extra']], [['Permit', 'Boat'], ['Fee', '7']]]);
+  assert.match(joined(result), /Fees, draft/);
+  assert.deepEqual(result.warnings, ['CSV: rows of uneven length, the first ends at line 5; values beyond the columns have no name.']);
+});
+
+test('an HTML table whose first row names its columns is a pipe table', async () => {
+  const table = body => convert('page.html', Buffer.from(`<table>${body}</table>`)).then(joined);
+  assert.equal(await table('<tr><th>Permit</th><th>Fee</th></tr><tr><td>Fishing | boat</td><td>12</td></tr><tr><th>Hunting</th><td></td></tr>'),
+    '| Permit | Fee |\n| --- | --- |\n| Fishing \\| boat | 12 |\n| Hunting |  |');
+  assert.match(await table('<tr><th>Permit</th><th>Fee</th></tr><tr><td colspan="2">None</td></tr>'), /cell\(colspan=2\)="None"/);
+});
+
+test('e-mail attachments of a known kind are read like files, also those of a forwarded message', async () => {
+  const part = (name, content) => `Content-Type: application/octet-stream; name="${name}"\nContent-Disposition: attachment; filename="${name}"\nContent-Transfer-Encoding: base64\n\n${Buffer.from(content).toString('base64')}\n`;
+  const fees = await sheetFile([['Permit', 'Fee'], ['Fishing', 12]]);
+  const inner = `From: c@example.com\nSubject: First\nContent-Type: multipart/mixed; boundary="in"\n\n--in\n${part('rules.html', '<h1>Rules</h1><p>No fires.</p>')}--in--\n`;
+  const result = await convert('mail.eml', Buffer.from(crlf(`From: a@example.com\nSubject: Fees\nContent-Type: multipart/mixed; boundary="out"\n\n--out\nContent-Type: text/plain\n\nSee the files.\n--out\n${part('tool.exe', 'MZ')}--out\n${part('fees.xlsx', fees)}--out\nContent-Type: message/rfc822\n\n${inner}--out\n${part('broken.pdf', 'no')}--out--\n`), 'latin1'));
+  const at = Object.fromEntries(result.chunks.map(chunk => [chunk.location, [chunk.source, chunk.heading]]));
+  assert.deepEqual(at['attachment:2:Fees!rows:1-2'], ['mail.eml', 'fees.xlsx > Fees']);
+  assert.deepEqual(at['attachment:3:extracted-lines:1-3'], ['mail.eml', 'rules.html > Rules']);
+  assert.ok(result.records.some(record => record.location === 'attachment:2:Fees!rows:1-2' && record.fields[1].label === 'Fee' && record.fields[1].value === '12'));
+  assert.ok(result.warnings.includes('Email: 1 attachment not extracted; open the original for its content.'));
+  assert.ok(result.warnings.some(warning => /^broken\.pdf: not extracted; /.test(warning)));
+  assert.equal(result.unextracted, true);
+});
+
+test('the texts of SmartArt and the comments of a slide follow the slide', async () => {
+  const ns = 'xmlns:p="p" xmlns:a="a" xmlns:dgm="d" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"', words = text => `<a:p><a:r><a:t>${text}</a:t></a:r></a:p>`;
+  const result = await convert('plan.pptx', await zipFile({
+    'ppt/presentation.xml': `<p:presentation ${ns}><p:sldIdLst><p:sldId id="256" r:id="rId1"/></p:sldIdLst></p:presentation>`, 'ppt/_rels/presentation.xml.rels': relations(['rId1', 'slide', 'slides/slide1.xml']),
+    'ppt/slides/slide1.xml': `<p:sld ${ns}>${words('The plan')}</p:sld>`,
+    'ppt/slides/_rels/slide1.xml.rels': relations(['rId1', 'diagramData', '../diagrams/data1.xml'], ['rId2', 'comments', '../comments/comment1.xml'], ['rId3', 'comments', '../comments/new.xml']),
+    'ppt/diagrams/data1.xml': `<dgm:dataModel ${ns}><dgm:ptLst><dgm:pt>${words('Apply')}</dgm:pt><dgm:pt/><dgm:pt>${words('Pay')}</dgm:pt></dgm:ptLst></dgm:dataModel>`,
+    'ppt/comments/comment1.xml': `<p:cmLst ${ns}><p:cm><p:text>Check the fee</p:text></p:cm></p:cmLst>`, 'ppt/comments/new.xml': `<p:cmLst ${ns}><p:cm><p:txBody>${words('Ask Maija')}</p:txBody></p:cm></p:cmLst>` }));
+  assert.deepEqual(result.chunks.map(chunk => [chunk.heading, chunk.text]), [['Slide 1', 'The plan'], ['Slide 1 SmartArt', '- Apply\n- Pay'], ['Slide 1 comments', '- Check the fee'], ['Slide 1 comments', '- Ask Maija']]);
+});
+
+test('pictures in an EPUB book go to recognition once, and one that is gone is reported', async () => {
+  const book = await zipFile({ 'OEBPS/img/fees.png': 'PICTURE', 'OEBPS/text/appendix a.xhtml': '<p>More.<br><img src="../img/fees.png"><img src="../img/fees.png"><img src="https://example.com/x.png"></p>' }, await epubFixture());
+  const result = await convert('handbook.epub', book, ocrStub);
+  const pictures = result.chunks.filter(chunk => chunk.location.includes(':image:'));
+  assert.deepEqual(pictures.map(chunk => [chunk.location, chunk.heading, chunk.text]), [['chapter:2:image:1:ocr-lines:1-1', 'chapter:2 image 1 OCR (confidence 88) in Appendix A', 'APPROVAL_CAP PICTURE']]);
+  assert.equal(result.warnings[1], 'Image not extracted: chapter:1:image:1 (OEBPS/img/chart.png); the image part is missing.');
+  assert.equal(result.unextracted, true);
 });

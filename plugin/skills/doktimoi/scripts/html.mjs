@@ -39,7 +39,7 @@ export function withinStack(format, run) {
 }
 
 // Parse static HTML without running scripts or loading linked resources. `title: false` drops the
-// <title> element, which in EPUB chapters usually repeats the book title.
+// <title> element, which in EPUB chapters usually repeats the book title. `images` are the addresses of its pictures.
 export function html(buffer, { title = true } = {}) {
   const converter = new Turndown({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
   converter.remove(['script', 'style', 'template', ...(title ? [] : ['title'])]);
@@ -54,7 +54,7 @@ export function html(buffer, { title = true } = {}) {
     filter: node => node.nodeName === 'PRE' && node.firstChild?.nodeName !== 'CODE',
     replacement: (_, node) => codeBlock(node.textContent),
   });
-  const ordinals = new WeakMap();
+  const ordinals = new WeakMap(), images = [];
   const integer = value => /^[+-]?\d+$/.test(value?.trim() || '') ? BigInt(value.trim()) : null;
   converter.addRule('ordered-item', {
     filter: node => node.nodeName === 'LI' && node.parentNode.nodeName === 'OL',
@@ -88,6 +88,15 @@ export function html(buffer, { title = true } = {}) {
   converter.addRule('row', { filter: 'tr', replacement: content => `\nrow:${content}\n` });
   converter.addRule('table-section', { filter: ['thead', 'tbody', 'tfoot'], replacement: content => content });
   converter.addRule('table', { filter: 'table', replacement: content => `\n\n${content.trim().replace(/\n+/g, '\n')}\n\n` });
+  // A table whose first row names its columns becomes a pipe table, as in Word files: a row found in the middle is
+  // then shown under those names. Tables with merged cells keep the form above, which tells where they reach.
+  const named = node => {
+    for (; node && node.nodeName !== 'TABLE'; node = node.parentNode);
+    const first = node?.querySelector('tr');
+    return first && !node.querySelector('table, [rowspan], [colspan], pre') && first.children.length > 1 && Array.from(first.children).every(cell => cell.nodeName === 'TH') ? first : null;
+  };
+  converter.addRule('named-cell', { filter: node => /^T[DH]$/.test(node.nodeName) && named(node), replacement: content => ` ${content.trim().replace(/\s*\n+\s*/g, ' ').replace(/\|/g, '\\|')} |` });
+  converter.addRule('named-row', { filter: node => node.nodeName === 'TR' && named(node), replacement: (content, node) => `\n|${content}${named(node) === node ? `\n|${' --- |'.repeat(node.children.length)}` : ''}\n` });
   // Highlighters set line numbers beside the code in a table of its own; the numbers are not text.
   converter.addRule('numbered-code', {
     filter: node => node.nodeName === 'TABLE' && !node.querySelector('table') && numberedCode(node) !== null,
@@ -97,11 +106,12 @@ export function html(buffer, { title = true } = {}) {
     filter: 'img',
     replacement: (_, node) => {
       const src = node.getAttribute('src') || '';
+      images.push(src);
       return `[image: ${JSON.stringify(node.getAttribute('alt') || '')}; ${/^data:/i.test(src) ? 'embedded data' : JSON.stringify(src)}]`;
     },
   });
   return {
-    text: withinStack('HTML', () => converter.turndown(utf8(buffer))),
+    text: withinStack('HTML', () => converter.turndown(utf8(buffer))), images,
     warnings: ['HTML: static UTF-8 text only; scripts/styles are excluded. Linked/embedded images, frames, CSS visibility and dynamic content require original-page inspection; no resources are fetched. Citations use extracted lines, not HTML source lines.'],
   };
 }

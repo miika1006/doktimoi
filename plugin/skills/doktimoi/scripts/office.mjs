@@ -127,23 +127,28 @@ async function images(pkg, doc, part, location, extraction, report, suffix = '')
       while (number) { number--; letters = String.fromCharCode(65 + number % 26) + letters; number = Math.floor(number / 26); }
       cell = `!${letters}${row + 1}`;
     }
-    let result;
-    try {
-      // Real files reference pictures the decoder cannot read (EMF, WMF, TIFF, corrupt data) and parts that are gone.
-      if (!rel) throw unreadableImage(`relationship ${id} is missing`);
-      if (!pkg.has(rel.path)) throw unreadableImage('the image part is missing');
-      result = await extraction.ocr(await pkg.read(rel.path));
-    } catch (error) {
-      if (error.code !== UNREADABLE_IMAGE) throw error;
-      report.skippedImages.push(`Image not extracted: ${location}${cell}:image:${index + 1}${rel ? ` (${rel.path})` : ''}; ${error.message}.`);
-      continue;
-    }
-    chunks.push({ location: `${location}${cell}:image:${index + 1}:ocr-lines`,
-      heading: `${location}${cell} image ${index + 1} OCR (confidence ${Math.round(result.confidence ?? 0)})${suffix}`,
-      text: result.text || NO_TEXT, visual: result.visual, regions: result.regions, confidence: result.confidence });
-    warnings.push(result.unavailable ? `Image OCR unavailable: ${location}; ${result.unavailable}.` : result.disabled ? `Image OCR disabled: ${location}` : `Image OCR may misread text or miss ticks in boxes: ${location}; inspect visuals for critical facts.`);
+    chunks.push(...await picture(pkg, rel?.path, { location, cell, number: index + 1, missing: `relationship ${id} is missing` }, extraction, report, suffix));
   }
   return chunks;
+}
+
+/** The passage of one picture of a package; one that cannot be read gives none and goes to the report. */
+export async function picture(pkg, part, { location, cell = '', number, missing }, extraction, { warnings, skippedImages }, suffix = '') {
+  let result;
+  try {
+    // Real files reference pictures the decoder cannot read (EMF, WMF, TIFF, corrupt data) and parts that are gone.
+    if (!part) throw unreadableImage(missing);
+    if (!pkg.has(part)) throw unreadableImage('the image part is missing');
+    result = await extraction.ocr(await pkg.read(part));
+  } catch (error) {
+    if (error.code !== UNREADABLE_IMAGE) throw error;
+    skippedImages.push(`Image not extracted: ${location}${cell}:image:${number}${part ? ` (${part})` : ''}; ${error.message}.`);
+    return [];
+  }
+  warnings.push(result.unavailable ? `Image OCR unavailable: ${location}; ${result.unavailable}.` : result.disabled ? `Image OCR disabled: ${location}` : `Image OCR may misread text or miss ticks in boxes: ${location}; inspect visuals for critical facts.`);
+  return [{ location: `${location}${cell}:image:${number}:ocr-lines`,
+    heading: `${location}${cell} image ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})${suffix}`,
+    text: result.text || NO_TEXT, visual: result.visual, regions: result.regions, confidence: result.confidence }];
 }
 
 export async function powerpoint(buffer, extraction) {
@@ -159,6 +164,12 @@ export async function powerpoint(buffer, extraction) {
     const text = content(slideDoc);
     if (text) segments.push({ text, location: `${location}:extracted-lines`, heading: `Slide ${index + 1}${hidden}` });
     segments.push(...await images(pkg, slideDoc, rel.path, location, extraction, report, hidden));
+    for (const [id, part] of await pkg.relationships(rel.path)) {
+      if (part.external || !/\/(?:diagramData|comments)$/.test(part.type) || !pkg.has(part.path)) continue;
+      const smart = part.type.endsWith('/diagramData'), list = elements(await pkg.document(part.path), smart ? 'pt' : 'cm');
+      const lines = list.map(node => elements(node, 'text')[0]?.textContent ?? elements(node, 'p').map(paragraph).join(' ')).filter(line => line.trim());
+      if (lines.length) segments.push({ text: lines.map(line => `- ${line}`).join('\n'), location: `${location}:${smart ? 'diagram' : 'comments'}:${id}:extracted-lines`, heading: `Slide ${index + 1} ${smart ? 'SmartArt' : 'comments'}${hidden}` });
+    }
     for (const note of (await pkg.relationships(rel.path)).values()) {
       if (note.type.endsWith('/notesSlide') && !note.external) {
         const notes = await pkg.document(note.path);

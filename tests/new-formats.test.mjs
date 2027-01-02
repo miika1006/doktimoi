@@ -175,7 +175,7 @@ test('HTML preserves static documentation without scripts, styles or resource lo
   assert.match(text, /R&D/);
   assert.match(text, /security rules\]\(\.\.\/product\/security\.md#approval\)/);
   assert.match(text, /if \(amount < 8400\) \{\n  requireManager\(\);/);
-  assert.match(text, /cell="Enterprise" cell="8400"/);
+  assert.match(text, /\| Enterprise \| 8400 \|/);
   assert.match(text, /cell\(colspan=2\)="Proposal only"/);
   assert.match(text, /~~Self approval allowed~~/);
   assert.match(text, /Manager approval diagram/);

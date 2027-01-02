@@ -3,6 +3,18 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## Unreleased
+
+- Excel: a sheet with a title above its table shows the table's headings beside the rows found, and lookups know its
+  columns by name. They used to take the title for the headings. Comments are read with their cells, and dates whose form
+  depends on the computer's language show the year first (`2025-12-31`, not `12/31/25`).
+- Word: ticked and empty boxes show as `[x]` and `[ ]`, a cell merged over rows keeps the columns below it in place, and
+  headings in a template's own style are headings.
+- CSV files with a title line, rows of uneven length or a decimal comma beside semicolons are read. Uneven rows used to fail the file.
+- HTML tables whose first row names the columns are shown like Word tables.
+- E-mail attachments of a supported format are read, from `.eml` files. So are the pictures in EPUB books and the SmartArt
+  and comments of PowerPoint slides.
+
 ## 0.22.1
 
 - Comparisons and `calculate` read negative numbers, with or without a unit. They used to leave them out and

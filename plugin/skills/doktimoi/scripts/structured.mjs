@@ -15,18 +15,25 @@ export function csv(source, buffer) {
   // Probe complete records with a real CSV parser so quoted separators/newlines do not count.
   let delimiter = tsv ? '\t' : directive?.[1];
   if (!delimiter) {
-    const candidates = [',', ';', '\t', '|'].map(value => {
-      try {
-        const rows = parse(text, { delimiter: value, bom: true, relax_quotes: true, to: 1, skip_empty_lines: true });
-        return { value, width: rows[0]?.length ?? 0 };
-      } catch { return { value, width: 0 }; }
+    // A title line above the table says nothing about the separator: the one that cuts most rows into the same number of columns wins.
+    // On a tie the comma loses, because it is also a decimal sign.
+    const candidates = [';', '\t', '|', ','].map(value => {
+      const width = to => {
+        const widths = new Map();
+        for (const row of parse(text, { delimiter: value, bom: true, relax_quotes: true, to, skip_empty_lines: true, relax_column_count: true })) if (row.length > 1) widths.set(row.length, (widths.get(row.length) ?? 0) + 1);
+        return Math.max(0, ...widths.values());
+      };
+      // An open quote among these rows fails the probe: the first row decides, and the whole file is then refused with its line.
+      try { return { value, width: width(50) }; } catch { try { return { value, width: width(1) }; } catch { return { value, width: 0 }; } }
     });
     delimiter = candidates.sort((a, b) => b.width - a.width)[0].value;
   }
-  const records = parse(text, { delimiter, quote: tsv ? false : '"', bom: true, relax_quotes: true, info: true, skip_empty_lines: true, cast: false });
+  const records = parse(text, { delimiter, quote: tsv ? false : '"', bom: true, relax_quotes: true, info: true, skip_empty_lines: true, cast: false, relax_column_count: true });
   const chunks = [], rows = [];
   let headerLocation;
-  const header = records[0] ? fields(records[0].record) : '';
+  // A title line has one value; the first row with more names the columns.
+  const heads = Math.max(0, records.findIndex(({ record }) => record.length > 1)), names = records[heads]?.record ?? [];
+  const header = fields(names), uneven = records.find(({ record }, index) => index > heads && record.length !== names.length);
   let group = [], first = 1 + offset, previous = offset, size = 0;
   function flush(last) {
     if (!group.length) return;
@@ -43,14 +50,14 @@ export function csv(source, buffer) {
     const line = `row ${index + 1}: ${fields(record)}`;
     if (size + line.length > 1600) flush(previous);
     if (!group.length) first = previous + 1;
-    const entry = { row: index + 1, fields: record.map((value, column) => ({ label: records[0].record[column],
-      value, raw: value, coordinate: `R${index + 1}C${column + 1}`, header: `R1C${column + 1}` })), text: line };
+    const entry = { row: index + 1, fields: record.map((value, column) => ({ label: names[column] ?? '',
+      value, raw: value, coordinate: `R${index + 1}C${column + 1}`, header: `R${heads + 1}C${column + 1}` })), text: line };
     group.push(entry); size += line.length;
-    if (index) rows.push(entry);
+    if (index > heads) rows.push(entry);
     previous = info.lines + offset;
   }
   flush(previous);
-  return { chunks, records: rows.map(({ text, ...row }) => row), warnings: [] };
+  return { chunks, records: rows.map(({ text, ...row }) => row), warnings: uneven ? [`CSV: rows of uneven length, the first ends at line ${uneven.info.lines + offset}; values beyond the columns have no name.`] : [] };
 }
 
 // YAML's parsed Number has already lost lexical leading zeros and may have

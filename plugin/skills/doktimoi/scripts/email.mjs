@@ -205,8 +205,10 @@ function renderMessage(message, state, depth = 0) {
     }
     const inline = disposition.value === 'inline' || (!attached && header(part, 'content-id') !== undefined && type.value.startsWith('image/'));
     const id = header(part, 'content-id')?.replace(/^\s*<|>\s*$/g, '');
+    state.listed++;
     attachments.push(`- ${name ?? id ?? '(unnamed)'} (${type.value || 'application/octet-stream'}, ${size(bytes.length)}${inline ? ', inline' : ''})`);
     if (inline) state.inline++;
+    else if (state.reads(name ?? '')) state.files.push({ number: state.listed, name, bytes });
     else state.attachments++;
   }
   walk(message);
@@ -216,14 +218,14 @@ function renderMessage(message, state, depth = 0) {
 }
 
 function messageWarnings(state, label) {
-  return [`${label}: headers and text bodies are indexed; attachments are listed by name, type and size but not extracted, and citations use extracted lines.`,
+  return [`${label}: headers and text bodies are indexed; attachments are listed by name, type and size${state.files.length ? '' : ' but not extracted'}, and citations use extracted lines.`,
     ...(state.attachments ? [`${label}: ${state.attachments} attachment${state.attachments > 1 ? 's' : ''} not extracted; open the original for ${state.attachments > 1 ? 'their' : 'its'} content.`] : []),
     ...(state.inline ? [`${label}: ${state.inline} inline image${state.inline > 1 ? 's' : ''} not extracted.`] : []),
     ...(state.html ? [`${label}: HTML bodies are indexed as converted text.`] : []),
     ...[...state.notes].map(note => `${label}: ${note}.`)];
 }
 
-const newState = () => ({ notes: new Set(), attachments: 0, inline: 0, html: false, unextracted: false });
+const newState = (reads = () => false) => ({ reads, files: [], listed: 0, notes: new Set(), attachments: 0, inline: 0, html: false, unextracted: false });
 const subject = (message, notes) => decodeWords(header(message, 'subject') ?? '', notes);
 
 /** Parses one RFC 5322 message, or null when its first lines are not message headers. */
@@ -237,13 +239,16 @@ function messageChunks(source, text, location, heading) {
   return chunkBlocks(text, source, scanBlocks(text.split('\n')), { location, heading, split: true });
 }
 
-/** Converts an .eml message to chunks located by `extracted-lines:a-b` of its rendering. */
-export function email(source, buffer) {
+/**
+ * Converts an .eml message to chunks located by `extracted-lines:a-b` of its rendering.
+ * @param reads tells by its name whether the caller reads an attachment; those come back as `files`
+ */
+export function email(source, buffer, reads) {
   const message = parseMessage(latin1(buffer));
   if (!message) throw new Error('Invalid email: the file does not start with message headers');
-  const state = newState();
+  const state = newState(reads);
   const text = renderMessage(message, state);
-  return { chunks: messageChunks(source, text, 'extracted-lines', subject(message, state.notes)), warnings: messageWarnings(state, 'Email'),
+  return { files: state.files, chunks: messageChunks(source, text, 'extracted-lines', subject(message, state.notes)), warnings: messageWarnings(state, 'Email'),
     ...((state.attachments || state.unextracted) && { unextracted: true }) };
 }
 
