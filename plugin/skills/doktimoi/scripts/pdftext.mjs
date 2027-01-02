@@ -46,7 +46,7 @@ export function pageLines(items, isBold = () => false, isFixed = () => false) {
     const str = item.table ? item.str : fixed ? item.str.replace(/\s/g, ' ') : item.str.replace(/\s+/g, ' ');
     const width = Math.abs(item.width) || str.length * size * 0.5;
     const along = x * cos + y * sin;
-    const run = { str, size, along, end: along + width, perp: -x * sin + y * cos, bold: !item.table && isBold(item.fontName), order, table: item.table, rule: item.rule, ...(fixed && { unit: width / item.str.length }) };
+    const run = { str, size, along, end: along + width, perp: -x * sin + y * cos, bold: !item.table && isBold(item.fontName), order, table: item.table, rule: item.rule, field: item.field, ...(fixed && { unit: width / item.str.length }) };
     if (!groups.has(turn)) groups.set(turn, []);
     groups.get(turn).push(run);
   });
@@ -98,10 +98,12 @@ function baselines(runs) {
     const line = lines[k];
     const small = Math.max(...line.runs.map(run => run.size));
     for (const other of [lines[k + 1], lines[k - 1]]) {
-      if (!other || small > 0.85 * other.size) continue;
+      // The size of a form field is made up, so only the printed text beside it tells how high the line is.
+      const size = Math.max(0, ...(other?.runs ?? []).filter(run => !run.field).map(run => run.size));
+      if (small > 0.85 * size) continue;
       const offset = line.perp - other.perp;
       const near = line.runs.every(run => other.runs.some(base => run.along <= base.end + base.size && run.end >= base.along - base.size));
-      if (offset < 0.8 * other.size && offset > -0.45 * other.size && near) {
+      if (offset < 0.8 * size && offset > -0.45 * size && near) {
         other.runs.push(...line.runs);
         lines.splice(k, 1);
         k--;

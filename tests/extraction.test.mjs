@@ -6,11 +6,19 @@ import path from 'node:path';
 import { convert, safePath } from '../plugin/skills/doktimoi/scripts/sources.mjs';
 import { officeCandidates, additionalOcrLines, createExtraction, tableCell } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
 import { areas, nonsense, places, rowsOfShapes } from '../plugin/skills/doktimoi/scripts/pdfplaces.mjs';
-import { documentText } from '../plugin/skills/doktimoi/scripts/pdftext.mjs';
+import { documentText, pageLines } from '../plugin/skills/doktimoi/scripts/pdftext.mjs';
 import { openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 
 const fixtures = new URL('../examples/formats/', import.meta.url);
+
+test('a form field does not pull the small line above it into its own line as a raised mark', () => {
+  const at = (str, x, y, height, field) => ({ str, transform: [height, 0, 0, height, x, y], width: str.length * height / 2, height, fontName: '', hasEOL: false, field });
+  const lines = pageLines([at('Presidential', 36, 624, 7.5), at('Election Campaign', 36, 616, 7.5), at('[ ]', 110, 616, 10, true)]);
+  assert.deepEqual(lines.map(line => line.text), ['Presidential', 'Election Campaign [ ]']);
+  const raised = pageLines([at('3', 46, 622, 6), at('10', 36, 616, 10), at('[ ]', 70, 616, 10, true)]);
+  assert.equal(raised.length, 1);
+});
 
 test('Word superscripts and subscripts retain numerical and chemical meaning', async () => {
   const { default: JSZip } = await import('../plugin/skills/doktimoi/node_modules/jszip/lib/index.js');
