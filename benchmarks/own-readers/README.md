@@ -46,8 +46,11 @@ Measurements that the plan rests on and that replace nothing:
 - The same pages with `drawPage(…, { text: false })`, so without the page's own letters: of 1,539 recognized words 1,215 are no longer read, and 1,173 of these stand in the page's own text. But on 2 of the 40 pages the text inside the
   PDF comes from an earlier recognition with mistakes ("OHS" for "DHS", "0MB No" for "OMB No."), and only the drawn letters correct it. So the outlines of letters have to be drawn.
 - `pdf/compare-tags.mjs`: today's pdf.js knows the tags too. It gives 1,005 of the 1,007 tagged rows with two or more filled cells exactly as our reader does, so whole table rows need no new reader, only the code that uses the tags.
-- `pdf/tagged-tables.patch` is that code, 43 lines for `pdftext.mjs`, and `pdf/compare-tagged-tables.mjs` tries it on all 136 PDFs: in 20 files 993 rows with two or more filled cells come out as one line each, and no other file changes. Words that were cut in two
-  inside a cell come out whole, such as "keskimää-" and "räinen". The only words that get fewer are such halves and page headers, which are then recognized as repeated.
+- **Today's index loses minus signs.** Some programs write every hyphen and minus sign as a soft hyphen, and pdf.js leaves those out of its text. In 6 of the 70 Finnish PDFs of `ely-pdf` all 855 minus signs are gone ("-772" reads "772"), as are ranges ("60-64"
+  reads "6064") and hyphens ("ELYkeskuksen"). The glyphs of the page's operator list, which the product fetches anyway, still have them.
+- `pdf/gains.patch` puts both right with today's pdf.js, in some 75 lines of `pdftext.mjs`, and `pdf/compare-gains.mjs` tries it on all 136 PDFs. Signed numbers: 1,217 before, 2,072 after, and in the 9 files with such hyphens exactly those of our own reader. Tables: in 20 files
+  993 rows with two or more filled cells come out as one line each, and words cut in two inside a cell are whole ("keskimää-", "räinen"). 30 files change, 106 do not. The product's tests that touch PDFs pass with the patch. Two words come out worse, because the document does not
+  write them elsewhere: "man-in-themiddle" and "opscanprecinct".
 - Two more gains need only an option of today's libraries. With `dateNF: 'yyyy-mm-dd'` SheetJS shows 5,692 of the 5,835 dates of the test workbooks that now read like `1/31/24` as `2024-01-31` and changes no other cell of 362,021. With
   `relax_column_count` csv-parse reads rows of uneven length and names them.
 - Two expected gains turned out to be none. The 341 descriptions of pictures in 24 PDFs are mostly file names, logos, empty or written by a program; only two files have useful ones. Of 544 headings that tags name in 33 PDFs, today's line code already
