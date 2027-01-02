@@ -29,8 +29,8 @@ As of 2 January 2027. The owner has allowed the groundwork and group A, with mer
 | --- | --- | --- |
 | groundwork | merged on 2 January (`d4e2b4f`): `compare-versions.mjs`, `ask-questions.mjs`, the folders `reader-formats` and `public-pdf` with their 40 + 10 questions, the opened folders, the two keys | – |
 | `claude/reader-gains-pdf` | merged on 2 January (`fb645cd`): signed numbers, hyphens, tagged tables and form fields; questions: 5 answered as before, 16 readable instead of 13, none lost; search: no folder lost more than 0.1 points; time with recognition within the limit, without it 8.6% more (0.02 s a file) | – |
-| `claude/reader-gains-office` | code, tests and review; words, numbers and time hold (Word 3% slower). Of the two rules on trial, Word headings in a template's own style stay. Repeating a sheet's title or several rows of headings with every passage went: each cost 1.4 to 1.7 points in `pdf-office`, and one question is not readable without them | questions and search once more with the final code, merge |
-| `claude/reader-places` (on top of `reader-gains-pdf`) | code, tests and review | words and numbers, recognition, questions, search, time |
+| `claude/reader-gains-office` | merged on 2 January (`8c3fd96`): names of Excel columns, ticked boxes, merged Word cells, CSV files that failed, HTML tables, attachments; questions: 7 answered instead of 5, 25 readable instead of 16, none lost; search: mean −0.25 points, most in `word-fi` (−0.8) and `business-office` (−0.7), nothing lost alone; time within the limit. Of the two rules on trial, Word headings in a template's own style stay. Repeating a sheet's title or several rows of headings with every passage went: each cost 1.4 to 1.7 points in `pdf-office`, and one question is not readable without them | – |
+| `claude/reader-places` (on top of `reader-gains-pdf`) | code, tests and review; words and numbers: every difference explained, one blurred picture is read worse; questions: none lost, one more answered and readable; recognition and time hold | search, merge |
 
 They are merged in this order. Each raises `converterVersion` once.
 
