@@ -31,7 +31,8 @@ if (process.argv[2] === '--worker') {
     get: key => (fs.existsSync(cacheFile(key)) ? fs.readFileSync(cacheFile(key), 'utf8') : undefined),
     put: (key, text) => fs.writeFileSync(cacheFile(key), text),
   };
-  const extraction = createExtraction(path.join(pictures, 'visuals'), cache);
+  const visuals = path.join(pictures, `drawn-${process.pid}`);
+  const extraction = createExtraction(visuals, cache);
   process.on('message', async file => {
     if (!file) return extraction.close().then(() => process.exit());
     const start = performance.now();
@@ -39,6 +40,7 @@ if (process.argv[2] === '--worker') {
       chunks: [],
       warnings: [`NOT READ: ${error.message}`],
     }));
+    fs.rmSync(visuals, { recursive: true, force: true });
     process.send({ ms: performance.now() - start, chunks: result.chunks, records: result.records ?? [], warnings: result.warnings });
   });
   process.send('ready');
@@ -84,7 +86,7 @@ async function main(args) {
   const files = [...documents(FORMATS), ...inside('office'), ...inside('unit-tests')].filter(
     file => !names.length || names.some(name => file.toLowerCase().includes(name.toLowerCase())),
   );
-  fs.mkdirSync('pictures/visuals', { recursive: true });
+  fs.mkdirSync('pictures', { recursive: true });
   const results = await convertAll([today, changed], files);
   report(files, results);
 }
@@ -134,7 +136,9 @@ function counted({ chunks, records, warnings }) {
     warnings,
   };
 }
-const tally = list => list.reduce((map, item) => map.set(item, (map.get(item) ?? 0) + 1), new Map());
+function tally(list) {
+  return list.reduce((map, item) => map.set(item, (map.get(item) ?? 0) + 1), new Map());
+}
 /** What `a` has more often than `b`. */
 function less(a, b) {
   const there = tally(b);

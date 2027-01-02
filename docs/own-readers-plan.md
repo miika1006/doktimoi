@@ -21,6 +21,19 @@ check and what happens if it fails. An agent that did not write the plan reviewe
 - **Not proven yet:** that answers get better. Better text helps only a search that touches such a place. With the gains of branches 1 and 2 the search finds as much as before, within chance, and the old questions cannot show a gain, because their keys were written from today's text. That is what the
   [40 new questions](#the-40-questions) are for.
 
+## Status
+
+As of 2 January 2027. The owner has allowed the groundwork and group A, with merges into the development branch. Nothing else.
+
+| Branch | Built | Still to do before its merge |
+| --- | --- | --- |
+| `claude/readers-groundwork` | `compare-versions.mjs`, `ask-questions.mjs`, the folders `reader-formats` and `public-pdf`, the opened folders, the two keys | the 40 + 10 questions: written by one agent, checked by another; 0.22.1 measured with them |
+| `claude/reader-gains-pdf` | code and tests | gates, review |
+| `claude/reader-gains-office` | code and tests | gates, its two rules on trial, review |
+| `claude/reader-places` (on top of `reader-gains-pdf`) | code and tests | gates, review |
+
+They are merged in this order. Each raises `converterVersion` once.
+
 ## The branches
 
 Built in this order, one at a time. "Lines" are those of the trial code, without tests. MB and packages are what leaves a user's computer (Linux x64, 164.7 MB in 91 packages today). In D it is what leaves the plugin.
