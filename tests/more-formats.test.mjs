@@ -829,6 +829,12 @@ test('the columns of a sheet take their names from the row of headings, not from
   const labels = async rows => (await convert('years.xlsx', await sheetFile(rows))).records.at(-1).fields.map(field => `${field.label}=${field.value}`);
   assert.deepEqual(await labels([['Region', 2019, 2020], ['North', 5, 6], ['South', 'n/a', 'n/a'], ['West', 7, 8]]), ['Region=West', '2019=7', '2020=8']);
   assert.deepEqual(await labels([['Name', 'City', null, null, null], ['Ann', 'Oulu', 'x', 'y', 'z'], ['Bob', 'Turku', 'x', 'y', 'z']]), ['Name=Bob', 'City=Turku', '=x', '=y', '=z']);
+  // Every passage shows the title, and all rows of headings that take two or three rows.
+  assert.equal(last.heading, 'Fees > Fees of the city 2026');
+  const wide = await convert('wide.xlsx', await sheetFile([['Visitors by port'], [null, 'Arrivals', null, 'Departures'], ['Port', 'By sea', 'By air', 'By sea'],
+    [null, '(pcs)', '(pcs)', '(pcs)'], ...rows.map(([name], n) => [name.repeat(9), n, n + 1, n + 2])]));
+  assert.equal(wide.chunks.at(-1).heading, 'Fees > Visitors by port');
+  assert.match(wide.chunks.at(-1).text, /^context: B2="Arrivals" \| D2="Departures" \| A3="Port" \| B3="By sea" \| C3="By air" \| D3="By sea" \| B4="\(pcs\)"/);
 });
 
 test('a comment follows its cell, and a date in the form of the computer shows its year first', async () => {
@@ -884,6 +890,7 @@ test('a CSV file with a title and uneven rows is read under its own headings', a
   // A sheet saved as CSV: every row has all separators, also the title, the unit and the empty rows at the end.
   const saved = await convert('b.csv', Buffer.from('Berths by harbour,,,\n,(pieces),,\n,2023,2024,\nNorth,10,12,\nSouth,7,9,\nSource: a,,,\nNote: b,,,\nNote: c,,,\nNote: d,,,\n,,,\n,,,\n'));
   assert.deepEqual(saved.records[0].fields.map(field => `${field.label}=${field.value}`), ['=North', '2023=10', '2024=12', '=']);
+  assert.equal(saved.chunks[0].heading, 'CSV > Berths by harbour');
   assert.ok(joined(saved).endsWith('row 9: 1="Note: d" | 2="" | 3="" | 4=""'));
 });
 

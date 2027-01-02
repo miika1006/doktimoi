@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import ignore from 'ignore';
 import { textRecords, tableRecords, FRONT_MATTER } from './source-records.mjs';
 import { fromMarkdown } from 'mdast-util-from-markdown';
-import { MISSING_CONVERTER, NO_TEXT, UNREADABLE_IMAGE, createExtraction, decode, ifMissing, legacyOffice, programOnPath, tableCell, unreadableImage, utf8 } from './extraction.mjs';
+import { MISSING_CONVERTER, NO_TEXT, UNREADABLE_IMAGE, createExtraction, decode, ifMissing, legacyOffice, programOnPath, tableCell, tableTitle, unreadableImage, utf8 } from './extraction.mjs';
 import { markup, markupFormats } from './markup.mjs';
 import { vocabulary, xmlFormats } from './xmldoc.mjs';
 import { isSequence, sequence, sequenceFile } from './sequence.mjs';
@@ -372,7 +372,8 @@ export const segmentChunks = (source, segments) => segments.flatMap(segment => c
 /**
  * The index of a sheet's row of column headings. Sheets often start with a title or a few lines about the report: the
  * first row about as wide as the rows after it, among the first 20, names the columns if it holds only text and no row
- * before it can be one with empty cells. Otherwise 0, the first row.
+ * before it can be one with empty cells. Otherwise 0, the first row. A row that leaves the first column of the headings
+ * empty groups columns (`2023` above `Men` and `Women`) and decides nothing.
  */
 export function headingRow(rows) {
   const filled = cells => cells.filter(cell => String(cell.raw ?? '').trim());
@@ -380,9 +381,21 @@ export function headingRow(rows) {
   for (const [i, cells] of rows.slice(0, 20).entries()) {
     const after = rows.slice(i + 1, i + 31).map(row => filled(row).length).sort((a, b) => a - b), own = filled(cells);
     if (after.length && own.length > 1 && own.length >= after[after.length >> 1] * 0.6) return own.every(text) ? i : 0;
-    if (own.filter(text).length > 1) return 0;
+    if (own.filter(text).length > 1 && own[0].column === Math.min(...rows.slice(i, i + 31).flatMap(row => filled(row).map(cell => cell.column)))) return 0;
   }
   return 0;
+}
+
+/**
+ * The rows that name columns together with the row of headings, as [first, last]: rows of text directly above and below it that
+ * leave its first column empty, as the parts of a heading over two or three rows do.
+ */
+export function headingRows(rows, heads) {
+  const part = cells => cells?.length > 0 && cells[0].column > rows[heads][0].column && cells.every(cell => typeof cell.raw === 'string' && !cell.formula);
+  let first = heads, last = heads;
+  while (heads - first < 2 && part(rows[first - 1])) first--;
+  while (last - heads < 2 && part(rows[last + 1])) last++;
+  return [first, last];
 }
 
 export async function convert(source, buffer, extraction) {
@@ -592,13 +605,14 @@ async function convertFile(source, buffer, extraction) {
       const entries = [...rows].sort(([a], [b]) => a - b);
       for (const [, cells] of entries) cells.sort((a, b) => a.column - b.column);
       const renderCells = cells => cells.map(cell => cell.text).join(' | ');
-      const heads = headingRow(entries.map(([, cells]) => cells)), headed = entries[heads]?.[0];
-      const header = entries.length ? renderCells(entries[heads][1]) : '';
+      const heads = headingRow(entries.map(([, cells]) => cells)), [from, to] = entries.length ? headingRows(entries.map(([, cells]) => cells), heads) : [0, 0];
+      const headed = entries[to]?.[0], header = entries.slice(from, to + 1).map(([, cells]) => renderCells(cells)).join(' | ');
+      const title = tableTitle(entries.slice(0, from).flatMap(([, cells]) => cells.map(cell => typeof cell.raw === 'string' ? cell.raw : '')));
       const sheetRows = [];
       let group = [], length = 0;
       const flush = () => {
         if (!group.length) return;
-        chunks.push({ source, location: `${name}!rows:${group[0][0]}-${group.at(-1)[0]}`, heading: `${name}${workbook.Workbook?.Sheets?.find(s => s.name === name)?.Hidden ? ' (hidden)' : ''}`,
+        chunks.push({ source, location: `${name}!rows:${group[0][0]}-${group.at(-1)[0]}`, heading: `${name}${workbook.Workbook?.Sheets?.find(s => s.name === name)?.Hidden ? ' (hidden)' : ''}${title}`,
           text: `${group[0][0] <= headed ? '' : `context: ${header}\n`}${group.map(([, line]) => line).join('\n')}` });
         for (const [row] of group) {
           // A cell with nothing but a comment is no value.

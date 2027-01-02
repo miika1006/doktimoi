@@ -6,7 +6,8 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 ## Unreleased
 
 - Excel: a sheet with a title above its table shows the table's headings beside the rows found, and lookups know its
-  columns by name. They used to take the title for the headings. Comments are read with their cells, and dates whose form
+  columns by name. They used to take the title for the headings. Headings over two or three rows stay together, and the title
+  of a sheet or CSV file is shown with every passage. Comments are read with their cells, and dates whose form
   depends on the computer's language show the year first (`2025-12-31`, not `12/31/25`).
 - Word: ticked and empty boxes show as `[x]` and `[ ]`, a cell merged over rows keeps the columns below it in place, and
   headings in a template's own style are headings.
