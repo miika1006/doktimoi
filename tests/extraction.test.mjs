@@ -100,9 +100,9 @@ const pdfText = async objects => (await convert('doc.pdf', pdfOf(objects))).chun
 test('a row of a tagged PDF table is one line under its headings, with empty cells where a merged cell reaches', async () => {
   // Each cell is a marked piece of the page: [role, row, column, text, rows and columns that it covers].
   const cells = [['TH', 0, 0, 'Region'], ['TH', 0, 1, 'Men'], ['TH', 0, 2, 'Women'], ['TH', 0, 3, 'All'],
-    ['TD', 1, 0, 'North', [2, 1]], ['TD', 1, 1, '10'], ['TD', 1, 2, '20'], ['TD', 1, 3, '30'],
+    ['TD', 1, 0, 'North', [2, 1]], ['TD', 1, 1, '10'], ['TD', 1, 2, '20'], ['TD', 1, 3, '2015) Tj -30 0 Td (Year'],
     ['TD', 2, 1, 'not known', [2, 2]], ['TD', 2, 3, '31'],
-    ['TD', 3, 0, 'South'], ['TD', 3, 3, '32']];
+    ['TD', 3, 0, 'South) Tj 0 -9 Td (linja-) Tj 0 -9 Td (auto'], ['TD', 3, 3, '32']];
   const content = cells.map(([role, row, column, text], id) => `/${role} << /MCID ${id} >> BDC BT /F1 10 Tf 1 0 0 1 ${72 + 100 * column} ${700 - 20 * row} Tm (${text}) Tj ET EMC`).join('\n');
   const first = 8, row = n => first + cells.length + n;
   const objects = ['<< /Type /Catalog /Pages 2 0 R /MarkInfo << /Marked true >> /StructTreeRoot 6 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
@@ -112,7 +112,7 @@ test('a row of a tagged PDF table is one line under its headings, with empty cel
     `<< /Type /StructElem /S /Table /P 6 0 R /K [${[0, 1, 2, 3].map(n => `${row(n)} 0 R`).join(' ')}] >>`,
     ...cells.map(([role, n, , , [rows, columns] = [1, 1]], id) => `<< /Type /StructElem /S /${role} /P ${row(n)} 0 R /Pg 3 0 R /K ${id} /A << /O /Table /RowSpan ${rows} /ColSpan ${columns} >> >>`),
     ...[0, 1, 2, 3].map(n => `<< /Type /StructElem /S /TR /P 7 0 R /K [${cells.flatMap((cell, id) => cell[1] === n ? [`${first + id} 0 R`] : []).join(' ')}] >>`)];
-  assert.equal(await pdfText(objects), ['| Region | Men | Women | All |', '| --- | --- | --- | --- |', '| North | 10 | 20 | 30 |', '|  | not known |  | 31 |', '| South |  |  | 32 |'].join('\n'));
+  assert.equal(await pdfText(objects), ['| Region | Men | Women | All |', '| --- | --- | --- | --- |', '| North | 10 | 20 | 2015 Year |', '|  | not known |  | 31 |', '| South linja-auto |  |  | 32 |'].join('\n'));
 });
 
 test('what was filled into a PDF form is read where it stands', async () => {

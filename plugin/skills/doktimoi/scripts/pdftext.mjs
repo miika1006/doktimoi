@@ -310,13 +310,17 @@ export function documentText(pages) {
 
   // Words hyphenated at a line end: joined, unless the document writes them with a hyphen elsewhere.
   const words = new Set(all.flatMap(line => line.text.toLowerCase().match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*/gu) ?? []));
+  const keepsHyphen = (left, mark, next) => mark !== '\u00ad'
+    // No word is broken between two of the same vowel: Finnish compounds have a hyphen there ("linja-auto").
+    && (/^[aeiouyäöå]$/iu.test(next[0]) && left.at(-1).toLowerCase() === next[0]
+      || words.has(`${left}-${next}`.toLowerCase()) && !words.has(`${left}${next}`.toLowerCase()));
   for (const page of blocks) {
     for (const block of page) {
       if (block.code) continue;
       if (block.heading) { block.lines = [block.lines.join(' ')]; continue; }
       if (block.lines[0]?.startsWith('| ')) {
         block.lines = block.lines.map(line => line.replace(/([\p{L}\p{N}]*\p{Ll})([-\u00ad\u2010])\v(\p{Ll}[\p{L}\p{N}]*)/gu, (_, left, mark, next) =>
-          left + (mark !== '\u00ad' && words.has(`${left}-${next}`.toLowerCase()) && !words.has(`${left}${next}`.toLowerCase()) ? '-' : '') + next).replaceAll('\v', ' '));
+          left + (keepsHyphen(left, mark, next) ? '-' : '') + next).replaceAll('\v', ' '));
         continue;
       }
       for (let k = 0; k + 1 < block.lines.length; k++) {
@@ -324,8 +328,7 @@ export function documentText(pages) {
         const next = /^(\p{Ll}[\p{L}\p{N}]*)(\S*)\s*(.*)$/u.exec(block.lines[k + 1]);
         if (!end || !next) continue;
         const left = /[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*(?=[-­‐]$)/u.exec(block.lines[k])[0];
-        const soft = block.lines[k].endsWith('­');
-        const hyphenated = !soft && words.has(`${left}-${next[1]}`.toLowerCase()) && !words.has(`${left}${next[1]}`.toLowerCase());
+        const hyphenated = keepsHyphen(left, block.lines[k].at(-1), next[1]);
         block.lines[k] = block.lines[k].slice(0, -1) + (hyphenated ? '-' : '') + next[1] + next[2];
         block.lines[k + 1] = next[3];
         if (!next[3]) { block.lines.splice(k + 1, 1); k--; }
@@ -350,6 +353,8 @@ export function tableItems(items, tree) {
   const all = (node, role) => node.role === role ? [node] : (node.children ?? []).flatMap(child => all(child, role));
   const itemsOf = node => node.type === 'content' ? parts.get(node.id) ?? [] : (node.children ?? []).flatMap(itemsOf);
   const gone = new Map();
+  // pdf.js gives no space between texts that the file draws apart.
+  const apart = ({ transform: a, width, height }, next) => next && (Math.abs(next.transform[5] - a[5]) > height / 2 || Math.abs(next.transform[4] - a[4] - width) > height / 5);
   for (const table of tree ? all(tree, 'Table') : []) {
     const reach = [];
     const rows = all(table, 'TR').map(row => {
@@ -363,7 +368,7 @@ export function tableItems(items, tree) {
       covered();
       return cells;
     });
-    for (const row of rows) for (const cell of row) cell.text = cell.items.map(item => item.str + (item.hasEOL ? '\v' : '')).join('').replace(/[^\S\v]+/g, ' ').replace(/ ?\v[\v ]*/g, '\v').trim().replaceAll('|', '\\|');
+    for (const row of rows) for (const cell of row) cell.text = cell.items.map((item, k) => item.str + (item.hasEOL ? '\v' : apart(item, cell.items[k + 1]) ? ' ' : '')).join('').replace(/[^\S\v]+/g, ' ').replace(/ ?\v[\v ]*/g, '\v').trim().replaceAll('|', '\\|');
     // A single row or column needs no table, and a cell with a whole table's text in it is a fault of the program that wrote the tags.
     if (rows.length < 2 || Math.max(...rows.map(row => row.length)) < 2 || rows.some(row => row.some(cell => cell.text.length > 500))) continue;
     // The fields of a form have no place in the tags, so a table with some in it stays as lines, where each stands beside its words.
